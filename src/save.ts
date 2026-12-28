@@ -1,9 +1,11 @@
 import { ARMORS, ITEMS, MATERIALS, RUNES } from './data/items';
+import { QUESTS } from './data/quests';
 import { SKILLS } from './data/skills';
 import { WEAPONS } from './data/weapons';
 import { DEFAULT_BINDINGS, type Bindings } from './input/input';
 import { newProfile, SAVE_VERSION, type Profile } from './sim/profile';
 import { fitSlots } from './sim/trade';
+import { systemLang, type Lang } from './i18n';
 
 export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
 export type DifficultyName = 'story' | 'normal' | 'hard';
@@ -18,11 +20,12 @@ export interface Settings {
   bars: boolean;
   fps: boolean;
   difficulty: DifficultyName;
+  lang: Lang;
   bindings: Bindings;
 }
 
 export const defaultSettings = (): Settings => ({
-  quality: 'high', master: 0.8, sfx: 0.9, music: 0.6, shake: 1, numbers: true, bars: true, fps: false, difficulty: 'normal',
+  quality: 'high', master: 0.8, sfx: 0.9, music: 0.6, shake: 1, numbers: true, bars: true, fps: false, difficulty: 'normal', lang: systemLang(),
   bindings: structuredClone(DEFAULT_BINDINGS),
 });
 
@@ -98,6 +101,7 @@ export function parseProfile(text: string | null): Profile | null {
   p.lamps = strings(raw.lamps);
   p.notes = strings(raw.notes);
   p.tutorials = strings(raw.tutorials);
+  p.quests = counts(raw.quests, QUESTS);
   if (isObj(raw.home) && typeof raw.home.level === 'string') p.home = { level: raw.home.level, lamp: String(raw.home.lamp ?? '') };
   if (isObj(raw.lost) && typeof raw.lost.level === 'string') p.lost = { level: raw.lost.level, x: num(raw.lost.x, 0), z: num(raw.lost.z, 0), gold: Math.floor(num(raw.lost.gold, 0)) };
   if (isObj(raw.stats)) p.stats = { kills: num(raw.stats.kills, 0), deaths: num(raw.stats.deaths, 0), parries: num(raw.stats.parries, 0), time: num(raw.stats.time, 0) };
@@ -141,6 +145,7 @@ export class Saves {
       if (!isObj(raw)) return s;
       if (['low', 'medium', 'high', 'ultra'].includes(raw.quality as string)) s.quality = raw.quality as QualityName;
       if (['story', 'normal', 'hard'].includes(raw.difficulty as string)) s.difficulty = raw.difficulty as DifficultyName;
+      if (raw.lang === 'en' || raw.lang === 'uk') s.lang = raw.lang;
       for (const k of ['master', 'sfx', 'music', 'shake'] as const) s[k] = num(raw[k], s[k], 0, 1);
       for (const k of ['numbers', 'bars', 'fps'] as const) if (typeof raw[k] === 'boolean') s[k] = raw[k];
       if (isObj(raw.bindings)) {

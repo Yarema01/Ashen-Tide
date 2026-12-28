@@ -53,6 +53,13 @@ export const FOREST: LevelDef = {
     { type: 'wolf', x: 61, z: 51 },
     { type: 'brute', x: 45, z: 36 }, { type: 'archer', x: 53, z: 32 },
     { type: 'wolf', x: 36, z: 28 }, { type: 'thornling', x: 31, z: 25 },
+    // Bram and the Tully sisters
+    { type: 'archer', x: 83.8, z: 21, quest: 'hunters' }, { type: 'archer', x: 91.5, z: 24, quest: 'hunters' }, { type: 'archer', x: 87.5, z: 26.4, quest: 'hunters' },
+  ],
+  keys: [
+    { id: 'moonCapPond', name: 'Moon Cap', x: 101.5, z: 47.5, quest: 'caps' },
+    { id: 'moonCapHall', name: 'Moon Cap', x: 43.4, z: 40, quest: 'caps' },
+    { id: 'moonCapMouth', name: 'Moon Cap', x: 20, z: 23, quest: 'caps' },
   ],
   chests: [
     { id: 'camp', x: 53, z: 111, rot: 2.4, big: true, loot: [{ t: 'weapon', id: 'greatsword' }, { t: 'mat', id: 'rootsilver', n: 2 }] },

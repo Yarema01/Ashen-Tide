@@ -138,8 +138,8 @@ export function buildOutdoor(level: LevelStatic, theme: Theme): THREE.Group {
       }
     }
   }
-  const g = ground.mesh(sceneryMaterial({ pattern: theme.ground.pattern }), false);
-  const r = rock.mesh(sceneryMaterial({ occlude: true }), true);
+  const g = ground.mesh(sceneryMaterial({ pattern: theme.ground.pattern, wet: !!theme.water }), false);
+  const r = rock.mesh(sceneryMaterial({ occlude: true, pattern: 'strata' }), true);
   if (g) group.add(g);
   if (r) group.add(r);
   if (theme.water) group.add(buildWater(level, theme));
@@ -248,7 +248,7 @@ export function buildIndoor(level: LevelStatic, theme: Theme): THREE.Group {
   };
   add(floor.mesh(sceneryMaterial({ pattern: theme.ground.pattern }), false));
   add(wall.mesh(sceneryMaterial({ occlude: true, pattern: theme.wall.pattern, wall: true, side: THREE.DoubleSide }), true));
-  add(cap.mesh(sceneryMaterial({ occlude: true }), true));
+  add(cap.mesh(sceneryMaterial({ occlude: true, pattern: theme.wall.pattern === 'planks' ? 'planks' : theme.wall.pattern === 'soil' ? 'soil' : 'stone' }), true));
   if (theme.water) add(buildWater(level, theme));
   return group;
 }
@@ -300,11 +300,17 @@ function buildWater(level: LevelStatic, theme: Theme): THREE.Mesh {
         col *= 0.82 + 0.45 * clamp(dot(nrm, sun), 0.0, 1.0);
         col += sunColor * pow(clamp(dot(reflect(-sun, nrm), view), 0.0, 1.0), 90.0) * 0.34 * light;
         col += shallow * pow(1.0 - clamp(dot(nrm, view), 0.0, 1.0), 3.0) * 0.5;
+        // Light caught in the shallows, and small sharp glints further out.
+        vec2 cw = p * 0.9 + vec2(vnoise(p * 0.7 + uTime * 0.25), vnoise(p * 0.7 + 17.0 - uTime * 0.2)) * 1.5;
+        float net = 1.0 - abs(vnoise(cw + uTime * 0.12) - vnoise(cw * 1.3 + 8.0 - uTime * 0.15)) * 2.0;
+        col += mix(shallow, foam, 0.5) * pow(clamp(net, 0.0, 1.0), 9.0) * smoothstep(5.5, 0.8, s) * 0.3;
+        float tw = vnoise(p * 7.0 + uTime * 0.9) * vnoise(p * 9.0 - uTime * 1.1); col += sunColor * smoothstep(0.62, 0.8, tw) * 0.8 * light * smoothstep(1.0, 4.0, s);
         // Foam: a steady line on the shore and bands that roll in.
         float band = fract(s * 0.26 + uTime * 0.13 + n * 0.35);
         float roll = smoothstep(0.86, 0.97, band) * smoothstep(1.0, 0.985, band) * smoothstep(6.5, 1.5, s) * smoothstep(0.32, 0.6, vnoise(p * 1.6 + uTime * 0.2));
         float line = smoothstep(1.5 + 0.35 * sin(uTime * 0.8 + n * 6.0), 1.0, s + n * 0.5);
-        float f = clamp(max(roll * 0.8, line * 0.85), 0.0, 1.0);
+        float lace = 0.45 + 0.75 * smoothstep(0.3, 0.6, vnoise(p * 3.4 + n * 2.0 + uTime * 0.1) * 0.6 + vnoise(p * 8.0 - uTime * 0.16) * 0.4);
+        float f = clamp(max(roll * 0.85, line * 0.9) * lace, 0.0, 1.0);
         col = mix(col, foam, f) * light;
         float a = mix(0.72, 0.97, smoothstep(0.8, 5.0, s));
         float fog = smoothstep(fogRange.x, fogRange.y, vD);

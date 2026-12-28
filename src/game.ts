@@ -2,9 +2,11 @@ import { desktop } from './desktop';
 import { AudioEngine } from './audio/audio';
 import { BALANCE } from './data/balance';
 import { LEVELS } from './data/levels';
-import { objective, SCENES, TALK, TUTORIALS } from './data/story';
+import { QUEST_SCENES, QUESTS } from './data/quests';
+import { objective, SCENES, TALK, TUTORIALS, type Step } from './data/story';
 import { Bot, GOOD } from './debug/bot';
 import { debugScreen, outfit } from './debug/debug';
+import { getLang, missing, quote, setLang, tr, type Lang } from './i18n';
 import { Input, type Action } from './input/input';
 import { ProceduralModels } from './render/models/procedural';
 import { GameView, QUALITY } from './render/view';
@@ -12,12 +14,13 @@ import { DIFFICULTY, Saves, type Settings } from './save';
 import type { GameEvent } from './sim/events';
 import { idleInput, type PlayerInput } from './sim/input';
 import { hasFlag, newProfile, setFlag, type Profile } from './sim/profile';
+import { activeQuests, finishQuest, questFor, questProgress, startQuest } from './sim/quests';
 import { World, type WorldOptions } from './sim/world';
 import { playEvent } from './sounds';
 import { h, setText } from './ui/dom';
 import { Hud } from './ui/hud';
 import { MapView } from './ui/map';
-import { creditsScreen, noteScreen, pauseScreen, titleScreen } from './ui/menus';
+import { creditsScreen, noteScreen, pauseScreen, titleScreen, settingsScreen } from './ui/menus';
 import { packScreen } from './ui/pack';
 import { Screens } from './ui/screens';
 import { alchemistScreen, restScreen, smithScreen, trainerScreen } from './ui/shops';
@@ -44,6 +47,7 @@ export class Game {
   /** When on, the bot plays instead of the player. Switched from the debug menu. */
   autoplay = false;
   private bot: Bot | null = null;
+  private readonly refused = new Set<string>();
   private last = 0;
   private acc = 0;
   private saveT = 0;
@@ -80,6 +84,9 @@ export class Game {
       if (this.mode === 'play' || this.mode === 'dead') this.save();
     });
   }
+
+  /** Texts shown in Ukrainian without a translation. Read by the browser tests. */
+  readonly untranslated = missing;
 
   /** Set by tests to keep the game running without window focus. */
   auto = false;
@@ -187,7 +194,10 @@ export class Game {
       this.exploreT = 0.3;
       this.map?.explored.reveal(spot.x, spot.z);
       const o = objective(this.profile, w.level.def.id);
-      this.hud.objective(o.title, o.text);
+      this.hud.objective(o.title, o.text, activeQuests(this.profile).map((q) => {
+        const s = questProgress(this.profile, q);
+        return { title: q.title, note: s.n >= s.of ? 'Ready' : `${s.n} / ${s.of}`, ready: s.n >= s.of };
+      }));
     }
     if (this.miniT <= 0) {
       this.miniT = 1 / 30;
@@ -203,7 +213,7 @@ export class Game {
     f.n++;
     f.worst = Math.max(f.worst, dt);
     if (f.t < 0.5) return;
-    setText(this.hud.fps, this.settings.fps ? `${Math.round(f.n / f.t)} FPS\n${(1000 * f.worst).toFixed(1)} ms worst` : '');
+    setText(this.hud.fps, this.settings.fps ? tr('{fps} FPS\n{ms} ms worst', { fps: Math.round(f.n / f.t), ms: (1000 * f.worst).toFixed(1) }) : '');
     f.t = f.n = f.worst = 0;
   }
 
@@ -253,6 +263,7 @@ export class Game {
     const d = DIFFICULTY[this.settings.difficulty];
     this.world = new World(def, this.profile, { at, seed: (Math.random() * 1e9) | 0, difficulty: d });
     this.world.god = this.god;
+    this.refused.clear();
     this.map = new MapView(this.world);
     this.view.load(this.world);
     await this.view.warm();
@@ -338,11 +349,11 @@ export class Game {
         this.saveSoon();
         break;
       case 'goldRecovered':
-        hud.toast(`You recovered ${e.n} gold.`);
+        hud.toast(tr('You recovered {n} gold.', { n: e.n }));
         this.saveSoon();
         break;
       case 'levelUp':
-        hud.toast(`Level ${e.level}. You have a skill point to spend.`);
+        hud.toast(tr('Level {n}. You have a skill point to spend.', { n: e.level }));
         this.teach('skills');
         this.saveSoon();
         break;
@@ -407,6 +418,16 @@ export class Game {
         this.audio.track('');
         void this.afterBoss(e.type, w);
         break;
+      case 'quest':
+        if (e.n >= e.of) hud.toast(QUESTS[e.id].back, 4.5);
+        else hud.toast(`${tr(QUESTS[e.id].title)}: ${e.n} / ${e.of}`, 2.4);
+        this.saveSoon();
+        break;
+      case 'questDone':
+        hud.card(QUESTS[e.id].title, 'Quest finished', 3);
+        this.audio.play('solved');
+        this.save();
+        break;
       case 'playerDeath':
         void this.afterDeath(e.gold, w);
         break;
@@ -429,7 +450,7 @@ export class Game {
       await this.scene('keeperFall');
       return;
     }
-    this.hud.card(`${def?.name ?? 'It'} is at rest`, def?.boss?.outro ?? '', 4.5);
+    this.hud.card(tr('{name} is at rest', { name: tr(def?.name ?? '') }), def?.boss?.outro ?? '', 4.5);
     await wait(4);
     if (this.world === w) this.audio.track(w.level.def.music);
   }
@@ -439,7 +460,7 @@ export class Game {
     this.audio.track('');
     this.save();
     await wait(1.1);
-    this.hud.card('The tide takes you', gold > 0 ? `${gold} gold lies where you fell.` : 'It gives you back.', 3, 'death');
+    this.hud.card('The tide takes you', gold > 0 ? tr('{n} gold lies where you fell.', { n: gold }) : 'It gives you back.', 3, 'death');
     await wait(2.6);
     if (this.world !== w) return;
     const home = LEVELS[this.profile.home.level] ? this.profile.home : { level: w.level.def.id, lamp: '' };
@@ -448,23 +469,25 @@ export class Game {
 
   // ------------------------------------------------------------------ story
 
-  /** Plays a scene, then hands control back. */
-  async scene(id: string): Promise<void> {
-    if (!SCENES[id] || this.mode === 'loading') return;
+  /** Plays a scene, then hands control back. Resolves with the last part played, after any choice. */
+  async scene(id: string): Promise<string> {
+    const script = (s: string): Step[] => SCENES[s] ?? QUEST_SCENES[s] ?? [];
+    if (!script(id).length || this.mode === 'loading') return '';
     this.setMode('scene');
     const w = this.world;
     const last = await playScene(this.screens, id, {
       black: (on, time) => this.fade(on ? 1 : 0, time),
       act: (what) => this.act(what),
-      script: (s) => SCENES[s] ?? [],
+      script,
       label: () => (this.input.device === 'pad' ? 'A' : 'Space'),
     });
-    if (last === 'endLight' || last === 'endDark') return;
+    if (last === 'endLight' || last === 'endDark') return last;
     // Some scenes set story flags that open gates.
     this.world?.interactions.syncFlags();
     this.view.rig.target = null;
     if (this.world === w && this.mode === 'scene') this.setMode('play');
     this.save();
+    return last;
   }
 
   /** Sets the last conversation beside the lens. */
@@ -531,6 +554,13 @@ export class Game {
     });
   }
 
+  /** Opens the shop or lessons of someone who has them. */
+  private shop(npc: string): boolean {
+    const make = { smith: smithScreen, alchemist: alchemistScreen, trainer: trainerScreen }[npc];
+    if (make) this.screens.push(make(this));
+    return !!make;
+  }
+
   private async talk(npc: string): Promise<void> {
     const p = this.profile;
     if (npc === 'trainer') {
@@ -541,10 +571,24 @@ export class Game {
         return;
       }
     }
-    if (npc === 'smith') this.screens.push(smithScreen(this));
-    else if (npc === 'alchemist') this.screens.push(alchemistScreen(this));
-    else if (npc === 'trainer') this.screens.push(trainerScreen(this));
-    else if (TALK[npc]) this.hud.toast(`${TALK[npc].name}: “${TALK[npc].lines(p)}”`, 5.5);
+    const w = this.world!;
+    const quest = questFor(p, npc);
+    if (quest?.state === 'ready') {
+      await this.scene(`quest:${quest.q.id}:end`);
+      if (this.world === w && this.mode === 'play') finishQuest(w, quest.q.id);
+      return;
+    }
+    // Someone who was told "not now" waits until the player comes back to the village.
+    if (quest?.state === 'open' && !this.refused.has(quest.q.id)) {
+      const yes = (await this.scene(`quest:${quest.q.id}:offer`)) === `quest:${quest.q.id}:yes`;
+      if (yes) startQuest(p, quest.q.id);
+      else this.refused.add(quest.q.id);
+      this.save();
+      return;
+    }
+    if (this.shop(npc)) return;
+    if (quest?.state === 'waiting') this.hud.toast(`${tr(quest.q.who)}: ${quote(tr(quest.q.waiting))}`, 5.5);
+    else if (TALK[npc]) this.hud.toast(`${tr(TALK[npc].name)}: ${quote(tr(TALK[npc].lines(p)))}`, 5.5);
   }
 
   // ------------------------------------------------------------------ menus
@@ -587,6 +631,17 @@ export class Game {
     this.view.showNumbers = s.numbers;
     this.input.bindings = s.bindings;
     this.saves.saveSettings(s);
+    if (s.lang !== getLang()) this.setLanguage(s.lang);
+  }
+
+  /** Changes the language and writes everything on show again. */
+  private setLanguage(l: Lang): void {
+    setLang(l);
+    document.documentElement.lang = l;
+    this.hud.relabel();
+    if (!this.screens.open) return;
+    // The language is changed in the settings, which open from the title or the pause menu.
+    this.screens.replace([this.mode === 'title' ? titleScreen(this) : pauseScreen(this), settingsScreen(this)]);
   }
 
   async toggleFullscreen(): Promise<void> {

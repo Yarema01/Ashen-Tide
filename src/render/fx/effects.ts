@@ -39,6 +39,7 @@ export class Effects {
   private marks: Mark[] = [];
   private bolts: { pts: { x: number; z: number }[]; t: number }[] = [];
   private spray = 0;
+  private foot = 1;
 
   constructor(private readonly v: GameView) {}
 
@@ -48,7 +49,7 @@ export class Effects {
   }
 
   private mark(m: Partial<Mark> & Pick<Mark, 'kind' | 'x' | 'z' | 'a' | 'life' | 'color'>): void {
-    if (this.marks.length > 60) this.marks.shift();
+    if (this.marks.length > 130) this.marks.shift();
     this.marks.push({ angle: 0, b: 0.5, t: 0, alpha: 1, power: 1, ...m });
   }
 
@@ -72,6 +73,11 @@ export class Effects {
         ps.emit(big ? 16 : 9, { x: e.x, y: 1, z: e.z, dir: [e.dx, 0.35, e.dz], spread: 0.55, speed: [4, big ? 13 : 9], life: [0.16, 0.36], size: [0.03, 0.06], stretch: 0.16, gravity: 9, color: 0xfff0cf, color2: 0xffb35a, power: 2.4, additive: true });
         ps.emit(big ? 13 : 7, { x: e.x, y: 0.95, z: e.z, dir: [e.dx, 0.8, e.dz], spread: 0.6, speed: [2, 6], life: [0.35, 0.7], size: [0.05, 0.11], gravity: 13, color: spill, shape: 1 });
         ps.emit(1, { x: e.x, y: 1, z: e.z, speed: [0, 0], life: [0.12, 0.12], size: [big ? 1.1 : 0.75, big ? 1.3 : 0.9], grow: 1.5, color: 0xfff2d8, power: 1.7, additive: true, shape: 3, jitter: 0 });
+        // A streak through the wound, a puff behind it, and a stain that stays for a while.
+        ps.emit(big ? 3 : 2, { x: e.x, y: 1.05, z: e.z, jitter: 0.12, dir: [e.dx, 0.05, e.dz], spread: 0.18, speed: [7, 11], life: [0.09, 0.15], size: [0.06, 0.1], stretch: 0.9, grow: 0.1, drag: 6, color: 0xfff6e2, power: 2.4, additive: true });
+        ps.emit(big ? 4 : 2, { x: e.x + e.dx * 0.3, y: 0.95, z: e.z + e.dz * 0.3, jitter: 0.15, dir: [e.dx, 0.4, e.dz], spread: 0.5, speed: [0.8, 2.4], life: [0.3, 0.6], size: [0.18, 0.34], grow: 2, drag: 4, color: spill, alpha: 0.42, shape: 2 });
+        if (big || Math.random() < 0.45) this.stain(e.x + e.dx * (0.5 + Math.random() * 0.7), e.z + e.dz * (0.5 + Math.random() * 0.7), big ? 0.75 : 0.5, spill);
+        if (e.element === 'fire') ps.emit(5, { x: e.x, y: 0.9, z: e.z, jitter: 0.3, dir: [0, 1, 0], spread: 0.4, speed: [0.8, 2], life: [0.3, 0.55], size: [0.2, 0.36], grow: 0.4, color: 0xffa040, color2: 0xff5a1a, power: 2, additive: true, shape: 4 });
         rig.shake(e.shake);
         rig.kick(e.dx, e.dz, big ? 0.22 : 0.09);
         if (big) lights.flash(e.x, 1.4, e.z, 0xffd9a0, 6, 0.06);
@@ -113,6 +119,10 @@ export class Effects {
         const c = SPILL[e.type] ?? 0xffffff;
         ps.emit(e.boss ? 60 : 16, { x: e.x, y: 0.9, z: e.z, jitter: 0.4, dir: [0, 1, 0], spread: 1, speed: [2, e.boss ? 11 : 6], life: [0.4, 1], size: [0.06, 0.14], gravity: 10, color: c, shape: 1 });
         ps.emit(e.boss ? 40 : 7, { x: e.x, y: 0.7, z: e.z, jitter: 0.5, dir: [0, 1, 0], spread: 0.5, speed: [0.5, 2], life: [0.8, 1.7], size: [0.25, 0.5], grow: 2, color: c, alpha: 0.25, shape: 2 });
+        this.stain(e.x, e.z, e.boss ? 3 : 1.1, c);
+        // What was holding them up lets go and rises.
+        for (let i = 0; i < (e.boss ? 26 : 5); i++) ps.emit(1, { x: e.x, y: 0.3 + Math.random() * 0.9, z: e.z, jitter: e.boss ? 1.1 : 0.4, dir: [0, 1, 0], spread: 0.22, speed: [0.5, 1.5], life: [1.1, 2.4], size: [0.06, 0.13], grow: 0.3, gravity: -0.8, drag: 0.6, color: 0xdff6ff, color2: c, power: 2.3, additive: true });
+        lights.flash(e.x, 1.2, e.z, c, e.boss ? 60 : 8, e.boss ? 0.5 : 0.1);
         if (e.boss) {
           this.v.post.fx.white = 0.6;
           rig.shake(1);
@@ -148,6 +158,7 @@ export class Effects {
         rig.kick(e.dx, e.dz, 0.3);
         this.v.post.fx.hurt = e.heavy ? 1 : 0.7;
         this.v.flashHero(0.75);
+        this.stain(e.x + e.dx * 0.6, e.z + e.dz * 0.6, e.heavy ? 0.7 : 0.45, 0xa32026);
         if (e.dmg > 0) labels.add(String(e.dmg), e.x, 2.1, e.z, { color: 0xff5a4a, size: 0.5 });
         break;
       case 'block':
@@ -190,9 +201,20 @@ export class Effects {
         rig.shake(e.full ? 0.75 : 0.35);
         if (e.full) lights.flash(e.x, 1, e.z, 0xffd9a0, 30, 0.1);
         break;
-      case 'step':
-        if (Math.random() < 0.7) ps.emit(2, { x: e.x, y: 0.05, z: e.z, jitter: 0.12, dir: [0, 1, 0], spread: 1.1, speed: [0.2, 0.7], life: [0.3, 0.6], size: [0.08, 0.16], grow: 1.9, color: this.v.theme.ground.edge, alpha: 0.32, shape: 2 });
+      case 'step': {
+        const { theme } = this.v;
+        const edge = w.level.def.kind === 'dungeon' ? 9 : w.level.base.sample(e.x, e.z);
+        this.foot = -this.foot;
+        const f = w.player.facing;
+        const sx = e.x + Math.cos(f) * 0.13 * this.foot;
+        const sz = e.z - Math.sin(f) * 0.13 * this.foot;
+        if (theme.water && edge < 1.3) {
+          ps.emit(7, { x: sx, y: 0.05, z: sz, jitter: 0.1, dir: [0, 1, 0], spread: 0.7, speed: [1.2, 3], life: [0.25, 0.45], size: [0.03, 0.06], gravity: 11, color: 0xe6fbf6, color2: theme.water.shallow, power: 1.2 });
+          this.mark({ kind: 'ring', x: sx, z: sz, a: 0.65, b: 0.1, life: 0.5, color: theme.water.foam, alpha: 0.6, grow: true });
+        } else if (theme.ground.pattern === 'sand' || theme.ground.pattern === 'soil') this.mark({ kind: 'print', x: sx, z: sz, angle: f, a: 0.26, life: 9, color: theme.ground.edge, alpha: 0.8, power: 0.4 });
+        if (Math.random() < 0.7) ps.emit(2, { x: e.x, y: 0.05, z: e.z, jitter: 0.12, dir: [0, 1, 0], spread: 1.1, speed: [0.2, 0.7], life: [0.3, 0.6], size: [0.08, 0.16], grow: 1.9, color: theme.ground.edge, alpha: 0.32, shape: 2 });
         break;
+      }
       case 'skill':
         this.skill(e.id, e.x, e.z, e.facing);
         break;
@@ -217,10 +239,12 @@ export class Effects {
       case 'levelUp': {
         const p = w.player;
         ps.emit(50, { x: p.x, y: 0.2, z: p.z, jitter: 0.7, dir: [0, 1, 0], spread: 0.08, speed: [2, 6.5], life: [0.7, 1.4], size: [0.05, 0.11], color: 0xffe08a, power: 2.6, additive: true });
-        this.mark({ kind: 'rune', x: p.x, z: p.z, a: 2.6, life: 1.6, color: 0xffe08a, power: 1.8, follow: true });
-        this.mark({ kind: 'ring', x: p.x, z: p.z, a: 5, b: 0.8, life: 0.7, color: 0xffe08a, power: 2.2, grow: true });
+        this.mark({ kind: 'rune', x: p.x, z: p.z, a: 2.6, life: 1.6, color: 0xffd070, power: 1.2, follow: true });
+        this.mark({ kind: 'ring', x: p.x, z: p.z, a: 5, b: 0.7, life: 0.7, color: 0xffd070, power: 1.2, grow: true });
         labels.add('LEVEL UP', p.x, 2.8, p.z, { color: 0xffe08a, size: 0.8, life: 1.6, drift: 0, power: 1.5 });
-        lights.flash(p.x, 2, p.z, 0xffe08a, 34, 0.4);
+        // A column of light.
+        ps.emit(9, { x: p.x, y: 0.6, z: p.z, jitter: 0.5, dir: [0, 1, 0], spread: 0.01, speed: [5, 9], life: [0.45, 0.9], size: [0.03, 0.07], stretch: 1.6, drag: 0.5, color: 0xfff0c0, color2: 0xffc85a, power: 1.3, additive: true });
+        lights.flash(p.x, 2.4, p.z, 0xffe08a, 16, 0.4);
         break;
       }
       case 'chest':
@@ -271,6 +295,11 @@ export class Effects {
     return { fire: 0xff8a3a, frost: 0x9fdcff, poison: 0xb4e85a, lightning: 0xcfb0ff }[r.element];
   }
 
+  /** A mark of blood, sap or shadow on the ground. */
+  private stain(x: number, z: number, size: number, color: number): void {
+    this.mark({ kind: 'splat', x, z, a: size, b: Math.random(), angle: Math.random() * 6.28, life: 9, color, alpha: 0.62, power: 0.42 });
+  }
+
   private sparks(x: number, z: number, dx: number, dz: number, n: number, color: number): void {
     this.v.particles.emit(n, { x, y: 1.1, z, dir: [-dx, 0.4, -dz], spread: 0.8, speed: [4, 11], life: [0.15, 0.35], size: [0.025, 0.05], stretch: 0.15, gravity: 9, color, power: 2.6, additive: true });
   }
@@ -302,6 +331,7 @@ export class Effects {
     switch (look) {
       case 'water':
         up(26, 0xbff5ee, 0x4fa8b0);
+        ps.emit(6, { x, y: 0.3, z, jitter: r * 0.5, dir: [0, 1, 0], spread: 0.7, speed: [0.8, 2.2], life: [0.4, 0.8], size: [0.3, 0.55], grow: 2, color: 0xe4fbf8, alpha: 0.4, shape: 2 });
         this.mark({ kind: 'ring', x, z, a: r * 1.1, b: 0.5, life: 0.35, color: 0xa8f0e8, power: 1.6, grow: true });
         break;
       case 'root':
@@ -314,15 +344,20 @@ export class Effects {
         break;
       case 'shadow':
         up(20, 0xa58cff, 0x4b3a90, { add: true, g: 3 });
+        ps.emit(8, { x, y: 0.3, z, jitter: r * 0.5, dir: [0, 1, 0], spread: 0.6, speed: [0.6, 1.8], life: [0.6, 1.2], size: [0.35, 0.65], grow: 1.8, color: 0x2a2150, alpha: 0.6, shape: 2 });
         this.mark({ kind: 'ring', x, z, a: r * 1.1, b: 0.5, life: 0.35, color: 0xa58cff, power: 1.8, grow: true });
         break;
       case 'light':
         up(24, 0xfff0c0, 0xffb84a, { add: true, g: 2, v: [4, 11] });
         this.mark({ kind: 'ring', x, z, a: r * 1.15, b: 0.6, life: 0.4, color: 0xffe0a0, power: 2.4, grow: true });
+        this.mark({ kind: 'scorch', x, z, a: r * 0.8, angle: x, life: 4, color: 0x14100c, alpha: 0.6 });
         lights.flash(x, 1.5, z, 0xffdf9a, 26, 0.12);
         break;
       case 'fire':
         up(18, 0xffb04a, 0xff5a1e, { add: true, g: -1, v: [1, 3] });
+        ps.emit(12, { x, y: 0.4, z, jitter: r * 0.5, dir: [0, 1, 0], spread: 0.3, speed: [1, 3], life: [0.35, 0.7], size: [0.3, 0.6], grow: 0.3, color: 0xffa040, color2: 0xff5a1a, power: 2, additive: true, shape: 4 });
+        ps.emit(5, { x, y: 0.8, z, jitter: r * 0.4, dir: [0, 1, 0], spread: 0.4, speed: [0.8, 1.8], life: [0.9, 1.6], size: [0.35, 0.6], grow: 2.2, color: 0x2c2826, alpha: 0.4, shape: 2 });
+        this.mark({ kind: 'scorch', x, z, a: r, angle: x, life: 6, color: 0x14100c, alpha: 0.75 });
         break;
       default:
         this.dust(x, z, 14, Math.min(2, r));
@@ -347,6 +382,7 @@ export class Effects {
     for (const id of ['burn', 'poison', 'chill', 'bleed'] as const) {
       const s = e.status[id];
       if (!s || Math.random() > dt * (4 + s.n * 3)) continue;
+      if (id === 'burn') ps.emit(1, { x, y: h * 0.45, z, jitter: e.r * 0.6, dir: [0, 1, 0], spread: 0.2, speed: [0.6, 1.5], life: [0.3, 0.6], size: [0.2, 0.36], grow: 0.4, color: 0xffa040, color2: 0xff5a1a, power: 1.9, additive: true, shape: 4 });
       ps.emit(1, { x, y: h * 0.5, z, jitter: e.r * 0.7, dir: [0, id === 'bleed' ? -0.2 : 1, 0], spread: 0.4, speed: [0.4, 1.3], life: [0.3, 0.7], size: [0.06, 0.13], gravity: id === 'bleed' ? 8 : -0.6, color: STATUS_COLOR[id], power: id === 'bleed' ? 1 : 2, additive: id !== 'bleed' });
     }
     if (e.def.boss && e.phase > 0 && Math.random() < dt * 16) ps.emit(1, { x, y: h * 0.4, z, jitter: e.r, dir: [0, 1, 0], spread: 0.3, speed: [0.8, 2.4], life: [0.5, 1.1], size: [0.06, 0.15], color: SPILL[e.def.id] ?? 0xffffff, power: 2.2, additive: true });
@@ -362,7 +398,7 @@ export class Effects {
       const x = m.follow ? hero.x : m.x;
       const z = m.follow ? hero.z : m.z;
       const a = m.grow ? m.a * (1 - Math.pow(1 - f, 2.4)) : m.a;
-      const fade = m.kind === 'slash' ? 1 - Math.pow(f, 3) : m.kind === 'crack' ? Math.min(1, (1 - f) * 2.2) : 1 - f * f;
+      const fade = m.kind === 'slash' ? 1 - Math.pow(f, 3) : m.kind === 'splat' || m.kind === 'scorch' || m.kind === 'print' ? Math.min(1, (1 - f) * 2.5) : m.kind === 'crack' ? Math.min(1, (1 - f) * 2.2) : 1 - f * f;
       g.draw(m.kind, x, z, m.angle, a, m.b, f, m.color, m.alpha * fade, { power: m.power, y: m.y, dir: m.dir });
       return true;
     });

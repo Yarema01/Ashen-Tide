@@ -1,3 +1,5 @@
+import { tr } from '../i18n';
+import { isActive, questFor } from '../sim/quests';
 import type { World } from '../sim/world';
 
 const CELL = 3;
@@ -154,7 +156,8 @@ export class MapView {
       g.strokeStyle = ring;
       g.stroke();
     };
-    const text = (x: number, z: number, s: string, color: string): void => {
+    const text = (x: number, z: number, name: string, color: string): void => {
+      const s = tr(name);
       if (labels) upright(x, z, () => {
         g.font = '600 20px "Segoe UI", sans-serif';
         g.textAlign = 'center';
@@ -175,7 +178,11 @@ export class MapView {
       dot(l.x, l.z, 4.5, lit ? '#ffc65c' : '#5d6a70', lit ? '#fff3cf' : '#0a1418');
       if (lit) text(l.x, l.z, l.name, '#ffe0a0');
     }
-    for (const n of def.npcs) dot(n.x, n.z, 3.5, '#f2f0e4');
+    for (const k of def.keys) if (k.quest && isActive(w.profile, k.quest) && !w.profile.keys.includes(k.id) && seen(k.x, k.z)) dot(k.x, k.z, 4, '#c9a4ff', '#f4eaff');
+    for (const n of def.npcs) {
+      const q = questFor(w.profile, n.id);
+      dot(n.x, n.z, q && q.state !== 'waiting' ? 5 : 3.5, q && q.state !== 'waiting' ? '#c9a4ff' : '#f2f0e4');
+    }
     if (w.boss && w.boss.state !== 'done' && seen(w.boss.enemy.homeX, w.boss.enemy.homeZ)) dot(w.boss.enemy.homeX, w.boss.enemy.homeZ, 6, '#d8402f', '#ffd9b0');
     const lost = w.profile.lost;
     if (lost?.level === def.id) dot(lost.x, lost.z, 5, '#58e0e6', '#eaffff');

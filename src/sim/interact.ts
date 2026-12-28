@@ -5,6 +5,7 @@ import { addStatus, shapeHits, strikeEnemy, strikePlayer } from './combat';
 import { insideShape } from './field';
 import type { PlayerInput } from './input';
 import { hasFlag, setFlag } from './profile';
+import { isPlaced } from './quests';
 import type { World } from './world';
 
 export interface Prompt {
@@ -193,7 +194,7 @@ export class Interactions {
   private updateKeys(): void {
     const { w } = this;
     for (const k of w.level.def.keys) {
-      if (w.profile.keys.includes(k.id) || dist(w.player.x, w.player.z, k.x, k.z) > 1.1) continue;
+      if (w.profile.keys.includes(k.id) || !isPlaced(w.profile, k.quest) || dist(w.player.x, w.player.z, k.x, k.z) > 1.1) continue;
       w.collect({ t: 'key', id: k.id, name: k.name }, k.x, k.z);
     }
   }

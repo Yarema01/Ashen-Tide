@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 
-export const GROUND = { arc: 0, circle: 1, line: 2, ring: 3, pool: 4, beam: 5, rune: 6, slash: 7, aim: 8, crack: 9 } as const;
+export const GROUND = { arc: 0, circle: 1, line: 2, ring: 3, pool: 4, beam: 5, rune: 6, slash: 7, aim: 8, crack: 9, splat: 10, scorch: 11, print: 12 } as const;
 export type GroundKind = keyof typeof GROUND;
 
-const MAX = 160;
+const MAX = 280;
 const col = new THREE.Color();
 
 /**
@@ -96,12 +96,29 @@ export class GroundFx {
             float tail = -B + 2.0 * B * max(0.0, t * 1.6 - 0.6) * 1.0;
             float body = smoothstep(tail - 0.05, head, ang) * step(ang, head);
             float rim = smoothstep(A * 0.42, A * 0.97, r) * smoothstep(A, A * 0.965, r);
-            a = body * pow(rim, 1.7) * (0.8 + 0.2 * vnoise(vec2(ang * 9.0, r * 3.0)));
-            col *= 1.0 + 1.3 * smoothstep(A * 0.85, A, r);
+            // Streaks follow the blade and tear apart as the swing fades.
+            float streak = vnoise(vec2(r / A * 26.0, ang * 1.6 - t * 2.0)); float torn = vnoise(vec2(r / A * 11.0 + 7.0, ang * 4.0 + t * 3.0));
+            a = body * pow(rim, 1.35) * (0.45 + 0.75 * streak) * smoothstep(t * 1.05 - 0.3, t * 1.05 + 0.12, torn + 0.18);
+            a += body * smoothstep(A * 0.93, A * 0.985, r) * smoothstep(A, A * 0.985, r) * 0.8;
+            col *= 0.9 + 1.9 * smoothstep(A * 0.82, A, r) + 0.5 * streak;
           } else if (k < 9.0) {
             float ang = abs(atan(vP.x, vP.y));
             a = smoothstep(0.045, 0.015, abs(r - A)) * smoothstep(B, B * 0.55, ang) * 0.9;
             a += smoothstep(0.05, 0.0, abs(vP.x) + max(0.0, vP.y - A - 0.2) - 0.08 * smoothstep(A + 0.28, A, vP.y)) * step(A, vP.y) * step(vP.y, A + 0.26);
+          } else if (k > 12.0) {
+            vec2 q = vP / A; q.y -= 0.12; float sole = length(q * vec2(2.5, 1.35)); float heel = length((q - vec2(0.0, -0.62)) * vec2(3.0, 2.6));
+            a = max(smoothstep(0.95, 0.6, sole), smoothstep(0.95, 0.6, heel));
+          } else if (k > 11.0) {
+            float n = vnoise(vW * 4.0) * 0.6 + vnoise(vW * 11.0) * 0.4; float e = r / A + (n - 0.5) * 0.75;
+            a = smoothstep(1.0, 0.35, e) * (0.75 + 0.35 * n);
+            // The rim keeps glowing for a moment.
+            float hot = smoothstep(0.2, 0.0, abs(e - 0.72)) * smoothstep(0.4, 0.0, t); col += vec3(2.6, 0.75, 0.12) * hot * n; a = max(a, hot);
+          } else if (k > 10.0) {
+            float ang = atan(vP.x, vP.y); float n = vnoise(vec2(ang * 2.2 + vB.z * 9.0, vB.z * 17.0)); float e = r - A * (0.28 + 0.62 * n * n);
+            a = smoothstep(0.03, -0.05, e);
+            vec2 c = floor(vP / A * 5.0 + vB.z * 13.0); vec2 f2 = fract(vP / A * 5.0 + vB.z * 13.0) - 0.5; float dr = h21(c + 3.0);
+            a = max(a, smoothstep(0.3 * dr, 0.3 * dr - 0.12, length(f2)) * step(0.55, dr) * smoothstep(A, A * 0.6, r));
+            col *= 0.75 + 0.5 * vnoise(vW * 7.0);
           } else {
             float ang = atan(vP.x, vP.y);
             float n = vnoise(vec2(ang * 3.0, 1.0)) * 0.6 + 0.4;

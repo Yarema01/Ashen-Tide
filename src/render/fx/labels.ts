@@ -1,9 +1,12 @@
 import * as THREE from 'three';
+import { tr } from '../../i18n';
 
 const CELL = 64;
 const COLS = 16;
-const FIRST = 32;
-const COUNT = 96;
+/** Every sign that can be drawn: plain Latin and the Ukrainian capitals. */
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ’';
+const COUNT = CHARS.length;
+const GLYPH = new Map([...CHARS].map((c, i) => [c, i]));
 const MAX_GLYPHS = 420;
 const MAX_BARS = 48;
 
@@ -25,6 +28,9 @@ interface Label {
 export class Labels {
   readonly mesh: THREE.Mesh;
   private readonly list: Label[] = [];
+  private pins: Label[] = [];
+  /** Whether damage numbers are drawn. */
+  on = true;
   private readonly advance: number[] = [];
   private readonly a = new Float32Array(MAX_GLYPHS * 4);
   private readonly b = new Float32Array(MAX_GLYPHS * 4);
@@ -42,7 +48,7 @@ export class Labels {
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
     for (let i = 0; i < COUNT; i++) {
-      const ch = String.fromCharCode(FIRST + i);
+      const ch = CHARS[i];
       const x = (i % COLS) * CELL + CELL / 2;
       const y = Math.floor(i / COLS) * CELL + CELL / 2;
       g.strokeStyle = '#000';
@@ -84,9 +90,14 @@ export class Labels {
   add(text: string, x: number, y: number, z: number, o: { color?: number; size?: number; life?: number; rise?: number; drift?: number; power?: number } = {}): void {
     if (this.list.length > 60) this.list.shift();
     this.list.push({
-      text, x, y, z, vx: (Math.random() - 0.5) * (o.drift ?? 1.4), vy: o.rise ?? 2.4, t: 0, life: o.life ?? 0.8, size: o.size ?? 0.5,
+      text: tr(text), x, y, z, vx: (Math.random() - 0.5) * (o.drift ?? 1.4), vy: o.rise ?? 2.4, t: 0, life: o.life ?? 0.8, size: o.size ?? 0.5,
       color: new THREE.Color(o.color ?? 0xffffff).multiplyScalar(o.power ?? 1), pop: 1,
     });
+  }
+
+  /** A sign that stays for one frame. Drawn even when damage numbers are off. */
+  pin(text: string, x: number, y: number, z: number, color: number, size: number): void {
+    this.pins.push({ text, x, y, z, vx: 0, vy: 0, t: 0.2, life: 1, size, color: new THREE.Color(color).multiplyScalar(1.5), pop: 1 });
   }
 
   clear(): void {
@@ -100,17 +111,17 @@ export class Labels {
       l.t += dt;
       if (l.t >= l.life) this.list.splice(i, 1);
     }
-    for (const l of this.list) {
+    for (const l of this.on ? [...this.pins, ...this.list] : this.pins) {
       const f = l.t / l.life;
       const rise = l.vy * (l.t - (l.t * l.t) / (2 * l.life)) * 0.8;
       const pop = 1 + 0.7 * Math.max(0, 1 - l.t / 0.12);
       const size = l.size * pop;
       const alpha = Math.min(1, (1 - f) * 3);
       let width = 0;
-      for (const ch of l.text) width += this.advance[ch.charCodeAt(0) - FIRST] ?? 0.4;
+      for (const ch of l.text) width += this.advance[GLYPH.get(ch) ?? 0] ?? 0.4;
       let x = (-width / 2) * size + l.vx * l.t;
       for (const ch of l.text) {
-        const g = ch.charCodeAt(0) - FIRST;
+        const g = GLYPH.get(ch) ?? 0;
         const adv = (this.advance[g] ?? 0.4) * size;
         if (n < MAX_GLYPHS && g > 0) {
           this.a.set([l.x, l.y, l.z, size], n * 4);
@@ -121,6 +132,7 @@ export class Labels {
         x += adv;
       }
     }
+    this.pins = [];
     this.geo.instanceCount = n;
     this.mesh.visible = n > 0;
     if (n) flush(this.attrs, n);

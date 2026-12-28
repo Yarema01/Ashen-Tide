@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
-export type ParticleShape = 0 | 1 | 2 | 3;
-/** 0 soft dot, 1 hard chip, 2 wispy smoke, 3 four-point glint. */
+/** 0 soft dot, 1 hard chip, 2 curling smoke, 3 four-point glint, 4 lick of flame, 5 tumbling leaf. */
+export type ParticleShape = 0 | 1 | 2 | 3 | 4 | 5;
 
 export interface Emit {
   x: number;
@@ -29,7 +29,7 @@ export interface Emit {
   jitter?: number;
 }
 
-const MAX = 3000;
+const MAX = 4000;
 const c1 = new THREE.Color();
 const c2 = new THREE.Color();
 
@@ -43,7 +43,7 @@ export class Particles {
   private readonly c = new Float32Array(MAX * 4);
   /** life, max life, base size, grow */
   private readonly a = new Float32Array(MAX * 4);
-  /** alpha, gravity, drag, unused */
+  /** alpha, gravity, drag, additive */
   private readonly b = new Float32Array(MAX * 4);
   private readonly attrs: THREE.InstancedBufferAttribute[];
   private readonly geo: THREE.InstancedBufferGeometry;
@@ -62,30 +62,51 @@ export class Particles {
     const mat = new THREE.ShaderMaterial({
       vertexShader: /* glsl */ `
         attribute vec3 iPos; attribute vec3 iVel; attribute vec4 iData; attribute vec4 iColor;
-        varying vec2 vUv; varying vec4 vC; varying vec2 vS;
+        varying vec2 vUv; varying vec4 vC; varying vec4 vS;
         void main(){
+          // Shape carries a random number in its fraction, additive carries the age.
+          float add = step(1.5, iData.y); float age = iData.y - add * 2.0; float kind = floor(iData.z + 0.01); float seed = (iData.z - kind) * 2.2;
           vec4 mv = viewMatrix * vec4(iPos, 1.0);
-          vec2 q = position.xy; vUv = q; vC = iColor; vS = iData.yz;
+          vec2 q = position.xy; vUv = q; vC = iColor; vS = vec4(add, kind, age, seed);
           float size = iData.x;
           vec3 vv = mat3(viewMatrix) * iVel; float l = length(vv.xy);
           vec2 ax = l > 0.001 ? vv.xy / l : vec2(1.0, 0.0);
           float st = 1.0 + iData.w * l;
-          if (iData.w <= 0.0) { float r = iVel.x * 3.0 + iPos.y * 2.0 * step(0.5, iData.z) * step(iData.z, 1.5); ax = vec2(cos(r), sin(r)); }
+          if (iData.w <= 0.0) {
+            float r = kind == 1.0 ? iVel.x * 3.0 + iPos.y * 2.0 : kind == 2.0 ? seed * 6.28 + age * (seed - 0.5) * 2.4 : kind == 5.0 ? seed * 6.28 + age * 7.0 * (seed - 0.5) : kind == 4.0 ? iVel.x * -0.12 : iVel.x * 3.0;
+            ax = vec2(cos(r), sin(r));
+          }
+          if (kind == 5.0) q.y *= 0.25 + 0.75 * abs(cos(age * 16.0 + seed * 20.0));
           vec2 off = ax * q.x * st + vec2(-ax.y, ax.x) * q.y;
           mv.xy += off * size;
+          // Large soft shapes stand a little in front of where they are, so the ground does not cut them.
+          if (kind == 2.0 || kind == 4.0) mv.xyz -= normalize(mv.xyz) * size * 1.1;
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        varying vec2 vUv; varying vec4 vC; varying vec2 vS;
+        varying vec2 vUv; varying vec4 vC; varying vec4 vS;
+        float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
         void main(){
-          float r = length(vUv); float a;
+          float r = length(vUv); float a; vec3 col = vC.rgb;
           if (vS.y < 0.5) a = smoothstep(1.0, 0.15, r);
           else if (vS.y < 1.5) a = step(max(abs(vUv.x), abs(vUv.y)), 0.72);
-          else if (vS.y < 2.5) a = pow(max(0.0, 1.0 - r), 1.5) * (0.75 + 0.25 * sin(vUv.x * 5.0 + vUv.y * 4.0));
+          else if (vS.y < 2.5) {
+            vec2 q = vUv * 1.5 + vS.w * 37.0; float n = vnoise(q + vnoise(q * 1.7) + vS.z * 0.5) * 0.62 + vnoise(q * 2.9 - vS.z * 0.7) * 0.38;
+            float d = 1.0 - r; a = smoothstep(0.0, 0.5, d) * smoothstep(0.24 + vS.z * 0.42, 0.62 + vS.z * 0.36, n + d * 0.42);
+            col *= 0.72 + 0.6 * n;
+          } else if (vS.y > 4.5) {
+            float w = 0.52 * (1.0 - vUv.x * vUv.x); a = step(abs(vUv.y), w); col *= 0.75 + 0.4 * step(0.09, abs(vUv.y)) + 0.2 * vUv.x;
+          } else if (vS.y > 3.5) {
+            float up = vUv.y * 0.5 + 0.5; float n = vnoise(vec2(vUv.x * 1.6 + vS.w * 31.0, vUv.y * 1.3 - vS.z * 3.2 + vS.w * 17.0));
+            vec2 q = vec2(vUv.x * (1.05 + 1.5 * up * up) + (n - 0.5) * 1.1 * up, vUv.y * 0.92 + 0.06);
+            float d = 1.0 - length(q); a = smoothstep(vS.z * 0.42, vS.z * 0.42 + 0.34, d + (n - 0.5) * 0.24);
+            col = mix(col, vec3(1.0, 0.93, 0.66) * max(col.r, col.g) * 1.15, smoothstep(0.35, 0.8, d) * (1.0 - vS.z));
+          }
           else { vec2 q = abs(vUv); a = clamp(0.05 / (q.x * q.y * 14.0 + 0.03) - 0.25, 0.0, 1.0) * smoothstep(1.0, 0.2, r); }
           a *= vC.a; if (a < 0.004) discard;
           // Premultiplied: additive particles write no alpha.
-          gl_FragColor = vec4(vC.rgb * a, a * (1.0 - vS.x));
+          gl_FragColor = vec4(col * a, a * (1.0 - vS.x));
         }`,
       transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     });
@@ -131,8 +152,9 @@ export class Particles {
       this.b[i * 4] = o.alpha ?? 1;
       this.b[i * 4 + 1] = o.gravity ?? 0;
       this.b[i * 4 + 2] = o.drag ?? 1;
-      this.d[i * 4 + 1] = o.additive ? 1 : 0;
-      this.d[i * 4 + 2] = o.shape ?? 0;
+      this.b[i * 4 + 3] = o.additive ? 2 : 0;
+      this.d[i * 4 + 1] = this.b[i * 4 + 3];
+      this.d[i * 4 + 2] = (o.shape ?? 0) + Math.random() * 0.45;
       this.d[i * 4 + 3] = o.stretch ?? 0;
     }
   }
@@ -160,6 +182,7 @@ export class Particles {
         v[i * 3] *= 0.6;
         v[i * 3 + 2] *= 0.6;
       }
+      d[i * 4 + 1] = b[i * 4 + 3] + f * 0.99;
       d[i * 4] = a[i * 4 + 2] * (1 + (a[i * 4 + 3] - 1) * f);
       c[i * 4 + 3] = b[i * 4] * Math.min(1, (1 - f) * 2.2) * Math.min(1, f * 12 + 0.3);
       i++;

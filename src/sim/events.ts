@@ -50,6 +50,8 @@ export type GameEvent =
   | { e: 'bossStart'; id: number; type: string }
   | { e: 'bossPhase'; id: number; type: string; phase: number; line?: string }
   | { e: 'bossDown'; id: number; type: string; x: number; z: number }
+  | { e: 'quest'; id: string; n: number; of: number }
+  | { e: 'questDone'; id: string }
   | { e: 'summon'; x: number; z: number }
   | { e: 'swap'; kind: string }
   | { e: 'tonic'; id: string }

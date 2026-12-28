@@ -1,5 +1,6 @@
 import './ui/style.css';
 import { Game } from './game';
+import { tr } from './i18n';
 
 const ui = document.getElementById('ui')!;
 
@@ -10,5 +11,5 @@ try {
   void game.start();
 } catch (error) {
   console.error(error);
-  ui.innerHTML = '<div class="screen"><div class="panel pausebox"><h2>No 3D graphics</h2><p style="line-height:1.5">Ashen Tide needs WebGL 2. Turn on hardware acceleration in your browser settings, or try another browser.</p></div></div>';
+  ui.innerHTML = `<div class="screen"><div class="panel pausebox"><h2>${tr('No 3D graphics')}</h2><p style="line-height:1.5">${tr('Ashen Tide needs WebGL 2. Turn on hardware acceleration in your browser settings, or try another browser.')}</p></div></div>`;
 }

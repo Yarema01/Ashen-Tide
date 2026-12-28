@@ -376,10 +376,11 @@ export interface LevelDef {
   spawns: Record<string, { x: number; z: number; facing: number }>;
   props: PropDef[];
   scatter: ScatterDef[];
-  enemies: { type: string; x: number; z: number }[];
+  /** Things with a `quest` are only there while it is being done. */
+  enemies: { type: string; x: number; z: number; quest?: string }[];
   chests: ChestDef[];
   doors: DoorDef[];
-  keys: { id: string; name: string; x: number; z: number }[];
+  keys: { id: string; name: string; x: number; z: number; quest?: string }[];
   puzzles: PuzzleDef[];
   traps: TrapDef[];
   lamps: { id: string; name: string; x: number; z: number }[];

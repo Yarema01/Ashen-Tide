@@ -48,6 +48,8 @@ For the browser version you need one with WebGL 2 and hardware acceleration swit
 | Pack, skills, map | I, K, M | View, –, D-pad left |
 | Pause | Esc | Menu |
 
+The game is in English and Ukrainian: **Settings → Language**. On a computer set to Ukrainian it starts in Ukrainian.
+
 Keys can be changed under Settings. A browser starts sound only after a click or key press, so press a key once if you
 play with a gamepad and hear nothing.
 
@@ -69,6 +71,9 @@ play with a gamepad and hear nothing.
 
 The story takes you from Driftwood Shore and the Wrecked Galleon, through the village of Saltmere, to Whisper Forest and
 Root Hollow, and finally the Dark Lighthouse and the Endless Stair. There are two endings.
+
+The people of Saltmere also have eight side quests. A **!** over someone means they have work for you, a **?** means they are
+waiting for what you found. The journal keeps track, and purple dots on the map show where to look.
 
 ## Debug menu
 
@@ -92,12 +97,15 @@ runs the packed game and checks full screen, sound, quitting and saving.
 
 | Folder | What is in it |
 |---|---|
-| `src/data` | Enemies, items, skills, levels and story, as plain data |
+| `src/data` | Enemies, items, skills, levels, quests, story and the Ukrainian texts, as plain data |
 | `src/sim` | Game rules. No drawing and no browser code |
 | `src/render` | Drawing, animation, effects |
 | `src/audio`, `src/ui`, `src/input` | Sound, menus, controls |
 | `desktop` | The Windows window around the game (Electron) |
 | `tests`, `tools` | Tests, balance runs and screenshot tools |
+
+**Texts and languages:** the English text in the code is also the key. Ukrainian is in `src/data/uk.ts`, and `src/i18n.ts` looks it
+up. Tests fail when a text has no translation.
 
 **Swapping in better models:** all characters go through the `ModelProvider` interface in
 `src/render/models/provider.ts`. Write another class that implements it, and hand that to `GameView` instead of

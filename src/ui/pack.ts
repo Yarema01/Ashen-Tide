@@ -1,11 +1,14 @@
 import { ARMORS, ITEMS, MATERIALS, RUNES } from '../data/items';
 import { LEVELS } from '../data/levels';
+import { QUESTS } from '../data/quests';
 import { SKILLS, TREES } from '../data/skills';
 import type { TreeId } from '../data/types';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
 import { deriveStats, heldWeapon, rank, xpForLevel, type WeaponItem } from '../sim/profile';
+import { activeQuests, doneQuests, questProgress } from '../sim/quests';
 import { assignSkill, equipWeapon, learn, setRune, skillBlock, spentIn, wearArmor } from '../sim/trade';
+import { fixed, plural, tr } from '../i18n';
 import { h } from './dom';
 import { runeColor } from './hud';
 import { icon } from './icons';
@@ -15,7 +18,9 @@ import { purse, row, stat, tabbedScreen, type Tab } from './tabs';
 
 const KIND = { longsword: 'Longsword', twin: 'Twin blades', great: 'Greatsword' } as const;
 const PACE = { longsword: 'Balanced', twin: 'Very fast', great: 'Slow and heavy' } as const;
-export const weaponName = (w: WeaponItem): string => `${WEAPONS[w.id].name}${w.level ? ` +${w.level}` : ''}`;
+export const weaponName = (w: WeaponItem): string => `${tr(WEAPONS[w.id].name)}${w.level ? ` +${w.level}` : ''}`;
+/** "1 point", "2 points". */
+export const points = (n: number): string => `${n} ${plural(n, ['point', 'points'], ['очко', 'очки', 'очок'])}`;
 const pct = (n: number): string => `${Math.round(n * 100)}%`;
 
 /** Damage, crit and feel of a weapon next to the one being held. */
@@ -39,7 +44,7 @@ export function armorStats(g: Game, id: string): HTMLElement {
   const cmp = (x: number): number | undefined => (same ? undefined : x);
   return h('div.stats',
     stat('Damage taken', pct(100 / (100 + b.defense)), cmp(100 / (100 + a.defense)), 100 / (100 + b.defense), false),
-    stat('Dodge distance', `${b.dodgeDistance.toFixed(1)} m`, cmp(a.dodgeDistance), b.dodgeDistance),
+    stat('Dodge distance', tr('{n} m', { n: fixed(b.dodgeDistance, 1) }), cmp(a.dodgeDistance), b.dodgeDistance),
     stat('Dodge cost', `${Math.round(b.dodgeStamina)}`, cmp(a.dodgeStamina), b.dodgeStamina, false),
     stat('Walking speed', pct(b.speed / 5.7), cmp(a.speed), b.speed),
     stat('Stamina recovery', pct(b.staminaRegen / 42), cmp(a.staminaRegen), b.staminaRegen),
@@ -77,7 +82,7 @@ function gearTab(g: Game): Tab {
         h('h3', 'Armor'),
         p.armors.map((id) => row({ id: `a${id}`, icon: 'armor', title: ARMORS[id].name, note: `${ARMORS[id].weight[0].toUpperCase()}${ARMORS[id].weight.slice(1)} armor`, on: sel.t === 'armor' && sel.id === id, right: p.armor === id ? h('span.tag', 'Worn') : null, click: pick({ t: 'armor', id }) })),
         Object.keys(p.items).length ? h('h3', 'Tonics') : null,
-        Object.entries(p.items).map(([id, n]) => row({ id: `t${id}`, icon: 'vial', color: ITEMS[id].color, title: `${ITEMS[id].name} x${n}`, note: ITEMS[id].desc, on: sel.t === 'tonic' && sel.id === id, right: p.tonic === id ? h('span.tag', 'Ready') : null, click: pick({ t: 'tonic', id }) })),
+        Object.entries(p.items).map(([id, n]) => row({ id: `t${id}`, icon: 'vial', color: ITEMS[id].color, title: `${tr(ITEMS[id].name)} x${n}`, note: ITEMS[id].desc, on: sel.t === 'tonic' && sel.id === id, right: p.tonic === id ? h('span.tag', 'Ready') : null, click: pick({ t: 'tonic', id }) })),
         h('h3', 'Materials'),
         Object.keys(p.materials).length
           ? h('div.mats', Object.keys(MATERIALS).filter((id) => p.materials[id] > 0).map((id) => {
@@ -112,7 +117,7 @@ function gearTab(g: Game): Tab {
             w.runes[at] ? h('button.btn.item', { 'data-id': 'out', onclick: () => { setRune(p, index, at, null); slot = null; changed(redraw); } }, h('span.pic', icon('empty', 24)), h('span.what', h('b', 'Take the rune out'))) : null,
             bag.map((id) => {
               const clash = w.runes.some((r, i) => i !== at && r && RUNES[r].element === RUNES[id].element);
-              return row({ id: `b${id}`, icon: RUNES[id].element, color: runeColor(RUNES[id].element), title: `${RUNES[id].name} x${p.runes[id]}`, note: clash ? 'This weapon already holds that element.' : RUNES[id].desc, disabled: clash, click: () => { setRune(p, index, at, id); slot = null; changed(redraw); } });
+              return row({ id: `b${id}`, icon: RUNES[id].element, color: runeColor(RUNES[id].element), title: `${tr(RUNES[id].name)} x${p.runes[id]}`, note: clash ? 'This weapon already holds that element.' : RUNES[id].desc, disabled: clash, click: () => { setRune(p, index, at, id); slot = null; changed(redraw); } });
             }),
             bag.length ? null : h('p.hint', 'You carry no loose runes. Look in chests.')));
         }
@@ -150,7 +155,7 @@ function skillsTab(g: Game): Tab {
           return `<line x1="${x(from.col)}" y1="${y(from.tier)}" x2="${x(s.col)}" y2="${y(s.tier)}" stroke="${rank(p, from.id) ? TREES[t].color : 'rgba(200,210,205,.25)'}" stroke-width="0.9" vector-effect="non-scaling-stroke" style="stroke-width:2.5px"/>`;
         }).join('');
         const box = h('div.tree', { style: `--tone:${TREES[t].color}` },
-          h('h3', TREES[t].name, h('small', `${spentIn(p, t)} points`)), h('p', TREES[t].motto),
+          h('h3', TREES[t].name, h('small', points(spentIn(p, t)))), h('p', TREES[t].motto),
           h('div.nodes', h('div.lines', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>` }), list.map((s) => {
             const r = rank(p, s.id);
             const free = !skillBlock(p, s.id);
@@ -175,7 +180,7 @@ function skillsTab(g: Game): Tab {
       const r = rank(p, sel);
       const why = skillBlock(p, sel);
       const detail = h('div.skilldetail',
-        h('div', h('h2', s.name), h('p.lore', s.desc), s.active ? h('p.hint', `Active. ${s.active.stamina} stamina, ${s.active.cooldown} s to recharge.`) : h('p.hint', 'Always on once learned.')),
+        h('div', h('h2', s.name), h('p.lore', s.desc), s.active ? h('p.hint', tr('Active. {stamina} stamina, {cooldown} s to recharge.', { stamina: s.active.stamina, cooldown: s.active.cooldown })) : h('p.hint', 'Always on once learned.')),
         h('div.ranks', s.ranks.map((t, i) => h('div', { class: i < r ? 'on' : '' }, h('b', `${i + 1}`), t))),
         h('div.actions',
           h('button.btn.primary', { 'data-id': 'learn', disabled: !!why, onclick: () => { if (learn(p, sel)) { g.audio.play('levelUp', undefined, 0.6, 1.3); g.refresh(); redraw(); } } }, why ?? (r ? 'Improve' : 'Learn')),
@@ -195,7 +200,7 @@ function mapTab(g: Game): Tab {
       const p = w.player;
       g.map.full(c, p.x, p.z, p.facing);
       const key = (color: string, text: string): HTMLElement => h('span', h('i', { style: `background:${color}` }), text);
-      return [h('div.mapwrap', h('h3', w.level.def.name), c, h('div.legend', key('#ffc65c', 'Lit lamp'), key('#7fe0d4', 'Way out'), key('#e8b64c', 'Chest'), key('#d8402f', 'Boss'), key('#ff8a5c', 'Locked door'), key('#58e0e6', 'Your lost gold')))];
+      return [h('div.mapwrap', h('h3', w.level.def.name), c, h('div.legend', key('#ffc65c', 'Lit lamp'), key('#7fe0d4', 'Way out'), key('#e8b64c', 'Chest'), key('#c9a4ff', 'Quest'), key('#d8402f', 'Boss'), key('#ff8a5c', 'Locked door'), key('#58e0e6', 'Your lost gold')))];
     },
   };
 }
@@ -211,18 +216,28 @@ function journalTab(g: Game): Tab {
         return n ? { key, n, level: LEVELS[level].name } : null;
       }).filter((o) => o !== null);
       const st = deriveStats(p);
+      const doing = activeQuests(p);
+      const past = doneQuests(p);
       return [
-        h('div.col.scroll', h('h3', `Pages found: ${found.length} of ${Object.values(LEVELS).reduce((a, l) => a + l.notes.length, 0)}`),
+        h('div.col.scroll', h('h3', 'Quests'),
+          doing.map((q) => {
+            const s = questProgress(p, q);
+            const ready = s.n >= s.of;
+            return h('div.quest-row', { class: ready ? 'ready' : '' }, h('b', q.title), h('span.tag', ready ? 'Ready' : `${s.n} / ${s.of}`), h('small', ready ? q.back : q.task));
+          }),
+          doing.length ? null : h('p.hint', 'The people of Saltmere may have work for you. A mark shows who wants to talk.'),
+          past.length ? h('p.hint', tr('Quests finished: {n} of {all}', { n: past.length, all: Object.keys(QUESTS).length })) : null,
+          h('h3', tr('Pages found: {n} of {all}', { n: found.length, all: Object.values(LEVELS).reduce((a, l) => a + l.notes.length, 0) })),
           found.length ? found.map((o) => row({ id: `n${o.key}`, icon: 'cloth', title: o.n.title, note: o.level, sound: 'page', click: () => g.screens.push(noteScreen(g, o.n.title, o.n.text)) })) : h('p.hint', 'Notes you read are kept here.')),
         h('div.col.detail', h('h3', 'You'), h('div.stats',
-          stat('Level', `${p.level}`), stat('To the next level', p.level >= 30 ? 'Done' : `${xpForLevel(p.level) - p.xp} xp`), stat('Health', `${st.maxHp}`), stat('Stamina', `${st.maxStamina}`),
-          stat('Flask heals', pct(st.flaskHeal)), stat('Parry window', `${st.parryWindow.toFixed(2)} s`), stat('Critical damage', pct(st.critDamage))),
-          h('h3', 'So far'), h('div.stats', stat('Time played', formatTime(p.stats.time)), stat('Enemies beaten', `${p.stats.kills}`), stat('Parries', `${p.stats.parries}`), stat('Deaths', `${p.stats.deaths}`), stat('Lamps lit', `${p.lamps.length} of ${Object.values(LEVELS).reduce((a, l) => a + (l.kind === 'arena' ? 0 : l.lamps.length), 0)}`))),
+          stat('Level', `${p.level}`), stat('To the next level', p.level >= 30 ? 'Done' : tr('{n} xp', { n: xpForLevel(p.level) - p.xp })), stat('Health', `${st.maxHp}`), stat('Stamina', `${st.maxStamina}`),
+          stat('Flask heals', pct(st.flaskHeal)), stat('Parry window', tr('{n} s', { n: fixed(st.parryWindow, 2) })), stat('Critical damage', pct(st.critDamage))),
+          h('h3', 'So far'), h('div.stats', stat('Time played', formatTime(p.stats.time)), stat('Enemies beaten', `${p.stats.kills}`), stat('Parries', `${p.stats.parries}`), stat('Deaths', `${p.stats.deaths}`), stat('Lamps lit', tr('{n} of {all}', { n: p.lamps.length, all: Object.values(LEVELS).reduce((a, l) => a + (l.kind === 'arena' ? 0 : l.lamps.length), 0) })))),
       ];
     },
   };
 }
 
 export function packScreen(g: Game, tab: string): Screen {
-  return tabbedScreen(g, 'Pack', [gearTab(g), skillsTab(g), mapTab(g), journalTab(g)], tab, () => [purse(g), g.profile.points ? h('span.points', `${g.profile.points} skill ${g.profile.points === 1 ? 'point' : 'points'} to spend`) : null]);
+  return tabbedScreen(g, 'Pack', [gearTab(g), skillsTab(g), mapTab(g), journalTab(g)], tab, () => [purse(g), g.profile.points ? h('span.points', `${g.profile.points} ${plural(g.profile.points, ['skill point to spend', 'skill points to spend'], ['вільне очко навичок', 'вільні очки навичок', 'вільних очок навичок'])}`) : null]);
 }

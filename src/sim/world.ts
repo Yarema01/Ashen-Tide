@@ -15,6 +15,7 @@ import { insideShape, shapeDistance } from './field';
 import { Level } from './level';
 import { bufferInput, updatePlayer } from './player';
 import { addCount, deriveStats, hasFlag, setFlag, type Profile, type Stats } from './profile';
+import { isPlaced, questFound } from './quests';
 import { pushBack } from './skills';
 import { gainWeapon } from './trade';
 
@@ -127,6 +128,7 @@ export class World {
   populate(): void {
     this.enemies = this.enemies.filter((e) => e.slot < 0 && e.encounter !== 'summon' && e.state !== 'dead');
     this.level.def.enemies.forEach((s, i) => {
+      if (!isPlaced(this.profile, s.quest)) return;
       const e = this.spawnEnemy(s.type, s.x, s.z, this.rng.range(0, 6.28));
       e.slot = i;
     });
@@ -388,6 +390,7 @@ export class World {
         return;
       case 'mat':
         addCount(f.materials, loot.id, loot.n);
+        questFound(this, loot.id);
         break;
       case 'item':
         addCount(f.items, loot.id, loot.n);
@@ -416,6 +419,7 @@ export class World {
         break;
       case 'key':
         if (!f.keys.includes(loot.id)) f.keys.push(loot.id);
+        questFound(this, loot.id);
         break;
       case 'flask':
         f.flask.max = Math.min(BALANCE.flask.max, f.flask.max + 1);

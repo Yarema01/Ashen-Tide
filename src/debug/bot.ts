@@ -372,7 +372,7 @@ export class Bot {
     const f = w.profile;
     const list: Goal[] = [];
     for (const l of def.lamps) if (!f.lamps.includes(`${def.id}/${l.id}`)) list.push({ id: `lamp:${l.id}`, x: l.x, z: l.z, reach: 1.7, use: 'interact' });
-    for (const k of def.keys) if (!f.keys.includes(k.id)) list.push({ id: `key:${k.id}`, x: k.x, z: k.z, reach: 0.4, use: 'walk' });
+    for (const k of def.keys) if (!k.quest && !f.keys.includes(k.id)) list.push({ id: `key:${k.id}`, x: k.x, z: k.z, reach: 0.4, use: 'walk' });
     for (const c of def.chests) if (!w.interactions.opened.has(c.id) && (!c.requires || hasFlag(f, c.requires))) list.push({ id: `chest:${c.id}`, x: c.x, z: c.z, reach: 1.6, use: 'interact' });
     for (const d of w.level.doors) if (!d.open && (!d.def.lock || (d.def.lock.by === 'key' && f.keys.includes(d.def.lock.key)))) {
       // Only one side of a shut door can be reached.

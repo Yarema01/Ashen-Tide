@@ -23,6 +23,7 @@ export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
       break;
     case 'shieldHit': a.play('shield', e); break;
     case 'shieldBreak': a.play('shieldBreak', e); break;
+    case 'quest': a.play(e.n >= e.of ? 'chargeFull' : 'page'); break;
     case 'poiseBreak': a.play('guardBreak', e, e.boss ? 1 : 0.5, e.boss ? 0.8 : 1.3); break;
     case 'freeze': a.play('freeze', e); break;
     case 'chain': a.play('zap', e.points[0]); break;

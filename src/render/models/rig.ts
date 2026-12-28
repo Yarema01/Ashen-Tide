@@ -13,6 +13,7 @@ interface BoneDef {
 export class RigBuilder extends Builder {
   readonly defs: BoneDef[] = [];
   private current = 0;
+  protected override person = true;
 
   joint(name: string, parent: string | null, x: number, y: number, z: number): this {
     const p = parent === null ? -1 : this.index(parent);

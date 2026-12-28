@@ -4,6 +4,7 @@ import type { HitShape, StatusId } from '../data/types';
 import { angleDelta, angleTo, clamp, dist } from '../core/math';
 import type { Enemy, Projectile, Status, StatusSet } from './entities';
 import { gainXp, rank } from './profile';
+import { questKill } from './quests';
 import type { World } from './world';
 
 const RAD = Math.PI / 180;
@@ -175,6 +176,14 @@ export function wake(w: World, e: Enemy): void {
   w.emit({ e: 'alert', id: e.id, x: e.x, z: e.z, type: e.def.id });
 }
 
+export function grantXp(w: World, n: number): void {
+  w.emit({ e: 'xp', n });
+  if (!gainXp(w.profile, n)) return;
+  w.refreshStats();
+  w.player.hp = w.stats.maxHp;
+  w.emit({ e: 'levelUp', level: w.profile.level });
+}
+
 export function killEnemy(w: World, e: Enemy): void {
   e.hp = 0;
   e.state = 'dead';
@@ -184,14 +193,9 @@ export function killEnemy(w: World, e: Enemy): void {
   const boss = !!e.def.boss;
   w.emit({ e: 'kill', id: e.id, type: e.def.id, x: e.x, z: e.z, boss });
   w.profile.stats.kills++;
+  questKill(w, e);
   if (!e.summoned) {
-    w.emit({ e: 'xp', n: e.def.xp });
-    const ups = gainXp(w.profile, e.def.xp);
-    if (ups) {
-      w.refreshStats();
-      w.player.hp = w.stats.maxHp;
-      w.emit({ e: 'levelUp', level: w.profile.level });
-    }
+    grantXp(w, e.def.xp);
     const gold = w.rng.int(e.def.gold[0], e.def.gold[1]);
     if (gold > 0) w.dropGold(e.x, e.z, gold);
     for (const d of e.def.drops) if (w.rng.chance(d.chance)) w.dropLoot(e.x, e.z, { t: 'mat', id: d.id, n: d.n ?? 1 });

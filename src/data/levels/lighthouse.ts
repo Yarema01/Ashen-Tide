@@ -46,6 +46,12 @@ export const LIGHTHOUSE: LevelDef = {
     { type: 'lancer', x: 61, z: 53 }, { type: 'wisp', x: 52, z: 45 },
     { type: 'shade', x: 43, z: 34 }, { type: 'lancer', x: 34, z: 40 }, { type: 'sentinel', x: 40.4, z: 38 }, { type: 'shade', x: 40, z: 25 },
   ],
+  keys: [
+    { id: 'tobbPipe', name: 'Bitten Pipe', x: 69.6, z: 54.4, quest: 'pipe' },
+    { id: 'medalGate', name: 'Medal of Ivo Tarn', x: 86.4, z: 91, quest: 'names' },
+    { id: 'medalChapel', name: 'Medal of Margit Soll', x: 58, z: 110.4, quest: 'names' },
+    { id: 'medalGraves', name: 'Medal of the Younger Bray', x: 104.8, z: 44, quest: 'names' },
+  ],
   chests: [
     { id: 'chapel', x: 54, z: 113, rot: 2.4, big: true, loot: [{ t: 'rune', id: 'frost3' }, { t: 'mat', id: 'ashsteel', n: 3 }, { t: 'gold', n: 140 }] },
     { id: 'graves', x: 111, z: 38.4, rot: -0.8, big: true, loot: [{ t: 'mat', id: 'lampglass', n: 4 }, { t: 'mat', id: 'ashsteel', n: 4 }, { t: 'gold', n: 160 }] },

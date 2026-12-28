@@ -3,6 +3,7 @@ import { clamp01, damp, ease } from '../core/math';
 import type { DoorDef, Loot } from '../data/types';
 import { MATERIALS, RUNES } from '../data/items';
 import { hasFlag } from '../sim/profile';
+import { isActive } from '../sim/quests';
 import type { World } from '../sim/world';
 import type { GroundFx } from './fx/ground';
 import type { Particles } from './fx/particles';
@@ -80,7 +81,7 @@ export class LevelObjects {
     d.chests.forEach((_, i) => this.addChest(i));
     d.lamps.forEach((_, i) => this.addLamp(i));
     d.notes.forEach((n) => this.addNote(n.id, n.x, n.z));
-    d.keys.forEach((k) => this.addKey(k.id, k.x, k.z));
+    d.keys.forEach((k) => (k.quest ? this.addRelic(k.id, k.x, k.z, k.quest) : this.addKey(k.id, k.x, k.z)));
     d.traps.forEach((_, i) => this.addTrap(i));
     d.exits.forEach((x) => this.addExit(x.x, x.z, x.r, x.requires));
     d.puzzles.forEach((_, i) => this.addPuzzle(i));
@@ -284,6 +285,46 @@ export class LevelObjects {
       m.rotation.y = time * 1.6;
       this.ground.draw('rune', x, z, 0, 0.8, 0, 0, GOLD, 0.5);
       if (Math.random() < dt * 4) this.particles.emit(1, { x, y: 0.9, z, jitter: 0.3, speed: [0.1, 0.4], life: [0.6, 1.1], size: [0.05, 0.09], color: GOLD, power: 2.2, additive: true, shape: 3 });
+    });
+  }
+
+  /** Something someone asked for. Each has a shape of its own. */
+  private addRelic(id: string, x: number, z: number, quest: string): void {
+    const kind = id.startsWith('moonCap') ? 'cap' : id.startsWith('medal') ? 'medal' : id === 'tobbPipe' ? 'pipe' : 'tin';
+    const m = mesh(`relic-${kind}`, (b) => {
+      if (kind === 'cap') {
+        b.cyl(0.05, 0.08, 0.34, 6, { color: 0xd8e4ec, at: [0, 0.17, 0], glow: 0.4 });
+        b.lump(0.24, 1, 0.04, 2, { color: 0x8fd0ff, at: [0, 0.38, 0], scale: [1, 0.62, 1], glow: 1.3 });
+        for (let i = 0; i < 5; i++) b.ico(0.035, 0, { color: 0xffffff, at: [Math.sin(i * 1.257) * 0.15, 0.48, Math.cos(i * 1.257) * 0.15], glow: 2 });
+      } else if (kind === 'medal') {
+        b.cyl(0.2, 0.2, 0.05, 12, { color: GOLD, at: [0, 0.22, 0], rot: [Math.PI / 2, 0, 0], glow: 0.7 });
+        b.oct(0.09, { color: 0xfff0c0, at: [0, 0.22, 0.04], glow: 1.6 });
+        for (const sd of [-1, 1]) b.box(0.08, 0.3, 0.03, { color: 0x4a6a9a, at: [0.07 * sd, 0.52, 0], rot: [0, 0, -0.3 * sd] });
+      } else if (kind === 'pipe') {
+        b.cyl(0.12, 0.09, 0.2, 8, { color: 0x7a4a2a, at: [0.16, 0.3, 0], glow: 0.3 });
+        b.cyl(0.03, 0.035, 0.44, 6, { color: 0x3a2a20, at: [-0.1, 0.28, 0], rot: [0, 0, Math.PI / 2 - 0.25] });
+        b.cyl(0.08, 0.08, 0.03, 8, { color: 0xffa04a, at: [0.16, 0.4, 0], glow: 1.6 });
+      } else {
+        b.box(0.16, 0.22, 0.1, { color: 0x4a78a8, at: [0, 0.28, 0], glow: 0.3 });
+        for (const sd of [-1, 1]) {
+          b.box(0.06, 0.2, 0.08, { color: 0x3c4a58, at: [0.045 * sd, 0.09, 0], glow: 0.2 });
+          b.box(0.05, 0.2, 0.06, { color: 0x4a78a8, at: [0.12 * sd, sd > 0 ? 0.38 : 0.27, 0], rot: [0, 0, sd > 0 ? -0.5 : 0.1], glow: 0.3 });
+        }
+        b.ico(0.075, 0, { color: 0xe8c0a0, at: [0, 0.46, 0], glow: 0.3 });
+        b.cyl(0.05, 0.09, 0.1, 6, { color: 0xc8342c, at: [0, 0.55, 0], glow: 0.7 });
+        b.box(0.025, 0.42, 0.03, { color: 0xdfe8ee, at: [0.2, 0.62, 0], glow: 0.7 });
+      }
+    });
+    const tone = kind === 'cap' ? 0x8fd0ff : 0xffe6a0;
+    this.group.add(m);
+    this.updates.push((dt, time) => {
+      m.visible = isActive(this.w.profile, quest) && !this.w.profile.keys.includes(id);
+      if (!m.visible) return;
+      m.position.set(x, 0.4 + Math.sin(time * 1.9) * 0.07, z);
+      m.rotation.y = time * 0.9;
+      m.scale.setScalar(1.35);
+      this.ground.draw('rune', x, z, time * 0.2, 0.95, 0, 0, tone, 0.6);
+      if (Math.random() < dt * 6) this.particles.emit(1, { x, y: 0.4, z, jitter: 0.4, dir: [0, 1, 0], spread: 0.1, speed: [0.5, 1.3], life: [0.8, 1.6], size: [0.04, 0.08], color: tone, power: 2.2, additive: true, shape: 3 });
     });
   }
 

@@ -21,3 +21,6 @@ Choices made without asking, with the reason for each.
 | 15 | After an ending the hero wakes in Saltmere and the isles stay open | Finishing the story should not end the save |
 | 16 | Shapes are kept between levels only if marked as shared; everything else is freed on leaving | Long sessions do not slowly fill graphics memory. A browser test guards it |
 | 17 | The Windows version is the same page in an Electron window | Same game and same Chromium drawing on every PC, at the price of a large folder |
+| 18 | The English text is the key for its translation | Data stays readable, nothing has to be renamed, and a test finds every text without a translation |
+| 19 | Surface textures are painted once on the graphics card at the start | Nothing to download, the build stays one small file, and all surfaces share one texture array |
+| 20 | Side quests use their own enemies and keys, placed only while the quest is on | The main story and its balance stay as they were for players who skip them |

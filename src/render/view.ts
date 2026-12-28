@@ -5,8 +5,10 @@ import { angleDelta, clamp01, damp, lerp, lerpAngle, smoothstep } from '../core/
 import { telegraphOf } from '../sim/enemy';
 import type { Body, Enemy } from '../sim/entities';
 import type { GameEvent } from '../sim/events';
+import { questFor } from '../sim/quests';
 import type { World } from '../sim/world';
 import { CameraRig } from './camera';
+import { Air } from './fx/air';
 import { Effects } from './fx/effects';
 import { GroundFx } from './fx/ground';
 import { Bars, Labels } from './fx/labels';
@@ -19,8 +21,9 @@ import { CLIPS, swingTime } from './anim/clips';
 import { LevelObjects } from './objects';
 import { release } from './geo';
 import { Post } from './post';
+import { bakeSurfaces } from './surfaces';
 import { buildScenery } from './scenery';
-import { buildIndoor, buildOutdoor } from './terrain';
+import { buildIndoor, buildOutdoor, fieldTexture } from './terrain';
 import { THEMES, type Theme } from './themes';
 
 export interface Quality {
@@ -30,17 +33,20 @@ export interface Quality {
   shadows: number;
   bloom: boolean;
   particles: number;
+  /** Bumps and grooves in the surfaces. */
+  relief: boolean;
 }
 
 export const QUALITY: Record<'low' | 'medium' | 'high' | 'ultra', Quality> = {
-  low: { scale: 0.7, msaa: 0, shadows: 1024, bloom: false, particles: 0.5 },
-  medium: { scale: 0.85, msaa: 2, shadows: 1024, bloom: true, particles: 0.8 },
-  high: { scale: 1, msaa: 4, shadows: 2048, bloom: true, particles: 1 },
-  ultra: { scale: 1, msaa: 4, shadows: 4096, bloom: true, particles: 1.3 },
+  low: { scale: 0.7, msaa: 0, shadows: 1024, bloom: false, particles: 0.5, relief: false },
+  medium: { scale: 0.85, msaa: 2, shadows: 1024, bloom: true, particles: 0.8, relief: true },
+  high: { scale: 1, msaa: 4, shadows: 2048, bloom: true, particles: 1, relief: true },
+  ultra: { scale: 1, msaa: 4, shadows: 4096, bloom: true, particles: 1.3, relief: true },
 };
 
 const WARN = 0xff6a12;
 const DANGER = 0xff1c1c;
+const LEAVES = [0xc8742c, 0xd9a03a, 0xa84a2a, 0x7f8a3a, 0xb8602c];
 
 interface ActorView {
   model: ActorModel;
@@ -67,13 +73,14 @@ export class GameView {
   readonly effects: Effects;
   private readonly bars = new Bars();
   private readonly ambient = new Ambient();
+  private readonly air = new Air();
   private levelGroup: THREE.Group | null = null;
   private objects: LevelObjects | null = null;
   private emitters: { kind: string; x: number; y: number; z: number }[] = [];
   private actors = new Map<number, ActorView>();
   private hero: ActorView | null = null;
   private heroKey = '';
-  private npcs: { model: ActorModel; state: ActorState; x: number; z: number; kneels?: boolean }[] = [];
+  private npcs: { id: string; model: ActorModel; state: ActorState; x: number; z: number; kneels?: boolean }[] = [];
   private world: World | null = null;
   theme: Theme = THEMES.shore;
   time = 0;
@@ -100,8 +107,9 @@ export class GameView {
     this.gl.shadowMap.enabled = true;
     this.gl.shadowMap.type = THREE.PCFShadowMap;
     this.gl.info.autoReset = false;
+    shared.uSurf.value = bakeSurfaces(this.gl);
     this.post = new Post(this.gl, this.quality.msaa);
-    this.scene.add(this.lights.group, this.particles.mesh, this.ground.mesh, this.labels.mesh, this.bars.mesh, this.ambient.points);
+    this.scene.add(this.lights.group, this.particles.mesh, this.ground.mesh, this.labels.mesh, this.bars.mesh, this.ambient.points, this.air.group);
     this.effects = new Effects(this);
     this.resize();
   }
@@ -112,6 +120,8 @@ export class GameView {
     this.post.bloomOn = q.bloom;
     this.lights.setShadows(q.shadows);
     this.particles.density = q.particles;
+    shared.uBump.value = q.relief ? 1 : 0;
+    this.air.on = q.relief;
     this.resize();
   }
 
@@ -142,6 +152,11 @@ export class GameView {
     this.lights.setTheme(t);
     this.post.setTheme(t);
     shared.uWind.value = t.wind;
+    const lies = new THREE.Color(t.settle[0]);
+    shared.uSettle.value.set(lies.r, lies.g, lies.b, t.settle[1]);
+    shared.uClouds.value = t.air.clouds;
+    this.air.setTheme(t);
+    this.air.setLevel(fieldTexture(w.level.base), def.size);
     this.ambient.configure(t.ambient.kind, t.ambient.color, t.ambient.count);
 
     const stat = { def, base: w.level.base, field: w.level.field, props: w.level.props };
@@ -159,7 +174,7 @@ export class GameView {
       model.root.position.set(n.x, 0, n.z);
       model.root.rotation.y = n.facing;
       g.add(model.root);
-      this.npcs.push({ model, state: restState(), x: n.x, z: n.z });
+      this.npcs.push({ id: n.id, model, state: restState(), x: n.x, z: n.z });
     }
     this.refreshHero();
     this.rig.snap(w.player.x, w.player.z);
@@ -172,13 +187,45 @@ export class GameView {
       if (!this.actors.has(e.id)) this.view(e.id, e.def.model);
     }
     this.sync(0, 1, null);
-    await this.gl.compileAsync(this.scene, this.rig.camera, undefined);
+    const world = this.world;
+    this.gl.setRenderTarget(this.post.target);
+    const ready = this.gl.compileAsync(this.scene, this.rig.camera);
+    this.gl.setRenderTarget(null);
+    await ready;
+    if (this.world !== world) return;
+    // Drawing everything once makes the driver finish its part too: also what is out of sight,
+    // and things such as sparks, numbers and coins that have nothing to show yet.
+    const undo: (() => void)[] = [];
+    this.scene.traverse((o) => {
+      if (o.frustumCulled) {
+        o.frustumCulled = false;
+        undo.push(() => (o.frustumCulled = true));
+      }
+      // Lights stay as they are: their number is part of every shader.
+      if (!o.visible && !(o as THREE.Light).isLight) {
+        o.visible = true;
+        undo.push(() => (o.visible = false));
+      }
+      const many = o as THREE.InstancedMesh;
+      if (many.isInstancedMesh && many.count === 0) {
+        many.count = 1;
+        undo.push(() => (many.count = 0));
+      }
+      const geo = many.geometry as THREE.BufferGeometry as THREE.InstancedBufferGeometry | undefined;
+      if (geo?.isInstancedBufferGeometry && geo.instanceCount === 0) {
+        geo.instanceCount = 1;
+        undo.push(() => (geo.instanceCount = 0));
+      }
+    });
+    this.render();
+    for (const f of undo) f();
   }
 
   private unload(): void {
     this.finale = null;
     if (this.hero) this.hero.model.root.visible = true;
     this.ambient.points.visible = true;
+    this.air.group.visible = true;
     for (const a of this.actors.values()) this.drop(a);
     this.actors.clear();
     for (const n of this.npcs) n.model.dispose();
@@ -304,6 +351,12 @@ export class GameView {
       const d = Math.hypot(this.hero.x - n.x, this.hero.z - n.z);
       if (d < 4.5) n.model.root.rotation.y = lerpAngle(n.model.root.rotation.y, Math.atan2(this.hero.x - n.x, this.hero.z - n.z), 1 - Math.exp(-4 * dt));
       n.model.update(dt, n.state);
+      const quest = this.cinematic ? null : questFor(w.profile, n.id);
+      if (quest && quest.state !== 'waiting') {
+        const tone = quest.state === 'ready' ? 0xffdf8a : 0xd2b0ff;
+        this.labels.pin(quest.state === 'ready' ? '?' : '!', n.x, n.model.height + 0.75 + Math.sin(this.time * 2.6) * 0.08, n.z, tone, 1.05);
+        this.ground.draw('ring', n.x, n.z, 0, 0.8 + Math.sin(this.time * 2.6) * 0.05, 0.12, 0, tone, 0.6);
+      }
     }
     this.objects?.update(adt, alpha, this.time);
     this.drawHazards(w, alpha);
@@ -343,13 +396,25 @@ export class GameView {
 
     for (const e of this.emitters) {
       if (Math.abs(e.x - this.rig.focus.x) > 20 || Math.abs(e.z - this.rig.focus.z) > 20) continue;
-      if (e.kind === 'flame' && Math.random() < dt * 16) this.particles.emit(1, { x: e.x, y: e.y, z: e.z, jitter: 0.05, dir: [0, 1, 0], spread: 0.2, speed: [0.5, 1.2], life: [0.3, 0.6], size: [0.09, 0.17], grow: 0.1, color: 0xffb04a, color2: 0xff6a20, power: 2.2, additive: true });
+      if (e.kind === 'flame') {
+        if (Math.random() < dt * 20) this.particles.emit(1, { x: e.x, y: e.y + 0.12, z: e.z, jitter: 0.06, dir: [0, 1, 0], spread: 0.16, speed: [0.5, 1.1], life: [0.35, 0.65], size: [0.2, 0.34], grow: 0.35, color: 0xffa040, color2: 0xff661e, power: 1.7, additive: true, shape: 4 });
+        if (Math.random() < dt * 2.4) this.particles.emit(1, { x: e.x, y: e.y + 0.3, z: e.z, jitter: 0.12, dir: [0.15, 1, 0.05], spread: 0.35, speed: [0.8, 2], life: [0.8, 1.7], size: [0.025, 0.045], gravity: -0.5, color: 0xffb050, power: 3, additive: true });
+        if (Math.random() < dt * 2) this.particles.emit(1, { x: e.x, y: e.y + 0.7, z: e.z, jitter: 0.08, dir: [0.2, 1, 0.1], spread: 0.15, speed: [0.5, 0.9], life: [0.9, 1.6], size: [0.14, 0.24], grow: 2.6, color: 0x2e2a2a, alpha: 0.22, shape: 2 });
+      }
       if (e.kind === 'smoke' && Math.random() < dt * 5) this.particles.emit(1, { x: e.x, y: e.y, z: e.z, jitter: 0.1, dir: [0.25, 1, 0.1], spread: 0.15, speed: [0.5, 0.9], life: [1.6, 2.8], size: [0.2, 0.35], grow: 3, color: 0x6a6a70, alpha: 0.28, shape: 2, drag: 0.2 });
       if (e.kind === 'motes' && Math.random() < dt * 1.5) this.particles.emit(1, { x: e.x, y: e.y, z: e.z, jitter: 0.6, speed: [0.05, 0.25], life: [1.2, 2.4], size: [0.03, 0.06], color: 0x9ff0d0, power: 2, additive: true });
     }
 
+    const { leaves } = this.theme.air;
+    if (leaves && Math.random() < dt * leaves * this.particles.density) {
+      const a = Math.random() * 6.28;
+      const r = 3 + Math.random() * 13;
+      this.particles.emit(1, { x: this.rig.focus.x + Math.sin(a) * r, y: 5 + Math.random() * 3, z: this.rig.focus.z + Math.cos(a) * r, dir: [0.7, -1, 0.3], spread: 0.5, speed: [0.7, 1.5], life: [4, 7], size: [0.07, 0.13], grow: 1, drag: 0, color: LEAVES[Math.floor(Math.random() * LEAVES.length)], shape: 5 });
+    }
+    this.air.update(this.time, this.rig.focus.x, this.rig.focus.z);
+
     this.particles.update(adt);
-    this.labels.mesh.visible = this.showNumbers;
+    this.labels.on = this.showNumbers;
     this.labels.update(dt);
     this.ground.end();
     this.bars.end();
@@ -368,7 +433,7 @@ export class GameView {
     model.root.position.set(x, 0, z);
     model.root.rotation.y = facing;
     this.levelGroup?.add(model.root);
-    this.npcs.push({ model, state: restState(), x, z, kneels: true });
+    this.npcs.push({ id, model, state: restState(), x, z, kneels: true });
   }
 
   /** Hides one actor, such as a fallen boss who is about to speak. */
@@ -383,6 +448,7 @@ export class GameView {
     const spot = room?.k === 'c' ? room : this.heroPosition();
     this.finale = { kind, x: spot.x, z: spot.z, t: 0 };
     this.ambient.points.visible = false;
+    this.air.group.visible = false;
     this.post.fx.white = kind === 'light' ? 0.85 : 0.6;
     this.rig.shake(kind === 'light' ? 0.4 : 0.9);
     if (kind === 'light') return;

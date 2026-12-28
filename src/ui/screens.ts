@@ -71,6 +71,22 @@ export class Screens {
     this.onChange();
   }
 
+  /** Swaps every open screen for the given ones, without a sound and without a moment with none open. */
+  replace(list: Screen[]): void {
+    for (const s of this.stack) {
+      s.el.remove();
+      s.closed?.();
+    }
+    this.stack.length = 0;
+    this.stack.push(...list);
+    list.forEach((s, i) => {
+      s.el.classList.toggle('under', i < list.length - 1);
+      this.host.append(s.el);
+    });
+    this.focusFirst();
+    this.onChange();
+  }
+
   focused(): HTMLElement | null {
     return this.top?.el.querySelector<HTMLElement>('.btn.focus') ?? null;
   }

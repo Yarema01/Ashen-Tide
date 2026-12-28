@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { BALANCE } from '../data/balance';
 import { ARMORS, ITEMS, RUNES } from '../data/items';
 import { EXTRA_SLOT_AT, FLASK_CHARGES, FLASK_POTENCY, FORGE, FORGE_PARTS, FUSE_COST, FUSE_COUNT, ORE_STOCK, RECIPES, RESPEC_PER_LEVEL } from '../data/shops';
@@ -190,8 +191,8 @@ export const spentIn = (p: Profile, tree: TreeId): number => Object.values(SKILL
 export function skillBlock(p: Profile, id: string): string | null {
   const s = SKILLS[id];
   if (rank(p, id) >= s.ranks.length) return 'Fully learned';
-  if (s.requires && !rank(p, s.requires)) return `Needs ${SKILLS[s.requires].name}`;
-  if (spentIn(p, s.tree) < s.tier) return `Needs ${s.tier} points in this tree`;
+  if (s.requires && !rank(p, s.requires)) return tr('Needs {name}', { name: tr(SKILLS[s.requires].name) });
+  if (spentIn(p, s.tree) < s.tier) return tr('Needs {n} points in this tree', { n: s.tier });
   if (p.points < 1) return 'No skill points left';
   return null;
 }

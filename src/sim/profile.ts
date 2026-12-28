@@ -40,6 +40,8 @@ export interface Profile {
   lost: { level: string; x: number; z: number; gold: number } | null;
   stats: { kills: number; deaths: number; parries: number; time: number };
   tutorials: string[];
+  /** Kills counted for quests that are being done. Which quests those are is in the flags. */
+  quests: Record<string, number>;
   /** Seen parts of each map, packed as text. */
   explored: Record<string, string>;
 }
@@ -73,6 +75,7 @@ export function newProfile(): Profile {
     lost: null,
     stats: { kills: 0, deaths: 0, parries: 0, time: 0 },
     tutorials: [],
+    quests: {},
     explored: {},
   };
 }

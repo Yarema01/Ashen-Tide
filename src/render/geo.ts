@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { hash2 } from '../core/math';
+import { SURFACES, type Surface } from './surfaces';
 
 export interface PartOptions {
   at?: [number, number, number];
@@ -17,6 +18,22 @@ export interface PartOptions {
   sway?: number;
   /** Shrinks the top (+y) face, for boxes. */
   taper?: [number, number];
+  /** Surface texture. Left out, it follows from the colour: brown is wood, green is leaves, grey is stone. */
+  tex?: Surface | 'none';
+}
+
+const hsl = { h: 0, s: 0, l: 0 };
+const METALS = new Set([0x4a4f55, 0x565d63, 0x5b6166, 0x474d52, 0xe8b84a, 0xa07c42, 0x3f4448, 0xb9c2c6]);
+
+function surfaceOf(color: number, person: boolean): Surface | 'none' {
+  if (METALS.has(color)) return 'metal';
+  tmpColor.set(color).getHSL(hsl, THREE.SRGBColorSpace);
+  const hue = hsl.h * 360;
+  if (hsl.s < 0.16) return person ? 'metal' : hsl.l > 0.8 ? 'cloth' : 'stone';
+  // Skin stays smooth.
+  if (person) return hue > 8 && hue < 45 && hsl.l > 0.6 ? 'none' : 'cloth';
+  if (hue > 12 && hue < 52) return hsl.l > 0.74 ? 'cloth' : 'wood';
+  return hue >= 52 && hue < 175 ? 'leaf' : hsl.l < 0.45 ? 'stone' : 'cloth';
 }
 
 const tmpColor = new THREE.Color();
@@ -34,6 +51,9 @@ export class Builder {
   protected glow: number[] = [];
   protected sway: number[] = [];
   protected bones: number[] = [];
+  protected surf: number[] = [];
+  /** People wear cloth and metal; the world is made of wood, stone and leaves. */
+  protected person = false;
   private faces = 0;
 
   add(source: THREE.BufferGeometry, o: PartOptions): this {
@@ -48,6 +68,12 @@ export class Builder {
     g.computeBoundingBox();
     const lo = g.boundingBox!.min.y;
     const hi = g.boundingBox!.max.y;
+    const kind = o.tex ?? ((o.glow ?? 0) > 0.35 ? 'none' : surfaceOf(o.color, this.person));
+    const layer = kind === 'none' ? 1 : SURFACES.indexOf(kind) + 2;
+    // Texture runs along the longest side, and starts somewhere else on every part.
+    const size = [0, 1, 2].map((k) => (g.boundingBox!.max.getComponent(k) - g.boundingBox!.min.getComponent(k)) * s.getComponent(k));
+    const long = size.indexOf(Math.max(...size));
+    const shift = hash2(this.faces, 11, 9) * 5;
     tmpColor.set(o.color);
     const jitter = o.jitter ?? 0.07;
     const shade = o.shade ?? 0.18;
@@ -68,6 +94,8 @@ export class Builder {
       this.glow.push(o.glow ?? 0);
       this.sway.push((o.sway ?? 0) * h);
       this.bones.push(o.bone ?? 0);
+      const l = [px * s.x, p.getY(i) * s.y, pz * s.z];
+      this.surf.push(l[(long + 2) % 3] + shift, l[long] + shift * 1.7, l[(long + 1) % 3], layer);
     }
     return this;
   }
@@ -119,6 +147,7 @@ export class Builder {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('glow', new THREE.Float32BufferAttribute(this.glow, 1));
+    g.setAttribute('surf', new THREE.Float32BufferAttribute(this.surf, 4));
     if (this.sway.some((x) => x > 0)) g.setAttribute('sway', new THREE.Float32BufferAttribute(this.sway, 1));
     g.computeVertexNormals();
     g.computeBoundingSphere();

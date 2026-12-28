@@ -5,6 +5,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Input } from '../input/input';
 import type { World } from '../sim/world';
 import { rank, xpForLevel } from '../sim/profile';
+import { getLang, num, tr } from '../i18n';
 import { h, setStyle, setText } from './dom';
 import { icon } from './icons';
 
@@ -22,11 +23,11 @@ interface Slot {
 export function lootLabel(l: Loot): { text: string; icon: string; color: string } {
   switch (l.t) {
     case 'gold':
-      return { text: `${l.n} gold`, icon: 'gold', color: '#ffe0a0' };
+      return { text: tr('{n} gold', { n: l.n }), icon: 'gold', color: '#ffe0a0' };
     case 'mat':
-      return { text: `${MATERIALS[l.id].name}${l.n > 1 ? ` x${l.n}` : ''}`, icon: MATERIALS[l.id].icon, color: MATERIALS[l.id].color };
+      return { text: `${tr(MATERIALS[l.id].name)}${l.n > 1 ? ` x${l.n}` : ''}`, icon: MATERIALS[l.id].icon, color: MATERIALS[l.id].color };
     case 'item':
-      return { text: `${ITEMS[l.id].name}${l.n > 1 ? ` x${l.n}` : ''}`, icon: 'vial', color: ITEMS[l.id].color };
+      return { text: `${tr(ITEMS[l.id].name)}${l.n > 1 ? ` x${l.n}` : ''}`, icon: 'vial', color: ITEMS[l.id].color };
     case 'rune':
       return { text: RUNES[l.id].name, icon: RUNES[l.id].element, color: runeColor(RUNES[l.id].element) };
     case 'weapon':
@@ -186,9 +187,9 @@ export class Hud {
     setText(this.tonic.count, tonic ? String(f.items[tonic]) : '');
     setText(this.tonic.key, this.input.label('tonic'));
 
-    setText(this.gold, f.gold.toLocaleString('en'));
+    setText(this.gold, num(f.gold));
     const second = f.equipped[1] !== null ? f.weapons[f.equipped[f.hand === 0 ? 1 : 0] ?? 0] : null;
-    const wk = `${s.weapon.id}|${s.item.level}|${s.item.runes.join()}|${second?.id}|${second?.level}|${this.input.device}`;
+    const wk = `${s.weapon.id}|${s.item.level}|${s.item.runes.join()}|${second?.id}|${second?.level}|${this.input.device}|${getLang()}`;
     if (wk !== this.weaponKey) {
       this.weaponKey = wk;
       const runes = s.runes.map((r) => {
@@ -196,8 +197,8 @@ export class Hud {
         el.style.color = runeColor(r.element);
         return el;
       });
-      this.weapon.replaceChildren(...runes, `${s.weapon.name}${s.item.level ? ` +${s.item.level}` : ''}`, icon(s.weapon.kind, 26));
-      this.other.replaceChildren(...(second ? [h('kbd', this.input.label('swap')), ` ${WEAPONS[second.id].name}${second.level ? ` +${second.level}` : ''}`] : []));
+      this.weapon.replaceChildren(...runes, `${tr(s.weapon.name)}${s.item.level ? ` +${s.item.level}` : ''}`, icon(s.weapon.kind, 26));
+      this.other.replaceChildren(...(second ? [h('kbd', this.input.label('swap')), ` ${tr(WEAPONS[second.id].name)}${second.level ? ` +${second.level}` : ''}`] : []));
     }
 
     this.updateBoss(w, dt);
@@ -257,7 +258,7 @@ export class Hud {
     if (this.bossId !== e.id) {
       this.bossId = e.id;
       this.bGhost = 1;
-      setText(this.bossName, `${e.def.name}, ${e.def.boss!.title}`);
+      setText(this.bossName, `${tr(e.def.name)}, ${tr(e.def.boss!.title)}`);
       this.bossMarks.replaceChildren(...e.def.boss!.phases.slice(1).map((q) => h('div.mark', { style: `left:${q.at * 100}%` })));
     }
     const k = Math.max(0, e.hp / e.maxHp);
@@ -278,7 +279,7 @@ export class Hud {
 
   /** Teaching panel. `{action}` in the text becomes the key for the current device. */
   teach(title: string, text: string, time = 11): void {
-    const parts = text.split(/\{(\w+)\}/).map((t, i) => (i % 2 ? h('kbd', this.input.label(t as 'light')) : t));
+    const parts = tr(text).split(/\{(\w+)\}/).map((t, i) => (i % 2 ? h('kbd', this.input.label(t as 'light')) : t));
     this.lesson.replaceChildren(h('h3', title), h('p', parts));
     this.lessonT = time;
   }
@@ -294,11 +295,12 @@ export class Hud {
     this.cardT = time;
   }
 
-  objective(title: string, text: string): void {
-    const key = title + text;
+  /** The story goal, and below it the quests being done. */
+  objective(title: string, text: string, quests: { title: string; note: string; ready: boolean }[] = []): void {
+    const key = JSON.stringify([getLang(), title, text, quests]);
     if (this.quest.dataset.k === key) return;
     this.quest.dataset.k = key;
-    this.quest.replaceChildren(...(title ? [h('h3', title), h('p', text)] : []));
+    this.quest.replaceChildren(...(title ? [h('h3', title), h('p', text)] : []), ...quests.map((q) => h('div.side', { class: q.ready ? 'ready' : '' }, h('span', q.title), h('b', q.note))));
   }
 
   loot(l: Loot): void {
@@ -333,6 +335,12 @@ export class Hud {
     el.dataset.age = mark;
     setTimeout(() => el.dataset.age === mark && el.classList.add('old'), 3600);
     setTimeout(() => el.dataset.age === mark && el.remove(), 4200);
+  }
+
+  /** Forgets what is on show, so that all of it is written again in the new language. */
+  relabel(): void {
+    this.effectKey = '';
+    this.clear();
   }
 
   clear(): void {

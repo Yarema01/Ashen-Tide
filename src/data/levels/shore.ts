@@ -62,6 +62,7 @@ export const SHORE: LevelDef = {
     { type: 'sailor', x: 124, z: 19 },
     { type: 'harpooner', x: 134, z: 21 },
   ],
+  keys: [{ id: 'tinSwordsman', name: 'Tin Swordsman', x: 86.4, z: 18.8, quest: 'tin' }],
   chests: [
     { id: 'spit', x: 92, z: 97, rot: -2.4, big: true, loot: [{ t: 'rune', id: 'fire1' }, { t: 'mat', id: 'tideiron', n: 4 }, { t: 'gold', n: 60 }] },
     { id: 'ledge', x: 81, z: 18, rot: 0.8, loot: [{ t: 'flask' }, { t: 'mat', id: 'tideiron', n: 2 }] },
