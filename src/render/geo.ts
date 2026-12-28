@@ -127,6 +127,23 @@ export class Builder {
 }
 
 const shapes = new Map<string, THREE.BufferGeometry>();
+/** Marks a shape as kept between levels, so that releasing a level leaves it alone. */
+export function keepGeometry(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  g.userData.shared = true;
+  return g;
+}
+
+/** Frees the graphics memory of everything under a node: shapes that are not kept, and textures made for one level. */
+export function release(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.InstancedMesh;
+    if (m.isInstancedMesh) m.dispose();
+    if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose();
+    const own = (m.material as THREE.ShaderMaterial | undefined)?.uniforms ?? {};
+    for (const u of Object.values(own)) if (u.value instanceof THREE.DataTexture) u.value.dispose();
+  });
+}
+
 function cached(key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry {
   let g = shapes.get(key);
   if (!g) {

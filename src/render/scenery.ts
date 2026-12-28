@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { hash2 } from '../core/math';
 import type { LevelStatic, PlacedProp } from '../sim/level';
-import { Builder } from './geo';
+import { Builder, keepGeometry } from './geo';
 import { sceneryMaterial } from './materials';
 import { IRON, ROCK, SOLID, TALL, WOOD, WOOD_DARK, WOOD_PALE, type PropLight, type PropModel } from './prop';
 import { PLACE_PROPS } from './props-places';
@@ -253,7 +253,7 @@ export function propGeometry(type: string, variant: number): THREE.BufferGeometr
     if (!model) throw new Error(`Unknown prop: ${type}`);
     const b = new Builder();
     model.build(b, variant);
-    g = b.build();
+    g = keepGeometry(b.build());
     geometryCache.set(key, g);
   }
   if (PROPS[type].mat?.wind && !g.getAttribute('sway')) g.setAttribute('sway', new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count), 1));

@@ -30,3 +30,21 @@ test('leaving through an exit arrives in the next level', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => (window.ashen.mode === 'play' ? window.ashen.world!.level.def.id : '')), { timeout: 8000 }).toBe('village');
   expect(problems).toEqual([]);
 });
+
+test('going back and forth between levels does not pile up graphics memory', async ({ page }) => {
+  await open(page);
+  const trip = async (): Promise<{ geometries: number; textures: number }> => {
+    for (const l of ['forest', 'galleon', 'shore']) {
+      await jump(page, l);
+      await page.waitForTimeout(250);
+    }
+    return page.evaluate(() => ({ geometries: window.ashen.view.gl.info.memory.geometries, textures: window.ashen.view.gl.info.memory.textures }));
+  };
+  // The first trips fill the store of shapes that are kept on purpose.
+  await trip();
+  const before = await trip();
+  await trip();
+  const after = await trip();
+  expect(after.geometries - before.geometries).toBeLessThanOrEqual(6);
+  expect(after.textures - before.textures).toBeLessThanOrEqual(1);
+});

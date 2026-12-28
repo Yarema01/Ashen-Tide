@@ -6,7 +6,7 @@ import { hasFlag } from '../sim/profile';
 import type { World } from '../sim/world';
 import type { GroundFx } from './fx/ground';
 import type { Particles } from './fx/particles';
-import { Builder } from './geo';
+import { Builder, keepGeometry, release } from './geo';
 import { makeLit, sceneryMaterial } from './materials';
 import type { LightSource } from './scenery';
 
@@ -17,7 +17,7 @@ function geo(key: string, make: (b: Builder) => void): THREE.BufferGeometry {
   if (!g) {
     const b = new Builder();
     make(b);
-    g = b.build();
+    g = keepGeometry(b.build());
     cache.set(key, g);
   }
   return g;
@@ -550,6 +550,7 @@ export class LevelObjects {
     for (const [id, m] of this.shots) {
       if (live.has(id)) continue;
       this.group.remove(m);
+      release(m);
       this.shots.delete(id);
     }
   }

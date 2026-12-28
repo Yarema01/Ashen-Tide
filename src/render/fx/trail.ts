@@ -49,6 +49,11 @@ export class Trail {
     return this.pts.length === 0;
   }
 
+  dispose(): void {
+    this.geo.dispose();
+    (this.mesh.material as THREE.Material).dispose();
+  }
+
   clear(): void {
     this.pts.length = 0;
     this.mesh.visible = false;

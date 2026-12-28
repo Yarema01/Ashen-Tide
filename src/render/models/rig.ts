@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder } from '../geo';
+import { Builder, keepGeometry } from '../geo';
 import { makeLit, type CharacterUniforms } from '../materials';
 
 interface BoneDef {
@@ -111,6 +111,7 @@ export function rigTemplate(key: string, make: () => RigTemplate): RigTemplate {
   let t = templates.get(key);
   if (!t) {
     t = make();
+    keepGeometry(t.geometry);
     templates.set(key, t);
   }
   return t;

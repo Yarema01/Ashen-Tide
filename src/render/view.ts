@@ -17,6 +17,7 @@ import { shared } from './materials';
 import { restState, type ActorModel, type ActorState, type Gear, type ModelProvider } from './models/provider';
 import { CLIPS, swingTime } from './anim/clips';
 import { LevelObjects } from './objects';
+import { release } from './geo';
 import { Post } from './post';
 import { buildScenery } from './scenery';
 import { buildIndoor, buildOutdoor } from './terrain';
@@ -184,12 +185,7 @@ export class GameView {
     this.npcs = [];
     if (this.levelGroup) {
       this.scene.remove(this.levelGroup);
-      this.levelGroup.traverse((o) => {
-        const m = o as THREE.Mesh;
-        // Prop shapes are cached between levels; terrain is not.
-        if (m.isMesh && !(m as THREE.InstancedMesh).isInstancedMesh && m.userData.keep !== true && m.geometry && m.parent === this.levelGroup) m.geometry.dispose();
-        if ((m as THREE.InstancedMesh).isInstancedMesh) (m as THREE.InstancedMesh).dispose();
-      });
+      release(this.levelGroup);
       this.levelGroup = null;
     }
     this.particles.clear();
@@ -200,7 +196,10 @@ export class GameView {
 
   private drop(a: ActorView): void {
     this.scene.remove(a.model.root);
-    a.trails.forEach((t) => this.scene.remove(t.mesh));
+    a.trails.forEach((t) => {
+      this.scene.remove(t.mesh);
+      t.dispose();
+    });
     a.model.dispose();
   }
 
