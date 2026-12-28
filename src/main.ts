@@ -1,0 +1,14 @@
+import './ui/style.css';
+import { Game } from './game';
+
+const ui = document.getElementById('ui')!;
+
+try {
+  const game = new Game(document.getElementById('view') as HTMLCanvasElement, ui);
+  // Used by the browser tests and handy in the console.
+  (window as unknown as { ashen: Game }).ashen = game;
+  void game.start();
+} catch (error) {
+  console.error(error);
+  ui.innerHTML = '<div class="screen"><div class="panel pausebox"><h2>No 3D graphics</h2><p style="line-height:1.5">Ashen Tide needs WebGL 2. Turn on hardware acceleration in your browser settings, or try another browser.</p></div></div>';
+}

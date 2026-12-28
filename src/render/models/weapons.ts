@@ -1,0 +1,79 @@
+import type { RigBuilder } from './rig';
+
+export interface BladeLine {
+  base: [number, number, number];
+  tip: [number, number, number];
+}
+
+export interface WeaponLook {
+  glow: number | null;
+  /** Upgrade level: higher levels gain brighter edges. */
+  level: number;
+}
+
+const STEEL = 0xc3cdd2;
+const DARK = 0x3a3e44;
+const BRASS = 0xb98d45;
+const LEATHER = 0x5a3f2b;
+
+/** Weapons are modelled along +z from the grip. Returns the cutting line for trails. */
+export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: null, level: 0 }): BladeLine {
+  const edge = look.glow ?? (look.level >= 7 ? 0xbfe6ff : STEEL);
+  const g = look.glow ? 1.5 : look.level >= 7 ? 0.7 : 0.05;
+  switch (id) {
+    case 'longsword':
+    case 'keepersword': {
+      const keeper = id === 'keepersword';
+      b.cyl(0.028, 0.028, 0.26, 6, { color: LEATHER, at: [0, 0, 0], rot: [Math.PI / 2, 0, 0] });
+      b.ico(0.045, 0, { color: BRASS, at: [0, 0, -0.15] });
+      b.box(0.36, 0.055, 0.06, { color: BRASS, at: [0, 0, 0.14] });
+      b.box(0.095, 0.022, 0.95, { color: keeper ? 0xffd9a0 : STEEL, at: [0, 0, 0.64], glow: keeper ? 0.8 : 0 });
+      b.box(0.035, 0.034, 0.86, { color: edge, at: [0, 0, 0.6], glow: g });
+      b.cone(0.066, 0.2, 4, { color: keeper ? 0xffd9a0 : STEEL, at: [0, 0, 1.2], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3], glow: keeper ? 0.8 : 0 });
+      return { base: [0, 0, 0.25], tip: [0, 0, 1.28] };
+    }
+    case 'cutlass':
+      b.cyl(0.03, 0.03, 0.24, 6, { color: LEATHER, rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.12, 0.022, 7, { color: BRASS, at: [0, -0.05, 0.02], rot: [0, Math.PI / 2, 0] }, Math.PI);
+      b.box(0.2, 0.04, 0.05, { color: BRASS, at: [0, 0, 0.13] });
+      for (let i = 0; i < 4; i++) b.box(0.028, 0.13 + i * 0.012, 0.27, { color: i % 2 ? 0x9fb7b2 : 0xb3c7c1, at: [0, i * i * 0.018, 0.28 + i * 0.24], rot: [-0.09 * i, 0, 0] });
+      b.box(0.034, 0.03, 0.9, { color: edge, at: [0, -0.04, 0.62], rot: [-0.13, 0, 0], glow: g });
+      return { base: [0, 0, 0.2], tip: [0, 0.18, 1.18] };
+    case 'twinblades':
+    case 'thornfangs': {
+      const thorn = id === 'thornfangs';
+      const steel = thorn ? 0xb9c77a : STEEL;
+      b.cyl(0.024, 0.024, 0.2, 6, { color: thorn ? 0x4b3a26 : LEATHER, rot: [Math.PI / 2, 0, 0] });
+      b.box(0.15, 0.04, 0.045, { color: thorn ? 0x5f7a3a : BRASS, at: [0, 0, 0.11] });
+      b.box(0.024, 0.09, 0.36, { color: steel, at: [0, 0, 0.31] });
+      b.box(0.024, 0.075, 0.3, { color: steel, at: [0, 0.05, 0.57], rot: [-0.4, 0, 0] });
+      b.box(0.03, 0.022, 0.55, { color: edge, at: [0, -0.03, 0.42], rot: [-0.14, 0, 0], glow: thorn ? Math.max(g, 0.5) : g });
+      return { base: [0, 0, 0.14], tip: [0, 0.1, 0.76] };
+    }
+    case 'greatsword':
+    case 'lampbearer': {
+      const lamp = id === 'lampbearer';
+      b.cyl(0.036, 0.036, 0.52, 6, { color: LEATHER, at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0] });
+      b.ico(0.075, 0, { color: lamp ? 0xffc66a : DARK, at: [0, 0, -0.36], glow: lamp ? 2 : 0 });
+      b.box(0.56, 0.1, 0.12, { color: lamp ? BRASS : DARK, at: [0, 0, 0.22] });
+      for (const s of [-1, 1]) b.cone(0.07, 0.26, 4, { color: lamp ? BRASS : DARK, at: [0.32 * s, 0, 0.3], rot: [Math.PI / 2, 0, -0.5 * s] });
+      b.box(0.25, 0.045, 1.3, { color: lamp ? 0x9a8050 : 0x8b959b, at: [0, 0, 0.92], jitter: 0.04 });
+      b.box(0.12, 0.062, 1.2, { color: lamp ? 0xffb45a : look.glow ?? 0x5e676d, at: [0, 0, 0.88], glow: lamp ? 1.3 : g });
+      b.cone(0.177, 0.3, 4, { color: lamp ? 0x9a8050 : 0x8b959b, at: [0, 0, 1.71], rot: [Math.PI / 2, Math.PI / 4, 0], scale: [1, 1, 0.18] });
+      return { base: [0, 0, 0.35], tip: [0, 0, 1.84] };
+    }
+    case 'rustsword':
+      b.cyl(0.028, 0.028, 0.22, 5, { color: 0x4a3a2c, rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.1, 0.02, 6, { color: 0x6d5a3a, at: [0, -0.04, 0.03], rot: [0, Math.PI / 2, 0] }, Math.PI);
+      b.box(0.03, 0.12, 0.5, { color: 0x8a6a55, at: [0, 0, 0.38] });
+      b.box(0.03, 0.14, 0.36, { color: 0x7f8a86, at: [0, 0.05, 0.78], rot: [-0.18, 0, 0] });
+      return { base: [0, 0, 0.18], tip: [0, 0.08, 0.98] };
+    case 'harpoon':
+      b.cyl(0.025, 0.03, 1.9, 5, { color: 0x6f5a40, at: [0, 0, 0.25], rot: [Math.PI / 2, 0, 0] });
+      b.cone(0.07, 0.3, 4, { color: 0x9aa5a6, at: [0, 0, 1.33], rot: [Math.PI / 2, 0, 0] });
+      b.cone(0.035, 0.16, 3, { color: 0x9aa5a6, at: [0.05, 0, 1.18], rot: [-Math.PI / 2, 0, 0.5] });
+      return { base: [0, 0, 0.9], tip: [0, 0, 1.45] };
+    default:
+      throw new Error(`Unknown weapon model: ${id}`);
+  }
+}
