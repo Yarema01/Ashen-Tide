@@ -29,7 +29,7 @@ it('plays through', () => {
       p.equipped = [1, 0];
     }
     for (const [id, at, exit] of ROUTE) {
-      const r: Run = playLevel(p, id, at, exit, {
+      const r: Run = playLevel(p, id, at, exit, { difficulty: (env.DIFF ?? 'normal') as 'story' | 'normal' | 'hard',
         skill, seed, limit: 25, maxDeaths: 15,
         watch: env.WATCH ? (c, w, b) => say(`  ${c.toFixed(0)}s ${b.goal?.id} ${w.player.x.toFixed(1)},${w.player.z.toFixed(1)} ${w.player.state} hp ${w.player.hp} ${w.enemies.filter((e) => e.state !== 'idle' && e.state !== 'dead').map((e) => `${e.def.id}:${e.state}:${e.hp}`).join(' ')}`) : undefined,
       });

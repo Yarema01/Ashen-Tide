@@ -1,4 +1,3 @@
-import { BALANCE } from '../data/balance';
 import { ITEMS, MATERIALS, RUNES, ARMORS } from '../data/items';
 import { SKILLS } from '../data/skills';
 import type { Loot } from '../data/types';
@@ -342,6 +341,5 @@ export class Hud {
     this.bossId = -1;
     this.boss.classList.remove('on');
     this.prompt.classList.add('off');
-    void BALANCE;
   }
 }

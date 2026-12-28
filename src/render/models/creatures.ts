@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import { clamp01, ease, TAU } from '../../core/math';
+import { clamp01, ease } from '../../core/math';
 import type { ActorModel, ActorState } from './provider';
 import { Rig, RigBuilder, rigTemplate, type RigTemplate } from './rig';
 
@@ -171,4 +171,3 @@ export class Crab extends Creature {
   }
 }
 
-export { TAU };

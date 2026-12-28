@@ -1,0 +1,95 @@
+# Ashen Tide
+
+A single-player 2.5D action RPG that runs in the browser. A swordsman washes ashore on cursed islands where the great
+lighthouse has gone dark. Go and light it.
+
+Everything you see and hear is made by code: no models, textures, sounds or music were downloaded.
+
+## Play
+
+**The quick way:** open `dist/index.html` with a double-click. It is one file, needs no server and no internet connection.
+If `dist` is missing, build it first (see below).
+
+Progress is saved in the browser, on that computer. The saved game stays with the browser and the address you opened,
+so the double-clicked file and the development address each keep their own.
+
+**From the source** (needs [Node.js](https://nodejs.org) 22.12 or newer):
+
+```powershell
+npm install
+npm run dev
+```
+
+Then open the address it prints. To make the single file again: `npm run build`.
+
+You need a browser with WebGL 2 and hardware acceleration switched on.
+
+## Controls
+
+| | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Walk | W A S D or arrows | Left stick |
+| Aim | Mouse | Right stick |
+| Light attack | Left button | X |
+| Heavy attack (hold with the greatsword) | Right button | Y |
+| Block, parry | Shift | LB |
+| Dodge | Space | A |
+| Skills 1, 2, 3 | Q E R | RB, RT, LT |
+| Interact | F | B |
+| Flask, tonic | 1, 2 | D-pad up, down |
+| Switch weapon | X or wheel | D-pad right |
+| Pack, skills, map | I, K, M | View, –, D-pad left |
+| Pause | Esc | Menu |
+
+Keys can be changed under Settings. A browser starts sound only after a click or key press, so press a key once if you
+play with a gamepad and hear nothing.
+
+## How to fight
+
+- A mark on the ground shows where a blow will land and fills up until it does.
+- **Orange** can be blocked or parried. **Red** cannot: dodge or walk out.
+- Raise your guard just before a hit to **parry**, then strike for a counter.
+- Dodge at the last moment to slow time.
+- Shields shrug off light cuts. Wear them down with heavy blows, parry, or get behind.
+- Rest at Tidelamps to heal and refill the flask. Enemies come back when you do.
+- If you fall you drop your gold. Walk back to it to pick it up; fall again first and it is gone.
+
+| Weapon | Feel |
+|---|---|
+| Longsword | Balanced. Parry and counter |
+| Twin blades | Fast. The heavy flurry opens bleeding wounds |
+| Greatsword | Slow. A fully charged slam shatters shields |
+
+The story takes you from Driftwood Shore and the Wrecked Galleon, through the village of Saltmere, to Whisper Forest and
+Root Hollow, and finally the Dark Lighthouse and the Endless Stair. There are two endings.
+
+## Debug menu
+
+Press **F1** (or the key left of 1) to jump to any region or boss with suitable gear, become unable to die, get items and
+skills, skip boss phases, watch an ending, or let the game play itself. Jumping uses your current save, so begin a new
+voyage first if you care about it.
+
+## For developers
+
+```powershell
+npm run check
+npm run test:e2e
+```
+
+`check` runs the type check and the rule tests, including a bot that plays the whole game without a browser. `test:e2e`
+drives the installed Google Chrome. After a build, `node tools/file-check.mjs` opens `dist/index.html` from disk and
+checks that a save survives a restart.
+
+| Folder | What is in it |
+|---|---|
+| `src/data` | Enemies, items, skills, levels and story, as plain data |
+| `src/sim` | Game rules. No drawing and no browser code |
+| `src/render` | Drawing, animation, effects |
+| `src/audio`, `src/ui`, `src/input` | Sound, menus, controls |
+| `tests`, `tools` | Tests, balance runs and screenshot tools |
+
+**Swapping in better models:** all characters go through the `ModelProvider` interface in
+`src/render/models/provider.ts`. Write another class that implements it, and hand that to `GameView` instead of
+`ProceduralModels`.
+
+See `PLAN.md` for the architecture and `DECISIONS.md` for the choices made along the way.

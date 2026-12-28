@@ -30,7 +30,7 @@ export interface Run {
 }
 
 /** Plays one level from a spawn until the bot walks out of the given exit. */
-export function playLevel(profile: Profile, id: string, at: string, exit: string, opt: { skill?: BotSkill; limit?: number; maxDeaths?: number; seed?: number; onWorld?: (w: World) => void; watch?: (clock: number, w: World, bot: Bot) => void } = {}): Run {
+export function playLevel(profile: Profile, id: string, at: string, exit: string, opt: { skill?: BotSkill; limit?: number; maxDeaths?: number; seed?: number; difficulty?: keyof typeof DIFFICULTY; onWorld?: (w: World) => void; watch?: (clock: number, w: World, bot: Bot) => void } = {}): Run {
   const run: Run = { end: 'time', minutes: 0, deaths: 0, hurt: 0, bossTime: 0, bossDeaths: 0, stuck: '', killers: {} };
   const dt = 1 / 120;
   const limit = (opt.limit ?? 25) * 60;
@@ -40,7 +40,7 @@ export function playLevel(profile: Profile, id: string, at: string, exit: string
   // Story scenes set these when the player talks to the warden; the bot has no one to talk to.
   if (id === 'village') for (const f of ['metWarden', ...(hasFlag(profile, 'captain') ? ['sealGiven'] : []), ...(hasFlag(profile, 'mother') ? ['motherTold'] : [])]) setFlag(profile, f);
   while (clock < limit) {
-    const w = new World(LEVELS[id], profile, { at: from, seed: (opt.seed ?? 1) * 100 + round, difficulty: DIFFICULTY.normal });
+    const w = new World(LEVELS[id], profile, { at: from, seed: (opt.seed ?? 1) * 100 + round, difficulty: DIFFICULTY[opt.difficulty ?? 'normal'] });
     opt.onWorld?.(w);
     const bot = new Bot(w, opt.skill ?? AVERAGE, (opt.seed ?? 1) * 31 + round++);
     bot.leaveBy = exit;

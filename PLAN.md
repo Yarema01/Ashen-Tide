@@ -36,6 +36,6 @@ Key rules:
 - [x] M3 Inventory, forge, runes, skill trees, village, saving
 - [x] M4 Twin blades and greatsword
 - [x] M5 Whisper Forest and Root Hollow, Dark Lighthouse and Endless Stair, both endings
-- [ ] M6 Menus, tutorial, balance, performance, polish
+- [x] M6 Menus, tutorial, balance, performance, polish
 
 After each milestone: type check, unit tests, browser playtest with screenshots, fixes, local commit.

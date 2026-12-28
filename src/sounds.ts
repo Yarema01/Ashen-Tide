@@ -38,7 +38,7 @@ export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
       break;
     }
     case 'windup':
-      a.play(e.sound ?? (e.danger ? 'danger' : 'windup'), e, e.danger ? 0.9 : 0.8);
+      a.play(e.sound ?? (e.danger ? 'danger' : 'windup'), e, e.danger ? 1.3 : 1.5);
       break;
     case 'enemyStrike': a.play(e.sound ?? (e.shake > 0.3 ? 'slam' : 'enemySwing'), e, 0.8); break;
     case 'shoot': {

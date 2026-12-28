@@ -144,7 +144,7 @@ function env(p: AudioParam, t: number, a: number, d: number, v: number): void {
   p.exponentialRampToValueAtTime(0.0001, t + a + d);
 }
 
-const VOICES: Record<string, Voice> = {
+export const VOICES: Record<string, Voice> = {
   // swings
   swing: (a, t, o, p) => a.noise(t, o, { f: 900 * p, f2: 2600 * p, q: 1.3, a: 0.03, d: 0.11, v: 0.42 }),
   swingFast: (a, t, o, p) => a.noise(t, o, { f: 1700 * p, f2: 4200 * p, q: 1.6, a: 0.018, d: 0.07, v: 0.34 }),
@@ -234,7 +234,7 @@ const VOICES: Record<string, Voice> = {
     a.noise(t, o, { f: 300 * p, q: 2, a: 0.05, d: 0.3, v: 0.32 });
   },
   creak: (a, t, o, p) => {
-    for (let i = 0; i < 6; i++) a.noise(t + i * 0.05, o, { f: (520 + i * 70) * p, q: 13, d: 0.045, v: 0.55 });
+    for (let i = 0; i < 6; i++) a.noise(t + i * 0.05, o, { f: (520 + i * 70) * p, q: 13, d: 0.045, v: 2.2 });
   },
   whisper: (a, t, o, p) => {
     a.noise(t, o, { f: 3100 * p, f2: 1500 * p, q: 3, a: 0.12, d: 0.26, v: 0.26 });
