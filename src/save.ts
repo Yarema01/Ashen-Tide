@@ -3,6 +3,7 @@ import { SKILLS } from './data/skills';
 import { WEAPONS } from './data/weapons';
 import { DEFAULT_BINDINGS, type Bindings } from './input/input';
 import { newProfile, SAVE_VERSION, type Profile } from './sim/profile';
+import { fitSlots } from './sim/trade';
 
 export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
 export type DifficultyName = 'story' | 'normal' | 'hard';
@@ -78,6 +79,7 @@ export function parseProfile(text: string | null): Profile | null {
       level: Math.floor(num(w.level, 0, 0, 10)),
       runes: Array.isArray(w.runes) && w.runes.length ? w.runes.slice(0, 3).map((r) => (typeof r === 'string' && r in RUNES ? r : null)) : [null],
     }));
+    list.forEach(fitSlots);
     if (list.length) p.weapons = list;
   }
   if (Array.isArray(raw.equipped)) {

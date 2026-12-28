@@ -342,6 +342,13 @@ const VOICES: Record<string, Voice> = {
   denied: (a, t, o) => a.tone(t, o, { type: 'square', f: 150, f2: 115, d: 0.11, v: 0.11 }),
   // menus
   uiMove: (a, t, o) => a.tone(t, o, { type: 'triangle', f: 620, d: 0.04, v: 0.1 }),
+  none: () => {},
+  forge: (a, t, o) => [0, 0.26, 0.52].forEach((d, i) => {
+    a.tone(t + d, o, { type: 'square', f: 1180 + i * 60, f2: 1100, d: 0.34, v: 0.07 });
+    a.tone(t + d, o, { type: 'triangle', f: 2710 + i * 90, d: 0.5, v: 0.12 });
+    a.noise(t + d, o, { f: 3200, q: 0.8, d: 0.07, v: 0.4 });
+  }),
+  buy: (a, t, o) => [1320, 1760, 1480, 1980].forEach((f, i) => a.tone(t + i * 0.055, o, { type: 'triangle', f, d: 0.12, v: 0.1 })),
   uiOk: (a, t, o) => [660, 990].forEach((f, i) => a.tone(t + i * 0.035, o, { type: 'triangle', f, d: 0.09, v: 0.13 })),
   uiBack: (a, t, o) => [560, 400].forEach((f, i) => a.tone(t + i * 0.035, o, { type: 'triangle', f, d: 0.08, v: 0.12 })),
   uiOpen: (a, t, o) => a.noise(t, o, { f: 1300, f2: 3000, q: 1, a: 0.02, d: 0.12, v: 0.16 }),

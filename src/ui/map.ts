@@ -156,13 +156,13 @@ export class MapView {
     };
     const text = (x: number, z: number, s: string, color: string): void => {
       if (labels) upright(x, z, () => {
-        g.font = '600 13px "Segoe UI", sans-serif';
+        g.font = '600 20px "Segoe UI", sans-serif';
         g.textAlign = 'center';
         g.lineWidth = 4;
         g.strokeStyle = 'rgba(8,16,20,.9)';
         g.fillStyle = color;
-        g.strokeText(s, 0, -11);
-        g.fillText(s, 0, -11);
+        g.strokeText(s, 0, -14);
+        g.fillText(s, 0, -14);
       });
     };
     for (const c of def.chests) if (!w.interactions.opened.has(c.id) && seen(c.x, c.z) && (!c.requires || w.profile.flags.includes(c.requires))) dot(c.x, c.z, 3, '#e8b64c');
@@ -241,8 +241,8 @@ export class MapView {
       draw();
       g.restore();
     };
-    this.marks(g, scale, upright, true);
-    this.hero(g, x, z, facing, 1.3 / scale);
+    this.marks(g, scale / 1.6, upright, true);
+    this.hero(g, x, z, facing, 2 / scale);
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 }

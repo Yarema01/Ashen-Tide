@@ -32,6 +32,6 @@ export const ARENA: LevelDef = {
   ],
   chests: [], doors: [], keys: [], puzzles: [], traps: [],
   lamps: [{ id: 'arena', name: 'Sparring Ground', x: 30, z: 32 }],
-  notes: [], npcs: [], exits: [], triggers: [], encounters: [],
+  notes: [], npcs: [], exits: [{ id: 'back', x: 28, z: 44.6, r: 1.6, to: 'village', spawn: 'yard', label: 'Saltmere' }], triggers: [], encounters: [],
   music: 'shore',
 };

@@ -60,8 +60,6 @@ export interface WeaponDef {
   damage: number;
   crit: number;
   runeSlots: number;
-  /** Monster part used when forging. */
-  part: string;
   /** Extra effect line and hook. */
   perk?: { id: 'bleedEdge' | 'emberCore' | 'tideReach' | 'lastLight'; text: string };
   price?: number;

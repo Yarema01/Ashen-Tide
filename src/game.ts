@@ -15,10 +15,11 @@ import { World, type WorldOptions } from './sim/world';
 import { playEvent } from './sounds';
 import { h, setText } from './ui/dom';
 import { Hud } from './ui/hud';
-import { icon } from './ui/icons';
 import { MapView } from './ui/map';
 import { noteScreen, pauseScreen, titleScreen } from './ui/menus';
+import { packScreen } from './ui/pack';
 import { Screens } from './ui/screens';
+import { alchemistScreen, restScreen, smithScreen, trainerScreen } from './ui/shops';
 import { playScene } from './ui/story';
 
 type Mode = 'title' | 'play' | 'scene' | 'loading' | 'dead';
@@ -325,7 +326,7 @@ export class Game {
   }
 
   private handle(e: GameEvent, w: World): void {
-    const { hud, profile } = this;
+    const { hud } = this;
     switch (e.e) {
       case 'loot':
         hud.loot(e.loot);
@@ -409,7 +410,6 @@ export class Game {
       default:
         break;
     }
-    void profile;
   }
 
   private async afterBoss(type: string, w: World): Promise<void> {
@@ -474,18 +474,31 @@ export class Game {
         return;
       }
     }
-    const t = TALK[npc];
-    if (t) this.hud.toast(`${t.name}: ${t.lines(p)}`, 5);
+    if (npc === 'smith') this.screens.push(smithScreen(this));
+    else if (npc === 'alchemist') this.screens.push(alchemistScreen(this));
+    else if (npc === 'trainer') this.screens.push(trainerScreen(this));
+    else if (TALK[npc]) this.hud.toast(`${TALK[npc].name}: “${TALK[npc].lines(p)}”`, 5.5);
   }
 
   // ------------------------------------------------------------------ menus
 
-  openPack(_tab: string): void {
-    this.hud.push(icon('lock', 20), 'Nothing in your pack yet');
+  openPack(tab: string): void {
+    this.screens.push(packScreen(this, tab));
   }
 
-  openRest(_lamp: string): void {
-    this.hud.toast('Rested.', 1.5);
+  openRest(lamp: string): void {
+    this.screens.push(restScreen(this, lamp));
+  }
+
+  /** Applies profile changes made in a menu to the running world and saves them. */
+  refresh(): void {
+    this.world?.refreshStats();
+    this.save();
+  }
+
+  /** The key or button shown for an action. */
+  keyFor(a: string): string {
+    return this.input.label(a as Action);
   }
 
   /** Raises the profile to the strength expected for a region. */

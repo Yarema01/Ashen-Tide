@@ -5,7 +5,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
 import { hurtEnemy } from '../sim/combat';
 import { addCount, gainXp, xpForLevel } from '../sim/profile';
-import { newWeapon } from '../sim/world';
+import { fitSlots, newWeapon } from '../sim/trade';
 import { h } from '../ui/dom';
 import type { Screen } from '../ui/screens';
 
@@ -21,7 +21,10 @@ export function outfit(g: Game, region: number): void {
   const p = g.profile;
   const k = KIT[region];
   while (p.level < k.level) gainXp(p, xpForLevel(p.level) - p.xp);
-  for (const w of p.weapons) w.level = Math.max(w.level, k.plus);
+  for (const w of p.weapons) {
+    w.level = Math.max(w.level, k.plus);
+    fitSlots(w);
+  }
   if (!p.armors.includes(k.armor)) p.armors.push(k.armor);
   if (p.armor === 'castaway') p.armor = k.armor;
   for (const f of k.flags) if (!p.flags.includes(f)) p.flags.push(f);

@@ -35,7 +35,7 @@ describe('saving', () => {
     expect(p.level).toBe(1);
     expect(p.gold).toBe(0);
     expect(p.skills).toEqual({ keenEdge: 1 });
-    expect(p.weapons).toEqual([{ id: 'longsword', level: 10, runes: [null] }]);
+    expect(p.weapons).toEqual([{ id: 'longsword', level: 10, runes: [null, null] }]);
     expect(p.equipped).toEqual([0, null]);
     expect(p.hand).toBe(0);
     expect(p.armor).toBe('castaway');

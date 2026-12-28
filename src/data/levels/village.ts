@@ -10,10 +10,11 @@ export const VILLAGE: LevelDef = {
     disc(56, 50, 8), disc(29, 36, 8), disc(52, 27, 7.5), path(3, [56, 50], [64, 58], [70, 64]), disc(62, 40, 5.5),
   ],
   edge: 'sea',
-  edges: [{ kind: 'cliff', shape: path(16, [2, 76], [10, 50], [16, 24], [24, 0]) }, { kind: 'cliff', shape: path(12, [44, 8], [62, 12], [80, 20]) }],
+  edges: [{ kind: 'cliff', shape: path(16, [0, 78], [12, 50], [18, 24], [24, 0]) }, { kind: 'cliff', shape: disc(26, 49, 7) }, { kind: 'cliff', shape: path(12, [44, 8], [62, 12], [80, 20]) }],
   spawns: {
     start: { x: 40, z: 46, facing: FRONT },
     shore: { x: 21.5, z: 63.5, facing: 2.3 },
+    yard: { x: 40.4, z: 37.4, facing: FRONT },
     forest: { x: 34.6, z: 18.5, facing: 0.2 },
   },
   lamps: [{ id: 'square', name: 'Saltmere', x: 47, z: 47 }],

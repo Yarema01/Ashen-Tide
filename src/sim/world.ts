@@ -1,6 +1,7 @@
 import { BALANCE } from '../data/balance';
-import { ITEMS } from '../data/items';
+import { ARMORS, ITEMS } from '../data/items';
 import { SKILL_NUMBERS } from '../data/skills';
+import { WEAPONS } from '../data/weapons';
 import type { EncounterDef, HitShape, LevelDef, Loot } from '../data/types';
 import { angleTo, dist, Rng } from '../core/math';
 import { killEnemy } from './combat';
@@ -15,6 +16,7 @@ import { Level } from './level';
 import { bufferInput, updatePlayer } from './player';
 import { addCount, deriveStats, hasFlag, setFlag, type Profile, type Stats } from './profile';
 import { pushBack } from './skills';
+import { gainWeapon } from './trade';
 
 export interface WorldOptions {
   /** Spawn name, lamp id or an exact position. */
@@ -395,13 +397,22 @@ export class World {
         addCount(f.runes, loot.id, 1);
         break;
       case 'weapon':
-        if (!f.weapons.some((w) => w.id === loot.id)) {
-          f.weapons.push(newWeapon(loot.id));
-          if (f.equipped[1] === null) f.equipped[1] = f.weapons.length - 1;
+        // A weapon bought earlier is worth its price when found again.
+        if (!gainWeapon(f, loot.id)) {
+          const n = Math.round((WEAPONS[loot.id].price ?? 200) / 2);
+          f.gold += n;
+          this.emit({ e: 'gold', n, x, z });
+          return;
         }
         break;
       case 'armor':
-        if (!f.armors.includes(loot.id)) f.armors.push(loot.id);
+        if (f.armors.includes(loot.id)) {
+          const n = Math.round((ARMORS[loot.id].price ?? 200) / 2);
+          f.gold += n;
+          this.emit({ e: 'gold', n, x, z });
+          return;
+        }
+        f.armors.push(loot.id);
         break;
       case 'key':
         if (!f.keys.includes(loot.id)) f.keys.push(loot.id);
@@ -497,8 +508,4 @@ function remember(b: Body): void {
   b.px = b.x;
   b.pz = b.z;
   b.pfacing = b.facing;
-}
-
-export function newWeapon(id: string): { id: string; level: number; runes: (string | null)[] } {
-  return { id, level: 0, runes: [null] };
 }

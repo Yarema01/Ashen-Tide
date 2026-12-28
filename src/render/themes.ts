@@ -35,7 +35,7 @@ export const THEMES: Record<string, Theme> = {
     sky: 0x7d8f98, fog: [0x7d8f98, 32, 80], hemi: [0xb9cbdc, 0x8a785e, 2.3],
     sun: { color: 0xffc58a, intensity: 2.7, dir: [-0.72, 0.68, 0.3] },
     carry: { color: 0xffd9a0, intensity: 0, range: 8 },
-    ground: { base: 0x9a9468, alt: 0x8a7a58, edge: 0x7d7056, pattern: 'grass' },
+    ground: { base: 0x84935c, alt: 0x8f8258, edge: 0x7d7056, pattern: 'grass' },
     wall: { face: 0x5d6268, top: 0x3c4348, height: 3, pattern: 'stones' },
     cliff: { low: 0x565a5e, high: 0x74806f },
     water: { deep: 0x1c4c58, shallow: 0x4f9692, foam: 0xe4efe8 },

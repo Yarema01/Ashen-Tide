@@ -46,12 +46,12 @@ export const MOVESETS: Record<WeaponKind, Moveset> = {
 };
 
 export const WEAPONS: Record<string, WeaponDef> = {
-  longsword: { id: 'longsword', name: 'Tidewarden Longsword', kind: 'longsword', desc: 'The blade you washed ashore with. Balanced, honest, quick to answer a parry.', damage: 20, crit: 0.05, runeSlots: 1, part: 'chitin' },
-  twinblades: { id: 'twinblades', name: 'Gull Wing Blades', kind: 'twin', desc: 'A pair of short, hooked blades. Little weight, no mercy: the flurry opens wounds that bleed.', damage: 19, crit: 0.1, runeSlots: 1, part: 'chitin', price: 180 },
-  greatsword: { id: 'greatsword', name: 'Anchor Greatsword', kind: 'great', desc: 'Beaten out of a ship anchor. Hold the heavy attack to charge a slam that breaks shields.', damage: 36, crit: 0.04, runeSlots: 1, part: 'fang', price: 320 },
-  cutlass: { id: 'cutlass', name: "Captain's Cutlass", kind: 'longsword', desc: 'Salt never dulled it. Neither did drowning.', damage: 24, crit: 0.1, runeSlots: 2, part: 'brineheart', perk: { id: 'tideReach', text: 'The third light attack sends out a short wave.' } },
-  thornfangs: { id: 'thornfangs', name: 'Thornmother Fangs', kind: 'twin', desc: 'Two curved thorns that never stopped growing.', damage: 24, crit: 0.12, runeSlots: 2, part: 'heartwood', perk: { id: 'bleedEdge', text: 'Every critical hit adds a bleed stack.' } },
-  lampbearer: { id: 'lampbearer', name: 'Lampbearer', kind: 'great', desc: 'Forged from the broken frame of the great lamp. It is still warm.', damage: 48, crit: 0.06, runeSlots: 2, part: 'shadesteel', perk: { id: 'emberCore', text: 'Charged slams leave a burning ring.' } },
+  longsword: { id: 'longsword', name: 'Tidewarden Longsword', kind: 'longsword', desc: 'The blade you washed ashore with. Balanced, honest, quick to answer a parry.', damage: 20, crit: 0.05, runeSlots: 1 },
+  twinblades: { id: 'twinblades', name: 'Gull Wing Blades', kind: 'twin', desc: 'A pair of short, hooked blades. Little weight, no mercy: the flurry opens wounds that bleed.', damage: 19, crit: 0.1, runeSlots: 1, price: 180 },
+  greatsword: { id: 'greatsword', name: 'Anchor Greatsword', kind: 'great', desc: 'Beaten out of a ship anchor. Hold the heavy attack to charge a slam that breaks shields.', damage: 36, crit: 0.04, runeSlots: 1, price: 320 },
+  cutlass: { id: 'cutlass', name: "Captain's Cutlass", kind: 'longsword', desc: 'Salt never dulled it. Neither did drowning.', damage: 24, crit: 0.1, runeSlots: 2, perk: { id: 'tideReach', text: 'The third light attack sends out a short wave.' } },
+  thornfangs: { id: 'thornfangs', name: 'Thornmother Fangs', kind: 'twin', desc: 'Two curved thorns that never stopped growing.', damage: 24, crit: 0.12, runeSlots: 2, perk: { id: 'bleedEdge', text: 'Every critical hit adds a bleed stack.' } },
+  lampbearer: { id: 'lampbearer', name: 'Lampbearer', kind: 'great', desc: 'Forged from the broken frame of the great lamp. It is still warm.', damage: 48, crit: 0.06, runeSlots: 2, perk: { id: 'emberCore', text: 'Charged slams leave a burning ring.' } },
 };
 
 export const MAX_COMBO_REST = 0.75;
