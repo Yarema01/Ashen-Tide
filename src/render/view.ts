@@ -529,7 +529,8 @@ export class GameView {
           s.phase = 'recovery';
           s.t = clamp01(e.bt / (b.gap ?? 1)) * 0.4;
         } else {
-          const at = swingTime(s.anim, e.beatPhase, e.bt, b.windup, b.active);
+          // A leap is timed by its landing, not by the start of the jump.
+          const at = b.move?.kind === 'leap' ? { phase: e.beatPhase, t: e.bt / b[e.beatPhase] } : swingTime(s.anim, e.beatPhase, e.bt, b.windup, b.active);
           s.phase = at.phase;
           s.t = clamp01(at.t);
         }

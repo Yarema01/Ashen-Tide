@@ -173,7 +173,7 @@ function chase(w: World, e: Enemy, dt: number, d: number, sees: boolean): void {
   }
   e.wait -= dt;
   const phase = def.boss?.phases[e.phase];
-  const speed = def.speed * (phase?.speed ?? 1);
+  const speed = (phase?.walk ?? def.speed) * (phase?.speed ?? 1);
   const los = w.level.clear(e.x, e.z, p.x, p.z, Math.min(0.3, e.r * 0.5));
   const ranged = def.ai === 'ranged';
   const token = !!def.boss || busy(w, ranged) < (ranged ? BALANCE.tokens.ranged : BALANCE.tokens.melee);

@@ -171,6 +171,12 @@ export const PLACE_PROPS: Record<string, PropModel> = {
       }
     },
   },
+  leaves: {
+    variants: 3, shadow: false,
+    build(b, v) {
+      for (let i = 0; i < 6; i++) b.box(0.13, 0.012, 0.09, { color: [0xb5793a, 0x9c5a30, 0xc39a48, 0x7d6a3a][Math.floor(hash2(i, v, 9) * 4)], at: [(hash2(i, v, 1) - 0.5) * 1.3, 0.02 + i * 0.002, (hash2(i, v, 2) - 0.5) * 1.3], rot: [(hash2(i, v, 5) - 0.5) * 0.4, i * 2 + v, 0] });
+    },
+  },
   mushrooms: {
     variants: 3, shadow: false,
     build(b, v) {

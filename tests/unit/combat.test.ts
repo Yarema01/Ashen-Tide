@@ -203,6 +203,14 @@ describe('enemy attacks', () => {
 });
 
 describe('damage and death', () => {
+  it('poison that pushes a boss into its next phase while other effects run does not break', () => {
+    const r = new Rig();
+    const e = r.w.spawnEnemy('mother', 28, 32);
+    e.hp = Math.ceil(e.maxHp * ENEMIES.mother.boss!.phases[1].at) + 1;
+    e.status = { poison: { n: 5, t: 5, tick: 0.45, power: 60 }, bleed: { n: 3, t: 5, tick: 0.2, power: 10 }, burn: { n: 1, t: 5, tick: 0.1, power: 10 } };
+    r.run(1);
+    expect(e.phase).toBe(1);
+  });
   it('killing gives experience and gold that flies to the player', () => {
     const r = new Rig();
     const e = r.enemy('crab', 1.4);

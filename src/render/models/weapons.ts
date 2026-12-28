@@ -73,6 +73,19 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       b.cone(0.07, 0.3, 4, { color: 0x9aa5a6, at: [0, 0, 1.33], rot: [Math.PI / 2, 0, 0] });
       b.cone(0.035, 0.16, 3, { color: 0x9aa5a6, at: [0.05, 0, 1.18], rot: [-Math.PI / 2, 0, 0.5] });
       return { base: [0, 0, 0.9], tip: [0, 0, 1.45] };
+    case 'bow':
+      for (const s of [-1, 1]) {
+        b.box(0.04, 0.05, 0.34, { color: 0x5f4a30, at: [0, -0.03, 0.17 * s], rot: [-0.18 * s, 0, 0] });
+        b.box(0.03, 0.04, 0.36, { color: 0x7a8a45, at: [0, 0.07, 0.47 * s], rot: [-0.5 * s, 0, 0] });
+        b.cone(0.025, 0.12, 3, { color: 0x8a3a4a, at: [0, -0.02, 0.3 * s], rot: [Math.PI, 0, 0] });
+      }
+      b.box(0.012, 0.012, 1.24, { color: 0xe6e0c8, at: [0, 0.15, 0], glow: 0.2 });
+      return { base: [0, 0, 0.1], tip: [0, 0.1, 0.6] };
+    case 'club':
+      b.cyl(0.2, 0.07, 1.25, 7, { color: 0x5a4632, at: [0, 0, 0.5], rot: [Math.PI / 2, 0, 0], shade: 0.3 });
+      b.lump(0.25, 0, 0.1, 5, { color: 0x4a3828, at: [0, 0, 1.1], scale: [1, 1, 1.2] });
+      for (let i = 0; i < 6; i++) b.cone(0.045, 0.24, 4, { color: 0x8a3a4a, at: [Math.sin(i * 1.05) * 0.24, Math.cos(i * 1.05) * 0.24, 0.85 + (i % 3) * 0.17], rot: [Math.cos(i * 1.05) * 0.2, 0, -i * 1.05] });
+      return { base: [0, 0, 0.4], tip: [0, 0, 1.35] };
     case 'pistol':
       b.box(0.06, 0.16, 0.08, { color: 0x5a3b26, at: [0, -0.02, -0.02], rot: [0.5, 0, 0] });
       b.box(0.06, 0.07, 0.34, { color: 0x5a3b26, at: [0, 0.07, 0.17] });

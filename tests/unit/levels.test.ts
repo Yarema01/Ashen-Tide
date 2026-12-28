@@ -83,7 +83,8 @@ describe.each(levels.map((l) => [l.id, l] as const))('level %s', (_id, def) => {
     const level = new Level(def);
     const start = def.spawns.start;
     const keys = new Set<string>();
-    const flags = new Set<string>();
+    // Flags earned elsewhere: bosses of other levels, and the warden opening the gate.
+    const flags = new Set<string>(['sealGiven', ...levels.filter((l) => l !== def && l.boss).map((l) => l.boss!.flag)]);
     // Doors that seal a fight are open until it starts and after it ends.
     for (const d of level.doors) level.setDoor(d, d.def.lock?.by === 'boss' || d.def.lock?.by === 'encounter');
     for (let round = 0; round < 10; round++) {

@@ -146,8 +146,10 @@ export class LevelObjects {
           for (let i = 0; i < n; i++) b.cyl(0.05, 0.05, 2.4, 5, { color: IRON, at: [((i + 0.5) * half) / n, 1.2, 0] });
           for (const y of [0.35, 1.25, 2.15]) b.box(half, 0.12, 0.1, { color: 0x474d52, at: [half / 2, y, 0] });
         } else {
-          for (let i = 0; i < 5; i++) b.cyl(0.05 + (i % 2) * 0.04, 0.11, 2.6, 5, { color: i % 2 ? 0x5e4630 : 0x46582e, at: [((i + 0.5) * half) / 5, 1.2, (i % 2) * 0.1], rot: [0.1 * (i - 2), 0, 0.22 * (i % 2 ? 1 : -1)] });
-          for (let i = 0; i < 6; i++) b.cone(0.04, 0.22, 4, { color: 0xb7a878, at: [((i + 0.5) * half) / 6, 0.5 + ((i * 7) % 5) * 0.4, 0.14], rot: [1.2, 0, i] });
+          const n = Math.max(5, Math.round(half / 0.42));
+          for (let i = 0; i < n; i++) b.cyl(0.08 + (i % 2) * 0.05, 0.16, 2.7, 5, { color: i % 2 ? 0x6b5038 : 0x566b38, at: [((i + 0.5) * half) / n, 1.2, (i % 2) * 0.14], rot: [0.08 * ((i % 5) - 2), 0, 0.26 * (i % 2 ? 1 : -1)], shade: 0.3 });
+          for (let i = 0; i < 3; i++) b.cyl(0.07, 0.1, half * 1.04, 5, { color: 0x5e4630, at: [half / 2, 0.55 + i * 0.75, 0.1 - i * 0.08], rot: [0, 0, Math.PI / 2 + (i - 1) * 0.12] });
+          for (let i = 0; i < n * 2; i++) b.cone(0.05, 0.3, 4, { color: 0xcdbd86, at: [((i + 0.5) * half) / (n * 2), 0.4 + ((i * 7) % 6) * 0.38, i % 2 ? 0.2 : -0.14], rot: [i % 2 ? 1.3 : -1.3, 0, i] });
         }
       }, occ);
       // The right leaf is the left one turned around, so both hinge on their post.

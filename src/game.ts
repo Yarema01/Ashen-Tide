@@ -453,6 +453,8 @@ export class Game {
       label: () => (this.input.device === 'pad' ? 'A' : 'Space'),
     });
     if (last === 'endLight' || last === 'endDark') return;
+    // Some scenes set story flags that open gates.
+    this.world?.interactions.syncFlags();
     if (this.world === w && this.mode === 'scene') this.setMode('play');
     this.save();
   }

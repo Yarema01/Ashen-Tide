@@ -1,13 +1,17 @@
 import { DIFFICULTY } from '../../src/save';
 import { AVERAGE, Bot, type BotSkill } from '../../src/debug/bot';
 import { LEVELS } from '../../src/data/levels';
-import type { Profile } from '../../src/sim/profile';
+import { hasFlag, setFlag, type Profile } from '../../src/sim/profile';
 import { World } from '../../src/sim/world';
 
 /** The way through the game: level, arrival point, exit to leave by. */
 export const ROUTE: [level: string, at: string, exit: string][] = [
   ['shore', 'start', 'toGalleon'],
   ['galleon', 'start', 'home'],
+  ['shore', 'galleon', 'toVillage'],
+  ['village', 'shore', 'toForest'],
+  ['forest', 'start', 'toHollow'],
+  ['hollow', 'start', 'home'],
 ];
 
 export interface Run {
@@ -30,6 +34,8 @@ export function playLevel(profile: Profile, id: string, at: string, exit: string
   let clock = 0;
   let from = at;
   let round = 0;
+  // Story scenes set these when the player talks to the warden; the bot has no one to talk to.
+  if (id === 'village') for (const f of ['metWarden', ...(hasFlag(profile, 'captain') ? ['sealGiven'] : []), ...(hasFlag(profile, 'mother') ? ['motherTold'] : [])]) setFlag(profile, f);
   while (clock < limit) {
     const w = new World(LEVELS[id], profile, { at: from, seed: (opt.seed ?? 1) * 100 + round, difficulty: DIFFICULTY.normal });
     opt.onWorld?.(w);

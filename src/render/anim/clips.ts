@@ -120,6 +120,11 @@ Object.assign(CLIPS, {
     strike: { ...stepL, spine: [-0.12, 0.7, 0], head: [0, -0.6, 0], armL: [-2.1, -0.75, 0], foreL: [-0.2, 0, 0], armR: [0.3, 0, -0.6], foreR: [-0.5, 0, 0], handR: [1.4, 0, 0], shift: [0, 0, -0.12] },
     snap: 'out', trail: 0,
   },
+  shoot: {
+    wind: { ...wide, spine: [0.02, -1.15, 0], head: [0, 1.05, 0], armL: [-1.55, 1.15, 0], foreL: [0, 0, 0], handL: [0, 0, 0], armR: [-1.45, 0.55, 0], foreR: [-2.25, 0, 0], handR: [0, 0, 0], shift: [0, -0.06, -0.05] },
+    strike: { ...wide, spine: [0.0, -1.2, 0], head: [0, 1.1, 0], armL: [-1.5, 1.2, 0], foreL: [0, 0, 0], handL: [0, 0, 0], armR: [-1.2, -0.7, 0], foreR: [-1.2, 0, 0], handR: [0, 0, 0], shift: [0, -0.06, -0.1] },
+    snap: 'out', trail: 0,
+  },
   bash: {
     wind: { ...stepR, spine: [0.15, 0.7, 0], head: [0, -0.6, 0], armL: [-0.6, 0.5, 0], foreL: [-1.6, 0, 0], armR: [0.3, 0, -0.4], foreR: [-0.9, 0, 0], shift: [0, -0.14, -0.15] },
     strike: { ...stepL, spine: [0.4, -0.5, 0], head: [-0.2, 0.4, 0], armL: [-1.4, 0.1, 0], foreL: [-0.6, 0, 0], armR: [0.6, 0, -0.5], foreR: [-0.7, 0, 0], shift: [0, -0.18, 0.25] },
@@ -140,8 +145,9 @@ Object.assign(CLIPS, { chop: CLIPS.overhead, swipeR: CLIPS.slashR, swipeL: CLIPS
  */
 export function swingTime(anim: string, phase: 'windup' | 'active' | 'recovery', t: number, windup: number, active: number): { phase: 'windup' | 'active' | 'recovery'; t: number } {
   const clip = CLIPS[anim];
-  if (!clip || anim === 'twinFlurry' || phase === 'recovery') return { phase, t: t / (phase === 'windup' ? windup : phase === 'active' ? active : 1) };
-  const chop = clip.snap === 'in';
+  if (anim === 'twinFlurry' || phase === 'recovery') return { phase, t: t / (phase === 'windup' ? windup : phase === 'active' ? active : 1) };
+  // Creatures pose themselves and have no clip, but follow the same timing.
+  const chop = clip?.snap === 'in';
   const lead = Math.min(windup * 0.5, chop ? 0.1 : 0.055);
   const whole = chop ? lead + 0.012 : lead + active;
   if (phase === 'windup') return t < windup - lead ? { phase, t: t / (windup - lead) } : { phase: 'active', t: (t - windup + lead) / whole };

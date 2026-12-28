@@ -119,6 +119,8 @@ export interface BossPhase {
   at: number;
   moves: string[];
   speed?: number;
+  /** Walking speed in this phase, when it differs from the usual one. 0 stands still. */
+  walk?: number;
   /** Move played once when the phase starts. */
   opener?: string;
   line?: string;

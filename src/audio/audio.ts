@@ -221,6 +221,11 @@ const VOICES: Record<string, Voice> = {
     for (let i = 0; i < 4; i++) a.tone(t + i * 0.05, o, { type: 'sawtooth', f: (95 + Math.random() * 45) * p, f2: 70 * p, d: 0.07, v: 0.2 });
     a.noise(t, o, { f: 480 * p, q: 4, a: 0.05, d: 0.2, v: 0.25 });
   },
+  rumble: (a, t, o, p) => {
+    a.noise(t, o, { type: 'lowpass', f: 160 * p, f2: 420 * p, a: 0.25, d: 0.75, v: 1 });
+    a.tone(t, o, { type: 'sawtooth', f: 38 * p, f2: 54 * p, a: 0.2, d: 0.7, v: 0.35 });
+    for (let i = 0; i < 5; i++) a.noise(t + 0.15 + i * 0.11, o, { f: (360 + Math.random() * 500) * p, q: 9, d: 0.05, v: 0.4 });
+  },
   chitter: (a, t, o, p) => {
     for (let i = 0; i < 5; i++) a.noise(t + i * 0.034, o, { f: (2300 + Math.random() * 900) * p, q: 7, d: 0.02, v: 0.42 });
   },

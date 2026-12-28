@@ -15,7 +15,7 @@ export interface HumanoidSpec {
   cloth2: number;
   plate: number;
   trim: number;
-  head: 'hero' | 'sailor' | 'bandana' | 'bosun' | 'captain' | 'hood' | 'knight' | 'keeper' | 'smith' | 'alchemist' | 'trainer' | 'villager';
+  head: 'hero' | 'sailor' | 'bandana' | 'bosun' | 'captain' | 'hood' | 'knight' | 'keeper' | 'smith' | 'alchemist' | 'trainer' | 'villager' | 'bark';
   hair?: number;
   eyes?: { color: number; glow: number };
   coat?: boolean;
@@ -219,6 +219,17 @@ function buildHead(b: RigBuilder, s: HumanoidSpec): void {
       b.box(0.29, 0.07, 0.29, { color: hair, at: [0, 0.28, -0.01], taper: [0.8, 0.8] });
       b.box(0.3, 0.05, 0.3, { color: s.trim, at: [0, 0.22, 0] });
       b.box(0.02, 0.17, 0.02, { color: 0xc98d7d, at: [0.08, 0.13, 0.15] });
+      break;
+    case 'bark':
+      b.lump(0.24, 1, 0.09, 4, { color: s.plate, at: [0, 0.14, 0], scale: [1, 1.15, 0.95], shade: 0.35 });
+      b.box(0.28, 0.09, 0.08, { color: s.cloth2, at: [0, 0.22, 0.17] });
+      eyes(0.14, 0.215, 0.06, 0.08);
+      b.box(0.2, 0.05, 0.05, { color: s.cloth2, at: [0, 0.0, 0.18] });
+      for (const x of [-1, 1]) {
+        b.cone(0.05, 0.46, 4, { color: s.plate, at: [0.2 * x, 0.4, -0.02], rot: [-0.2, 0, -0.6 * x] });
+        b.cone(0.03, 0.26, 4, { color: s.plate, at: [0.32 * x, 0.42, 0.02], rot: [0.3, 0, -1.2 * x] });
+      }
+      b.lump(0.2, 0, 0.1, 6, { color: s.trim, at: [0, 0.34, -0.03], scale: [1.1, 0.5, 1] });
       break;
     case 'villager':
       face();

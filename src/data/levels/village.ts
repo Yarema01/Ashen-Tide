@@ -20,7 +20,9 @@ export const VILLAGE: LevelDef = {
   lamps: [{ id: 'square', name: 'Saltmere', x: 47, z: 47 }],
   exits: [
     { id: 'toShore', x: 16.4, z: 67.2, r: 2, to: 'shore', spawn: 'village', label: 'Driftwood Shore' },
+    { id: 'toForest', x: 33.8, z: 12.6, r: 2.2, to: 'forest', spawn: 'start', label: 'Whisper Forest' },
   ],
+  doors: [{ id: 'gate', x: 35.2, z: 21.4, rot: 0.17, w: 8, look: 'iron', lock: { by: 'flag', flag: 'sealGiven' } }],
   npcs: [
     { id: 'trainer', x: 38.6, z: 34.4, facing: FRONT },
     { id: 'smith', x: 27.6, z: 38.6, facing: FRONT },
@@ -37,7 +39,7 @@ export const VILLAGE: LevelDef = {
     { type: 'smithy', x: 25.6, z: 34.6, rot: 0.75 }, { type: 'hut', x: 57.4, z: 24, rot: 0.1 }, { type: 'stall', x: 53, z: 26.6, rot: 0.5 },
     { type: 'hut', x: 44, z: 26.6, rot: 0.35 }, { type: 'hut', x: 33, z: 45.6, rot: 1.2, s: 0.95 }, { type: 'hut', x: 61.6, z: 48, rot: -0.9, s: 0.95 },
     { type: 'well', x: 50.4, z: 51.6 }, { type: 'statue', x: 62.6, z: 38.6, rot: 0.8 },
-    { type: 'torch', x: 31.4, z: 22 }, { type: 'torch', x: 39, z: 20.6 }, { type: 'torch', x: 22.6, z: 58 }, { type: 'torch', x: 27.6, z: 63 },
+    { type: 'pillar', x: 30.4, z: 22, rot: 0.2, s: 0.9 }, { type: 'pillar', x: 40, z: 20.4, rot: 0.2, s: 0.9 }, { type: 'torch', x: 31, z: 25.4 }, { type: 'torch', x: 40.4, z: 24 }, { type: 'torch', x: 22.6, z: 58 }, { type: 'torch', x: 27.6, z: 63 },
     { type: 'nets', x: 60, z: 55.8, rot: 0.9 }, { type: 'nets', x: 54.6, z: 56, rot: 0.2 }, { type: 'barrels', x: 47.8, z: 29.6 }, { type: 'crates', x: 21.6, z: 38.4, rot: 0.8 }, { type: 'barrel', x: 31.4, z: 31 },
     { type: 'signpost', x: 37.4, z: 45.4, rot: 0.6 }, { type: 'jetty', x: 70.4, z: 64.4, rot: 0.8 }, { type: 'jetty', x: 73.4, z: 67.4, rot: 0.8 }, { type: 'rowboat', x: 75.8, z: 63.6, rot: 0.8 },
     { type: 'fence', x: 35, z: 57.6, rot: 0.8 }, { type: 'fence', x: 33.4, z: 59.4, rot: 0.8 }, { type: 'lantern', x: 64.8, z: 55 }, { type: 'lantern', x: 38, z: 29.6 },

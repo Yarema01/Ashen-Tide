@@ -269,7 +269,9 @@ export function chainLightning(w: World, first: Enemy, dmg: number): void {
 
 export function tickEnemyStatus(w: World, e: Enemy, dt: number): void {
   for (const id of Object.keys(e.status) as StatusId[]) {
-    const s = e.status[id]!;
+    // Damage below can start a boss phase, which wipes every status.
+    const s = e.status[id];
+    if (!s) continue;
     s.t -= dt;
     if (s.t <= 0) {
       delete e.status[id];
