@@ -24,7 +24,8 @@ export const BALANCE = {
   buffer: 0.24,
   flask: { charges: 3, max: 8, heal: 0.4, healPerPotency: 0.08, time: 0.85, at: 0.5 },
   upgrade: { max: 10, damagePerLevel: 0.1 },
-  xp: { base: 60, growth: 1.23, max: 30 },
+  // From level `knee` on, each level costs only `lateGrowth` times the one before.
+  xp: { base: 60, growth: 1.23, max: 40, knee: 24, lateGrowth: 1.06 },
   tokens: { melee: 2, ranged: 2 },
   time: { parrySlow: 0.3, parrySlowTime: 0.22, bossKillSlow: 0.22, bossKillTime: 1.4 },
   status: {

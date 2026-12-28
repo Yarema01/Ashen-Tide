@@ -1,7 +1,7 @@
 import { tr } from '../i18n';
 import { BALANCE } from '../data/balance';
 import { ARMORS, ITEMS, RUNES } from '../data/items';
-import { EXTRA_SLOT_AT, FLASK_CHARGES, FLASK_POTENCY, FORGE, FORGE_PARTS, FUSE_COST, FUSE_COUNT, ORE_STOCK, RECIPES, RESPEC_PER_LEVEL } from '../data/shops';
+import { ARMOR_FORGE, ARMOR_PARTS, EXTRA_SLOT_AT, FLASK_CHARGES, FLASK_POTENCY, FORGE, FORGE_PARTS, FUSE_COST, FUSE_COUNT, ORE_STOCK, RECIPES, RESPEC_PER_LEVEL, SMELT, TEMPERS } from '../data/shops';
 import { SKILLS } from '../data/skills';
 import type { TreeId } from '../data/types';
 import { WEAPONS } from '../data/weapons';
@@ -114,6 +114,38 @@ export function buyOre(p: Profile, id: string): boolean {
   const o = ORE_STOCK.find((s) => s.id === id);
   if (!o || (o.flag && !hasFlag(p, o.flag)) || !pay(p, { gold: o.price, mats: {} })) return false;
   addCount(p.materials, id, 1);
+  return true;
+}
+
+// ------------------------------------------------------------------ more work at the forge
+
+export function armorCost(p: Profile, id: string): Cost | null {
+  const step = ARMOR_FORGE[p.armorLevels[id] ?? 0];
+  return step ? { gold: step.gold, mats: { [step.ore]: step.ores, [ARMOR_PARTS[ARMORS[id].weight]]: step.parts } } : null;
+}
+
+export function forgeArmor(p: Profile, id: string): boolean {
+  const cost = p.armors.includes(id) ? armorCost(p, id) : null;
+  if (!cost || !pay(p, cost)) return false;
+  p.armorLevels[id] = (p.armorLevels[id] ?? 0) + 1;
+  return true;
+}
+
+export const temperCost = (id: string): Cost => ({ gold: TEMPERS[id].gold, mats: TEMPERS[id].mats });
+
+/** Works a temper into a weapon. The one it had is lost. */
+export function temper(p: Profile, weapon: number, id: string): boolean {
+  const item = p.weapons[weapon];
+  const t = TEMPERS[id];
+  if (!item || !t || item.temper === id || !hasFlag(p, t.flag) || !pay(p, temperCost(id))) return false;
+  item.temper = id;
+  return true;
+}
+
+export function smelt(p: Profile, to: string): boolean {
+  const s = SMELT.find((o) => o.to === to);
+  if (!s || (s.flag && !hasFlag(p, s.flag)) || !pay(p, { gold: s.gold, mats: { [s.from]: s.n } })) return false;
+  addCount(p.materials, to, 1);
   return true;
 }
 

@@ -55,5 +55,6 @@ export type GameEvent =
   | { e: 'summon'; x: number; z: number }
   | { e: 'swap'; kind: string }
   | { e: 'tonic'; id: string }
+  | { e: 'bolt'; x: number; z: number }
   | { e: 'shellBurst'; x: number; z: number; r: number }
   | { e: 'shock'; x: number; z: number; r: number };

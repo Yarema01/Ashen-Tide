@@ -13,6 +13,7 @@ import type { PlayerInput } from './input';
 import { Interactions, type Prompt } from './interact';
 import { insideShape, shapeDistance } from './field';
 import { Level } from './level';
+import { updateLock } from './lock';
 import { bufferInput, updatePlayer } from './player';
 import { addCount, deriveStats, hasFlag, setFlag, type Profile, type Stats } from './profile';
 import { isPlaced, questFound } from './quests';
@@ -55,6 +56,12 @@ export class World {
   /** Set when the story takes over and combat must stop. */
   over = false;
   god = false;
+  /** The enemy the player is locked on to. */
+  lock: Enemy | null = null;
+  /** Gamepad aim help: 0 off, 1 light, 2 strong. */
+  assist: 0 | 1 | 2 = 2;
+  /** True while a mouse aims: it needs no help. */
+  precise = true;
   private ids = 1;
   private later: { t: number; run: () => void }[] = [];
   private navT = 0;
@@ -210,6 +217,7 @@ export class World {
       if (this.enemies.some((e) => e.state === 'chase')) this.level.nav.solve(p.x, p.z, 45);
     }
 
+    updateLock(this, inp);
     updatePlayer(this, dt, inp);
     for (const e of this.enemies) {
       if (e.def.boss || dist(e.x, e.z, p.x, p.z) < 46) updateEnemy(this, e, edt);
@@ -301,6 +309,13 @@ export class World {
     q.dmg = dmg;
     q.width = width;
     q.pierce = true;
+    q.element = 'tide';
+  }
+
+  /** Sends one of the player's own weapons flying. */
+  throwAt(id: string, facing: number, o: Pick<Projectile, 'dmg' | 'width' | 'pierce' | 'knock' | 'poise' | 'proc' | 'element'>): void {
+    const p = this.player;
+    Object.assign(spawnProjectile(this, id, p.id, p.x + Math.sin(facing) * 0.7, p.z + Math.cos(facing) * 0.7, facing), o, { team: 'player' });
   }
 
   playerHazard(id: string, x: number, z: number): void {

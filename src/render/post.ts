@@ -104,13 +104,19 @@ export class Post {
     return new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   }
 
+  /** Set from the settings: 1 is the picture as it was made. */
+  brightness = 1;
+  /** 0..1, how much of a white flash is shown. */
+  flashes = 1;
+  private exposure = 1;
+
   setTheme(t: Theme): void {
     const u = this.finalMat.uniforms;
     u.uBloom.value = t.bloom;
     u.uTint.value.set(...t.grade.tint);
     u.uSat.value = t.grade.saturation;
     u.uContrast.value = t.grade.contrast;
-    u.uExposure.value = t.grade.exposure;
+    this.exposure = t.grade.exposure;
     u.uVignette.value = t.grade.vignette;
   }
 
@@ -179,7 +185,8 @@ export class Post {
     u.uDeath.value = this.fx.death;
     u.uTide.value = this.fx.tide;
     u.uFade.value = this.fx.fade;
-    u.uWhite.value = this.fx.white;
+    u.uWhite.value = this.fx.white * this.flashes;
+    u.uExposure.value = this.exposure * this.brightness;
     u.uLow.value = this.fx.low;
     this.pass(this.finalMat, null);
     gl.autoClear = auto;

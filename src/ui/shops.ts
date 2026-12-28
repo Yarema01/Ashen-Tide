@@ -1,17 +1,17 @@
 import { ARMORS, ITEMS, MATERIALS, RUNES } from '../data/items';
 import { LEVELS } from '../data/levels';
-import { EXTRA_SLOT_AT, FUSE_COUNT, ORE_STOCK, RECIPES, SMITH_STOCK } from '../data/shops';
+import { EXTRA_SLOT_AT, FUSE_COUNT, ORE_STOCK, RECIPES, SMELT, SMITH_STOCK, TEMPERS } from '../data/shops';
 import { TALK } from '../data/story';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
-import { deriveStats, hasFlag } from '../sim/profile';
+import { armorDefense, deriveStats, hasFlag } from '../sim/profile';
 import * as trade from '../sim/trade';
 import { quote, tr } from '../i18n';
 import { h } from './dom';
 import { runeColor } from './hud';
 import { icon } from './icons';
 import { confirmScreen } from './menus';
-import { armorStats, packScreen, points, weaponName, weaponStats } from './pack';
+import { armorName, armorStats, packScreen, points, weaponName, weaponStats } from './pack';
 import type { Screen } from './screens';
 import { affordable, price, priceList, purse, row, stat, tabbedScreen, type Tab } from './tabs';
 
@@ -61,12 +61,54 @@ export function smithScreen(g: Game): Screen {
       ];
     },
   };
+  let tempering = p.equipped[p.hand] ?? 0;
+  const temperTab: Tab = {
+    id: 'temper', name: 'Tempers',
+    draw(redraw) {
+      const known = Object.values(TEMPERS).filter((t) => hasFlag(p, t.flag));
+      if (!known.length) return [h('div.col', h('p.says', '“A temper is a promise you make to the steel. Come back when you have something to promise.”'))];
+      const w = p.weapons[tempering];
+      return [
+        h('div.col.scroll', h('p.hint', 'One temper fits each weapon. A new one takes the place of the old one.'),
+          p.weapons.map((o, i) => row({ id: `w${i}`, icon: WEAPONS[o.id].kind, title: weaponName(o), note: o.temper ? TEMPERS[o.temper].name : 'No temper yet', on: i === tempering, first: i === tempering, click: () => { tempering = i; redraw(); } }))),
+        h('div.col.detail.scroll', h('h2', weaponName(w)), known.map((t) => {
+          const cost = trade.temperCost(t.id);
+          const here = w.temper === t.id;
+          return row({ id: `t${t.id}`, icon: 'fire', color: '#ff9a50', title: t.name, note: t.desc, on: here, disabled: here || !affordable(g, cost), right: here ? h('span.tag', 'In the steel') : price(g, cost), sound: 'none', click: () => { if (trade.temper(p, tempering, t.id)) done('forge', redraw); } });
+        })),
+      ];
+    },
+  };
+  let plating = p.armor;
+  const armorTab: Tab = {
+    id: 'armor', name: 'Armor',
+    draw(redraw) {
+      const cost = trade.armorCost(p, plating);
+      const level = p.armorLevels[plating] ?? 0;
+      const taken = (n: number): number => 100 / (100 + n);
+      const now = armorDefense(p, plating);
+      const next = armorDefense({ ...p, armorLevels: { ...p.armorLevels, [plating]: level + 1 } }, plating);
+      return [
+        h('div.col.scroll', p.armors.map((id) => {
+          const c = trade.armorCost(p, id);
+          return row({ id: `a${id}`, icon: 'armor', title: armorName(p, id), note: c ? tr('Forge to +{n}', { n: (p.armorLevels[id] ?? 0) + 1 }) : 'As good as it gets', on: id === plating, first: id === plating, right: c ? price(g, c) : null, click: () => { plating = id; redraw(); } });
+        })),
+        h('div.col.detail.scroll', h('h2', armorName(p, plating)), h('p.lore', ARMORS[plating].desc),
+          h('div.stats', stat('Defence', `${now}`), stat('Damage taken', `${Math.round(taken(now) * 100)}%`),
+            cost ? stat('After the work', `${Math.round(taken(next) * 100)}%`, taken(now), taken(next), false) : null),
+          cost
+            ? [h('h3', 'Needs'), priceList(g, cost), h('div.actions', h('button.btn.primary', { 'data-id': 'plate', 'data-sound': 'none', disabled: !affordable(g, cost), onclick: () => { if (trade.forgeArmor(p, plating)) done('forge', redraw); } }, tr('Forge to +{n}', { n: level + 1 })))]
+            : h('p.hint', 'Orla raps it with a knuckle. It rings like a bell.')),
+      ];
+    },
+  };
   let goods = '';
   const buyTab: Tab = {
     id: 'buy', name: 'Buy',
     draw(redraw) {
       const stock = SMITH_STOCK.filter((s) => !s.flag || hasFlag(p, s.flag));
       const ore = ORE_STOCK.filter((s) => !s.flag || hasFlag(p, s.flag));
+      const melt = SMELT.filter((s) => !s.flag || hasFlag(p, s.flag));
       if (!goods) goods = stock[0].id;
       const has = (id: string): boolean => p.armors.includes(id) || p.weapons.some((w) => w.id === id);
       const item = stock.find((s) => s.id === goods);
@@ -85,12 +127,17 @@ export function smithScreen(g: Game): Screen {
         h('div.col.scroll', h('h3', 'Arms and armor'),
           stock.map((s) => row({ id: `g${s.id}`, icon: s.t === 'weapon' ? WEAPONS[s.id].kind : 'armor', title: (s.t === 'weapon' ? WEAPONS : ARMORS)[s.id].name, on: goods === s.id, first: goods === s.id, right: has(s.id) ? h('span.tag', 'Yours') : price(g, { gold: (s.t === 'weapon' ? WEAPONS : ARMORS)[s.id].price!, mats: {} }), click: () => { goods = s.id; redraw(); } })),
           h('h3', 'Ore'),
-          ore.map((s) => row({ id: `g${s.id}`, icon: 'ore', color: MATERIALS[s.id].color, title: MATERIALS[s.id].name, on: goods === s.id, right: price(g, { gold: s.price, mats: {} }), click: () => { goods = s.id; redraw(); } }))),
+          ore.map((s) => row({ id: `g${s.id}`, icon: 'ore', color: MATERIALS[s.id].color, title: MATERIALS[s.id].name, on: goods === s.id, right: price(g, { gold: s.price, mats: {} }), click: () => { goods = s.id; redraw(); } })),
+          melt.length ? h('h3', 'Smelting') : null,
+          melt.map((s) => {
+            const cost = { gold: s.gold, mats: { [s.from]: s.n } };
+            return row({ id: `s${s.to}`, icon: 'fire', color: MATERIALS[s.to].color, title: MATERIALS[s.to].name, note: tr('Melt {n} of {name} into one.', { n: s.n, name: tr(MATERIALS[s.from].name) }), disabled: !affordable(g, cost), right: price(g, cost), sound: 'none', click: () => { if (trade.smelt(p, s.to)) done('forge', redraw); } });
+          })),
         right,
       ];
     },
   };
-  return tabbedScreen(g, 'Orla, smith', [forgeTab, makeTab, buyTab], 'forge', () => [purse(g)]);
+  return tabbedScreen(g, 'Orla, smith', [forgeTab, makeTab, temperTab, armorTab, buyTab], 'forge', () => [purse(g)]);
 }
 
 // ------------------------------------------------------------------ alchemist

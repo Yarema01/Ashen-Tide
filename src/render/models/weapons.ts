@@ -32,6 +32,40 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       b.cone(0.066, 0.2, 4, { color: keeper ? 0xffd9a0 : STEEL, at: [0, 0, 1.2], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3], glow: keeper ? 0.8 : 0 });
       return { base: [0, 0, 0.25], tip: [0, 0, 1.28] };
     }
+    case 'whaler':
+    case 'icebreaker': {
+      const ice = id === 'icebreaker';
+      b.cyl(0.026, 0.032, 2.1, 6, { color: ice ? 0xdfe6e4 : 0x7a5f40, at: [0, 0, 0.35], rot: [Math.PI / 2, 0, 0] });
+      for (const z of [-0.3, 0.12, 0.54]) b.cyl(0.038, 0.038, 0.09, 6, { color: ice ? 0x4d7f96 : LEATHER, at: [0, 0, z], rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.07, 0.016, 7, { color: BRASS, at: [0, 0, -0.72], rot: [0, 0, 0] });
+      b.cone(0.085, 0.42, 4, { color: ice ? 0xa9e4ff : STEEL, at: [0, 0, 1.6], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.45], glow: ice ? Math.max(g, 0.8) : g });
+      for (const s of [-1, 1]) b.cone(0.036, 0.26, 3, { color: ice ? 0xa9e4ff : STEEL, at: [0.09 * s, 0, 1.4], rot: [-Math.PI / 2, 0, 0.5 * s], glow: ice ? 0.6 : 0 });
+      return { base: [0, 0, 1.05], tip: [0, 0, 1.8] };
+    }
+    case 'hollownote':
+      b.cyl(0.03, 0.03, 0.26, 6, { color: 0x3a2f55, rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.1, 0.022, 9, { color: 0xc7a0ff, at: [0, 0, 0.2], rot: [Math.PI / 2, 0, 0], glow: 0.9 });
+      b.box(0.36, 0.05, 0.06, { color: 0x6f8f98, at: [0, 0, 0.13] });
+      for (const s of [-1, 1]) b.box(0.032, 0.04, 0.95, { color: 0x9fc4c4, at: [0.05 * s, 0, 0.74] });
+      b.box(0.03, 0.02, 0.86, { color: 0xc7a0ff, at: [0, 0, 0.72], glow: Math.max(g, 1) });
+      b.cone(0.09, 0.2, 4, { color: 0x9fc4c4, at: [0, 0, 1.3], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3] });
+      return { base: [0, 0, 0.2], tip: [0, 0, 1.38] };
+    case 'petrels':
+      b.cyl(0.024, 0.024, 0.2, 6, { color: 0x2f3a48, rot: [Math.PI / 2, 0, 0] });
+      for (let i = 0; i < 4; i++) b.box(0.024, 0.11 - i * 0.018, 0.24, { color: i % 2 ? 0x7f8fa4 : 0xb6c4d4, at: [0, 0.02 + i * i * 0.022, 0.2 + i * 0.19], rot: [-0.14 * i, 0, 0] });
+      b.box(0.03, 0.02, 0.62, { color: 0xc9dcff, at: [0, -0.03, 0.42], rot: [-0.16, 0, 0], glow: Math.max(g, 0.9) });
+      return { base: [0, 0, 0.14], tip: [0, 0.18, 0.9] };
+    case 'maelstrom':
+      b.cyl(0.036, 0.036, 0.52, 6, { color: LEATHER, at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.12, 0.034, 8, { color: 0x4c6f78, at: [0, 0, -0.4], rot: [0, Math.PI / 2, 0] });
+      b.box(0.14, 0.12, 1.5, { color: 0x55737c, at: [0, 0, 0.9], jitter: 0.05 });
+      for (const s of [-1, 1]) {
+        b.box(0.42, 0.11, 0.17, { color: 0x4c6f78, at: [0.24 * s, 0, 1.5], rot: [0, 0.5 * s, 0] });
+        b.cone(0.13, 0.3, 4, { color: 0x6f98a0, at: [0.47 * s, 0, 1.3], rot: [-Math.PI / 2, 0, 0], scale: [1, 1, 0.5] });
+      }
+      b.torus(0.17, 0.02, 10, { color: 0x6fe3dc, at: [0, 0, 1.05], rot: [Math.PI / 2, 0, 0], glow: 1.6 });
+      b.torus(0.13, 0.016, 10, { color: 0x6fe3dc, at: [0, 0, 0.7], rot: [Math.PI / 2, 0, 0], glow: 1.2 });
+      return { base: [0, 0, 0.5], tip: [0, 0, 1.7] };
     case 'cutlass':
       b.cyl(0.03, 0.03, 0.24, 6, { color: LEATHER, rot: [Math.PI / 2, 0, 0] });
       b.torus(0.12, 0.022, 7, { color: BRASS, at: [0, -0.05, 0.02], rot: [0, Math.PI / 2, 0] }, Math.PI);

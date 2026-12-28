@@ -17,16 +17,22 @@ import { hasFlag, newProfile, setFlag, type Profile } from './sim/profile';
 import { activeQuests, finishQuest, questFor, questProgress, startQuest } from './sim/quests';
 import { World, type WorldOptions } from './sim/world';
 import { playEvent } from './sounds';
+import { rumbleFor } from './rumble';
 import { h, setText } from './ui/dom';
 import { Hud } from './ui/hud';
 import { MapView } from './ui/map';
-import { creditsScreen, noteScreen, pauseScreen, titleScreen, settingsScreen } from './ui/menus';
+import { creditsScreen, noteScreen, pauseScreen, titleScreen } from './ui/menus';
 import { packScreen } from './ui/pack';
 import { Screens } from './ui/screens';
+import { settingsScreen } from './ui/settings';
 import { alchemistScreen, restScreen, smithScreen, trainerScreen } from './ui/shops';
 import { playScene } from './ui/story';
 
 type Mode = 'title' | 'play' | 'scene' | 'loading' | 'dead';
+
+const ASSIST = { off: 0, light: 1, strong: 2 } as const;
+const TEXT = { small: 0.9, normal: 1, large: 1.12 };
+const CAMERA = { near: 1.16, normal: 1, far: 0.86 };
 
 const wait = (s: number): Promise<void> => new Promise((r) => setTimeout(r, s * 1000));
 
@@ -77,8 +83,10 @@ export class Game {
     const unlock = (): void => this.audio.unlock();
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+    window.addEventListener('focus', () => this.away(false));
     window.addEventListener('blur', () => {
-      if (this.mode === 'play' && !this.screens.open && !this.auto) this.screens.push(pauseScreen(this));
+      this.away(true);
+      if (this.settings.pauseAway && this.mode === 'play' && !this.screens.open && !this.auto) this.screens.push(pauseScreen(this));
     });
     window.addEventListener('beforeunload', () => {
       if (this.mode === 'play' || this.mode === 'dead') this.save();
@@ -87,6 +95,12 @@ export class Game {
 
   /** Texts shown in Ukrainian without a translation. Read by the browser tests. */
   readonly untranslated = missing;
+
+  private away(out: boolean): void {
+    const quiet = out && this.settings.muteAway && !this.auto;
+    this.audio.volumes.master = quiet ? 0 : this.settings.master;
+    this.audio.applyVolumes();
+  }
 
   /** Set by tests to keep the game running without window focus. */
   auto = false;
@@ -110,7 +124,7 @@ export class Game {
     const n = Math.max(1, Math.round(seconds / BALANCE.step));
     for (let i = 0; i < n && this.world === w; i++) {
       const inp = { ...idleInput(), aim: w.player.facing, aimed: true, ...input };
-      if (i > 0) Object.assign(inp, { light: false, heavy: false, dodge: false, interact: false, potion: false, tonic: false, swap: false, skill: 0 });
+      if (i > 0) Object.assign(inp, { light: false, heavy: false, dodge: false, interact: false, potion: false, tonic: false, swap: false, lock: false, lockTurn: 0, skill: 0 });
       w.step(BALANCE.step, this.botInput(w) ?? inp);
       const events = w.drain();
       this.view.react(events);
@@ -140,6 +154,8 @@ export class Game {
       return;
     }
     const ms = now - this.last;
+    const limit = this.settings.limit;
+    if (limit !== 'none' && ms < 1000 / Number(limit) - 2) return;
     this.last = now;
     const dt = Math.min(0.1, Math.max(0, ms / 1000));
     if (this.frames.length < 20000) this.frames.push(ms);
@@ -157,6 +173,9 @@ export class Game {
     const cursor = this.view.pick(this.input.mouse.x, this.input.mouse.y);
     if (running) {
       this.acc += dt;
+      w.precise = kbm;
+      w.assist = ASSIST[this.settings.aim];
+      this.input.locked = !!w.lock;
       let n = 0;
       while (this.acc >= BALANCE.step && n < 14) {
         this.acc -= BALANCE.step;
@@ -172,6 +191,8 @@ export class Game {
       this.view.react(events);
       for (const e of events) {
         playEvent(this.audio, e, w);
+        const r = rumbleFor(e);
+        if (r) this.input.shake(...r);
         this.handle(e, w);
       }
       if (this.world !== w) return;
@@ -291,7 +312,8 @@ export class Game {
     void this.toTitle();
   }
 
-  continueGame(): void {
+  continueGame(slot = this.saves.slot): void {
+    this.saves.use(slot);
     const p = this.saves.load();
     if (!p) {
       this.newGame();
@@ -303,7 +325,9 @@ export class Game {
     void this.travel(known.level, known.lamp || 'start');
   }
 
-  newGame(): void {
+  /** Starts a voyage in the given slot, replacing what is there. */
+  newGame(slot = Math.max(0, this.saves.free())): void {
+    this.saves.use(slot);
     this.profile = newProfile();
     this.screens.clear();
     void (async () => {
@@ -629,7 +653,16 @@ export class Game {
     this.view.rig.shakeScale = s.shake;
     this.view.showBars = s.bars;
     this.view.showNumbers = s.numbers;
+    this.view.clearColours = s.colours === 'clear';
+    this.view.rig.distance = CAMERA[s.camera];
+    this.view.post.brightness = 0.6 + s.brightness * 0.8;
+    this.view.post.flashes = s.flashes ? 1 : 0.15;
+    this.hud.root.classList.toggle('nomap', !s.minimap);
+    document.documentElement.style.setProperty('--text', String(TEXT[s.text]));
     this.input.bindings = s.bindings;
+    this.input.padBindings = s.pad;
+    this.input.rumble = s.rumble;
+    this.input.blockToggle = s.blockToggle;
     this.saves.saveSettings(s);
     if (s.lang !== getLang()) this.setLanguage(s.lang);
   }

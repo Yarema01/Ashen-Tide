@@ -9,7 +9,7 @@ export type HitShape =
 
 export type StatusId = 'bleed' | 'burn' | 'chill' | 'poison';
 export type RuneElement = 'fire' | 'frost' | 'poison' | 'lightning';
-export type WeaponKind = 'longsword' | 'twin' | 'great';
+export type WeaponKind = 'longsword' | 'twin' | 'great' | 'harpoon';
 
 export interface PlayerAttack {
   id: string;
@@ -38,6 +38,8 @@ export interface PlayerAttack {
   proc: number;
   bleed?: number;
   superArmor?: boolean;
+  /** The weapon itself is thrown: the shape is not used, the projectile hits instead. */
+  throws?: { id: string; width: number; pull: number };
 }
 
 export interface Moveset {
@@ -61,7 +63,7 @@ export interface WeaponDef {
   crit: number;
   runeSlots: number;
   /** Extra effect line and hook. */
-  perk?: { id: 'bleedEdge' | 'emberCore' | 'tideReach' | 'lastLight'; text: string };
+  perk?: { id: 'bleedEdge' | 'emberCore' | 'tideReach' | 'rimeThrow' | 'lifeTide' | 'stormStep' | 'maelstrom'; text: string };
   price?: number;
 }
 
@@ -239,12 +241,12 @@ export interface ConsumableDef {
   icon: string;
   color: string;
   price: number;
-  effect: { t: 'buff'; stat: 'damage' | 'defense' | 'stamina'; amount: number; time: number } | { t: 'cleanse' };
+  effect: { t: 'buff'; stat: 'damage' | 'defense' | 'stamina' | 'crit'; amount: number; time: number } | { t: 'cleanse' };
 }
 
 // ---------------------------------------------------------------- skills
 
-export type TreeId = 'blade' | 'guard' | 'tide';
+export type TreeId = 'blade' | 'guard' | 'tide' | 'hunt';
 
 export interface SkillDef {
   id: string;
@@ -401,4 +403,26 @@ export interface LevelDef {
   encounters: EncounterDef[];
   boss?: { type: string; x: number; z: number; arena: Shape; doors: string[]; flag: string };
   music: string;
+}
+
+// ---------------------------------------------------------------- companions
+
+export interface PetDef {
+  id: string;
+  name: string;
+  /** What animal it is. */
+  kind: string;
+  desc: string;
+  icon: string;
+  speed: number;
+  /** Height above the ground it flies at; 0 walks. */
+  fly: number;
+  /** How far from the player it goes for gold and materials. */
+  fetch: number;
+  /** Damage of a bite, as a share of the player's damage. */
+  dmg: number;
+  /** Seconds between bites. */
+  every: number;
+  /** Seconds a bitten enemy turns on the animal instead of the player. */
+  taunt: number;
 }

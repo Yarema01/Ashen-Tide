@@ -152,7 +152,8 @@ export function updateProjectiles(w: World, playerDt: number, enemyDt: number): 
         const side = Math.abs((dx * fz - dz * fx) / l);
         if (along > e.r + 0.35 || side > e.r + q.width) continue;
         q.hit.add(e.id);
-        strikeEnemy(w, e, { dmg: q.dmg, poise: 24, guard: 20, knock: 5, hitstop: 0.04, shake: 0.22, proc: 1, fromX: q.x - q.vx, fromZ: q.z - q.vz, element: q.pierce ? 'tide' : undefined, ignoresShield: true, heavy: true });
+        strikeEnemy(w, e, { dmg: q.dmg, poise: q.poise ?? 24, guard: q.poise ?? 20, knock: e.def.boss && (q.knock ?? 0) < 0 ? 0 : q.knock ?? 5, hitstop: 0.04, shake: 0.22, proc: q.proc ?? 1, fromX: q.x - q.vx, fromZ: q.z - q.vz, element: q.element, ignoresShield: true, heavy: true });
+        if (q.def.status && e.hp > 0) addStatus(w, e, q.def.status.id, q.def.status.stacks, 1);
         if (!q.pierce) done = true;
       }
     }

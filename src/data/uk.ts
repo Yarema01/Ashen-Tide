@@ -1,5 +1,6 @@
 import { RUNES } from './items';
 import type { RuneElement } from './types';
+import { UK_MORE } from './ukMore';
 
 /** Ukrainian texts. The key is the English text exactly as it is written in the game. */
 export const UK: Record<string, string> = {
@@ -335,3 +336,4 @@ for (const r of Object.values(RUNES)) {
   UK[r.name] = `${RUNE_NAMES[r.element]} ${'I'.repeat(r.tier)}`;
   UK[r.desc] = RUNE_TEXT[r.element](String(r.power).replace('.', ','));
 }
+Object.assign(UK, UK_MORE);

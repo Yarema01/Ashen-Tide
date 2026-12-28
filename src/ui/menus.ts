@@ -1,11 +1,12 @@
-import { DEFAULT_BINDINGS, keyName, type Action, type MenuKey } from '../input/input';
-import { DIFFICULTY, type DifficultyName, type QualityName, type Settings } from '../save';
+import { keyName, padName, type MenuKey } from '../input/input';
+import { LEVELS } from '../data/levels';
 import { ENDINGS } from '../data/story';
 import { desktop } from '../desktop';
 import type { Game } from '../game';
-import { plural, tr, type Lang } from '../i18n';
+import { plural, tr } from '../i18n';
 import { h } from './dom';
 import type { Screen } from './screens';
+import { ACTIONS, PAD_ACTIONS, settingsScreen } from './settings';
 
 type Btn = [label: string, run: () => void, opt?: { disabled?: boolean; first?: boolean; cls?: string }];
 
@@ -16,13 +17,42 @@ export function titleScreen(g: Game): Screen {
   const save = g.saves.load();
   const list: Btn[] = [];
   if (save) list.push(['Continue', () => g.continueGame(), { first: true }]);
-  list.push(['New voyage', () => (save ? g.screens.push(confirmScreen(g, 'Start over?', 'Your saved voyage will be replaced as soon as the new one begins.', 'Start a new voyage', () => g.newGame())) : g.newGame())]);
+  list.push(['New voyage', () => (g.saves.free() >= 0 ? g.newGame() : g.screens.push(voyagesScreen(g, true)))]);
+  if (save) list.push(['Voyages', () => g.screens.push(voyagesScreen(g, false))]);
   list.push(['Settings', () => g.screens.push(settingsScreen(g))], ['How to play', () => g.screens.push(helpScreen(g))]);
   if (desktop) list.push(['Quit game', () => desktop?.quit()]);
   const place = save ? tr('Level {n}, {time} played.', { n: save.level, time: formatTime(save.stats.time) }) : 'Headphones suit it. So does a gamepad.';
   return {
     escape: false,
     el: h('div.screen.title', h('div.box', h('h1', 'Ashen Tide'), h('p.tag', 'The great lamp is out. Go and light it.'), h('div.list', buttons(list)), h('p.foot', place))),
+  };
+}
+
+/** The three saved voyages. When `replace` is on, picking one starts a new voyage in its place. */
+function voyagesScreen(g: Game, replace: boolean): Screen {
+  const box = h('div.voyages');
+  const draw = (): void => {
+    box.replaceChildren(...g.saves.list().map((p, i) => {
+      const name = tr('Voyage {n}', { n: i + 1 });
+      if (!p) return h('div.voyage', h('button.btn.solid', { onclick: () => { g.screens.clear(); g.newGame(i); } }, h('b', name), h('small', 'Empty. Start here.')));
+      const place = LEVELS[p.home.level]?.name ?? 'The Sparring Ground';
+      const again = p.cycle ? ` · ${tr('Tide {n}', { n: p.cycle + 1 })}` : '';
+      const about = `${tr(place)} · ${tr('Level {n}, {time} played.', { n: p.level, time: formatTime(p.stats.time) })}${again}`;
+      const open = replace
+        ? () => g.screens.push(confirmScreen(g, 'Start over?', 'This voyage will be replaced as soon as the new one begins.', 'Start a new voyage', () => g.newGame(i)))
+        : () => g.continueGame(i);
+      return h('div.voyage', h('button.btn.solid', { 'data-first': i === g.saves.slot, onclick: open }, h('b', name), h('small', about)),
+        replace ? null : h('button.btn', { onclick: () => g.screens.push(confirmScreen(g, 'Delete this voyage?', 'It cannot be brought back.', 'Delete', () => {
+          g.saves.erase(i);
+          if (g.saves.slot === i) g.saves.use(Math.max(0, g.saves.list().findIndex((q) => q)));
+          g.screens.replace([titleScreen(g)]);
+        })) }, 'Delete'));
+    }));
+  };
+  draw();
+  return {
+    el: h('div.screen.dim', h('div.panel.pausebox.wider', h('h2', replace ? 'Which voyage to replace?' : 'Voyages'), box,
+      h('div.list', ...buttons([['Back', () => g.screens.pop()]])))),
   };
 }
 
@@ -55,98 +85,16 @@ export function pauseScreen(g: Game): Screen {
   };
 }
 
-const ACTIONS: [Action, string][] = [
-  ['up', 'Walk up'], ['down', 'Walk down'], ['left', 'Walk left'], ['right', 'Walk right'], ['light', 'Light attack'], ['heavy', 'Heavy attack'],
-  ['block', 'Block and parry'], ['dodge', 'Dodge'], ['skill1', 'Skill 1'], ['skill2', 'Skill 2'], ['skill3', 'Skill 3'], ['interact', 'Interact'],
-  ['potion', 'Drink flask'], ['tonic', 'Drink tonic'], ['swap', 'Switch weapon'], ['inventory', 'Pack'], ['skills', 'Skills'], ['map', 'Map'],
-];
-const PAD_HELP: [string, string][] = [
-  ['Left stick', 'Walk'], ['Right stick', 'Aim'], ['X', 'Light attack'], ['Y', 'Heavy attack'], ['A', 'Dodge'], ['B', 'Interact'], ['LB', 'Block and parry'],
-  ['RB, RT, LT', 'Skills 1, 2, 3'], ['D-pad up', 'Drink flask'], ['D-pad down', 'Drink tonic'], ['D-pad right', 'Switch weapon'], ['D-pad left', 'Map'], ['View', 'Pack'], ['Menu', 'Pause'],
-];
-
 export function helpScreen(g: Game): Screen {
   const row = (a: string, b: string): HTMLElement => h('div.row', h('span', b), h('kbd', a));
   return {
     el: h('div.screen.dim', h('div.panel.wide', h('h2', 'How to play'),
       h('div.cols', { style: 'margin:.8em 0;overflow:auto' },
         h('div.keys', h('h3', { style: 'color:var(--brass);margin-bottom:.4em' }, 'Keyboard and mouse'), ACTIONS.map(([a, n]) => row(g.input.bindings[a].map((c) => tr(keyName(c))).join(' / '), n))),
-        h('div.keys', h('h3', { style: 'color:var(--brass);margin-bottom:.4em' }, 'Gamepad'), PAD_HELP.map(([a, n]) => row(a, n)),
+        h('div.keys', h('h3', { style: 'color:var(--brass);margin-bottom:.4em' }, 'Gamepad'), row('Left stick', 'Walk'), row('Right stick', 'Aim, or pick a target while locked on'), PAD_ACTIONS.map(([a, n]) => row(padName(g.input.padBindings[a]) || '–', n)),
           h('p', { style: 'line-height:1.6;color:var(--mute);margin-top:1em' }, 'Orange marks can be blocked or parried. Red marks cannot: dodge or walk out. Raise your guard just before a hit to parry, then strike for a counter. Dodge at the last moment to slow time.'))),
       h('div.foot-row', h('button.btn.solid', { onclick: () => g.screens.pop() }, 'Back')))),
   };
-}
-
-export function settingsScreen(g: Game): Screen {
-  const s = g.settings;
-  const rows = h('div.rows');
-  const keys = h('div.cols.keys');
-  const s0: Screen = { el: h('div') };
-  const save = (): void => g.applySettings();
-  const slider = (label: string, key: 'master' | 'sfx' | 'music' | 'shake'): HTMLElement => {
-    const out = h('span', { style: 'margin-left:.8em;font-variant-numeric:tabular-nums' });
-    const input = h('input.btn', { type: 'range', min: 0, max: 100, step: 5, 'aria-label': label });
-    const show = (): void => {
-      input.style.setProperty('--v', `${input.value}%`);
-      out.textContent = `${input.value}%`;
-    };
-    input.value = String(Math.round(s[key] * 100));
-    show();
-    input.oninput = () => {
-      s[key] = Number(input.value) / 100;
-      show();
-      save();
-      if (key === 'sfx' || key === 'master') g.audio.play('uiMove');
-    };
-    return h('div.row', h('label', label), h('div', { style: 'display:flex;align-items:center' }, input, out));
-  };
-  const choice = <T extends string>(label: string, note: string, options: [T, string][], get: () => T, set: (v: T) => void): HTMLElement => {
-    const seg = h('div.seg');
-    const draw = (): void => {
-      seg.querySelectorAll('.btn').forEach((b, i) => b.classList.toggle('on', options[i][0] === get()));
-    };
-    seg.append(...options.map(([v, name]) => h('button.btn', { onclick: () => { set(v); draw(); save(); } }, name)));
-    draw();
-    return h('div.row', h('div.label', label, note ? h('small', note) : null), seg);
-  };
-  const toggle = (label: string, note: string, key: 'numbers' | 'bars' | 'fps'): HTMLElement =>
-    choice(label, note, [['on', 'On'], ['off', 'Off']], () => (s[key] ? 'on' : 'off'), (v) => (s[key] = v === 'on'));
-  const drawKeys = (): void => {
-    keys.replaceChildren(...ACTIONS.map(([a, name]) => {
-      const b = h('button.btn.solid', g.input.bindings[a].map((c) => tr(keyName(c))).join(' / '));
-      b.onclick = () => {
-        b.textContent = tr('Press a key');
-        setTimeout(() => {
-          g.input.capture = (code) => {
-            if (code !== 'Escape') {
-              for (const [other] of ACTIONS) if (other !== a) s.bindings[other] = s.bindings[other].filter((c) => c !== code);
-              for (const [other] of ACTIONS) if (!s.bindings[other].length) s.bindings[other] = s.bindings[a].slice(0, 1);
-              s.bindings[a] = [code];
-              save();
-            }
-            drawKeys();
-            g.screens.focusFirst();
-          };
-        }, 0);
-      };
-      return h('div.row', h('span', name), b);
-    }));
-  };
-  drawKeys();
-  rows.append(
-    choice<Lang>('Language', '', [['en', 'English'], ['uk', 'Українська']], () => s.lang, (v) => (s.lang = v)),
-    slider('Master volume', 'master'), slider('Effects', 'sfx'), slider('Music', 'music'), slider('Screen shake', 'shake'),
-    choice<DifficultyName>('Difficulty', 'Takes effect in the next area.', (Object.keys(DIFFICULTY) as DifficultyName[]).map((k) => [k, DIFFICULTY[k].name]), () => s.difficulty, (v) => (s.difficulty = v)),
-    choice<QualityName>('Picture quality', 'Lower it if the game stutters.', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra']], () => s.quality, (v) => (s.quality = v)),
-    toggle('Damage numbers', '', 'numbers'), toggle('Enemy health bars', '', 'bars'), toggle('Frame rate', '', 'fps'),
-    h('h3', { style: 'color:var(--brass);margin:.8em 0 .2em;font-size:1.25em' }, 'Keys'), keys,
-  );
-  s0.el = h('div.screen.dim', h('div.panel.wide', h('h2', { style: 'margin-bottom:.6em' }, 'Settings'), rows, h('div.foot-row',
-    h('button.btn.solid', { onclick: () => { s.bindings = structuredClone(DEFAULT_BINDINGS); save(); drawKeys(); } }, 'Reset keys'),
-    h('button.btn.solid', { onclick: () => void g.toggleFullscreen() }, 'Full screen'),
-    h('button.btn.solid', { onclick: () => g.screens.pop() }, 'Done'))));
-  s0.closed = () => { g.input.capture = null; };
-  return s0;
 }
 
 /** The last page: which ending it was, how the voyage went, and where to go from here. */
@@ -179,5 +127,3 @@ export function noteScreen(g: Game, title: string, text: string): Screen {
   };
   return s;
 }
-
-export type { Settings };

@@ -1,4 +1,5 @@
 import { BALANCE } from '../data/balance';
+import { SKILL_NUMBERS } from '../data/skills';
 import { WEAPONS } from '../data/weapons';
 import type { HitShape, StatusId } from '../data/types';
 import { angleDelta, angleTo, clamp, dist } from '../core/math';
@@ -71,7 +72,7 @@ export function strikeEnemy(w: World, e: Enemy, s: PlayerStrike): StrikeResult {
   const helpless = e.state === 'stagger' || e.state === 'frozen';
 
   if (e.shield > 0 && !helpless && !s.ignoresShield && Math.abs(angleDelta(e.facing, from)) < ((e.def.shield?.angle ?? 0) * RAD) / 2) {
-    e.shield = s.breaksShield ? 0 : e.shield - s.guard;
+    e.shield = s.breaksShield ? 0 : e.shield - s.guard * w.stats.poiseDamage;
     e.hurtT = 0;
     if (e.state === 'idle') wake(w, e);
     if (e.shield <= 0) {
@@ -89,11 +90,13 @@ export function strikeEnemy(w: World, e: Enemy, s: PlayerStrike): StrikeResult {
   }
 
   const st = w.stats;
-  const crit = !!s.counter || w.rng.chance(st.crit);
+  const eye = p.buffs.reduce((n, b) => n + (b.stat === 'crit' ? b.amount : 0), 0);
+  const crit = !!s.counter || w.rng.chance(st.crit + eye);
   let dmg = st.damage * s.dmg * (crit ? st.critDamage : 1);
   for (const b of p.buffs) if (b.stat === 'damage') dmg *= 1 + b.amount;
   dmg *= 1 + st.comboStack * Math.min(5, p.chain);
   if (st.execute && e.hp < e.maxHp * 0.3) dmg *= 1 + st.execute;
+  if (st.backstab && Math.abs(angleDelta(e.facing, from)) > Math.PI * 0.6) dmg *= 1 + st.backstab;
   if (helpless) dmg *= 1.2;
   if (e.state === 'frozen') for (const r of st.runes) if (r.element === 'frost') dmg *= 1 + r.power / 100;
   dmg *= 1 - (e.def.armor ?? 0);
@@ -102,6 +105,7 @@ export function strikeEnemy(w: World, e: Enemy, s: PlayerStrike): StrikeResult {
   p.chain = Math.min(5, p.chain + 1);
   p.chainT = 2.6;
   e.hurtT = 0;
+  if (st.leech && e.def.ai !== 'dummy') p.hp = Math.min(st.maxHp, p.hp + dmg * st.leech);
   const armored = e.state === 'attack' && !!e.move?.armored;
   const push = (s.knock / e.def.mass) * (e.def.boss ? 0.15 : armored ? 0.4 : 1);
   e.kx += dx * push;
@@ -111,11 +115,11 @@ export function strikeEnemy(w: World, e: Enemy, s: PlayerStrike): StrikeResult {
 
   if (s.bleed) addStatus(w, e, 'bleed', s.bleed, st.damage * BALANCE.status.bleed.perStack);
   if (crit && WEAPONS[st.weapon.id].perk?.id === 'bleedEdge') addStatus(w, e, 'bleed', 1, st.damage * BALANCE.status.bleed.perStack);
-  if (s.proc > 0) applyRunes(w, e, s.proc);
+  if (s.proc > 0) applyRunes(w, e, s.proc * st.proc);
 
   if (e.state === 'idle' || e.state === 'return') wake(w, e);
   if (hurtEnemy(w, e, dmg)) return 'kill';
-  if (!armored || e.def.boss) wearPoise(w, e, s.poise);
+  if (!armored || e.def.boss) wearPoise(w, e, s.poise * st.poiseDamage);
   return 'hit';
 }
 
@@ -196,10 +200,15 @@ export function killEnemy(w: World, e: Enemy): void {
   questKill(w, e);
   if (!e.summoned) {
     grantXp(w, e.def.xp);
-    const gold = w.rng.int(e.def.gold[0], e.def.gold[1]);
+    const luck = rank(w.profile, 'scavenger');
+    const gold = Math.round(w.rng.int(e.def.gold[0], e.def.gold[1]) * (1 + SKILL_NUMBERS.scavenger.gold * luck));
     if (gold > 0) w.dropGold(e.x, e.z, gold);
-    for (const d of e.def.drops) if (w.rng.chance(d.chance)) w.dropLoot(e.x, e.z, { t: 'mat', id: d.id, n: d.n ?? 1 });
+    for (const d of e.def.drops) if (w.rng.chance(d.chance * (1 + SKILL_NUMBERS.scavenger.drop * luck))) w.dropLoot(e.x, e.z, { t: 'mat', id: d.id, n: d.n ?? 1 });
   }
+  const p = w.player;
+  const eager = rank(w.profile, 'adrenaline');
+  if (eager && p.state !== 'dead') p.stamina = Math.min(w.stats.maxStamina, p.stamina + SKILL_NUMBERS.adrenaline * eager);
+  if (w.stats.weapon.perk?.id === 'lifeTide') w.heal(w.stats.maxHp * 0.05);
   if (boss) {
     w.slowMotion(BALANCE.time.bossKillSlow, BALANCE.time.bossKillTime);
     w.bossDown(e);
@@ -437,6 +446,10 @@ function perfectDodge(w: World): void {
   p.perfectReady = false;
   w.emit({ e: 'perfectDodge', x: p.x, z: p.z });
   if (rank(w.profile, 'slackTide')) w.slackTide();
+  if (w.stats.weapon.perk?.id === 'stormStep') {
+    const near = w.enemies.filter((e) => e.state !== 'dead' && !e.dormant && dist(p.x, p.z, e.x, e.z) < 6).sort((a, b) => dist(p.x, p.z, a.x, a.z) - dist(p.x, p.z, b.x, b.z))[0];
+    if (near) chainLightning(w, near, w.stats.damage * 1.4);
+  }
 }
 
 function parry(w: World, s: EnemyStrike): void {

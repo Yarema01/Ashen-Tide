@@ -2,10 +2,12 @@ import { ARMORS, ITEMS, MATERIALS, RUNES } from '../data/items';
 import { LEVELS } from '../data/levels';
 import { QUESTS } from '../data/quests';
 import { SKILLS, TREES } from '../data/skills';
+import { TEMPERS } from '../data/shops';
+import { BALANCE } from '../data/balance';
 import type { TreeId } from '../data/types';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
-import { deriveStats, heldWeapon, rank, xpForLevel, type WeaponItem } from '../sim/profile';
+import { deriveStats, heldWeapon, rank, xpForLevel, type Profile, type WeaponItem } from '../sim/profile';
 import { activeQuests, doneQuests, questProgress } from '../sim/quests';
 import { assignSkill, equipWeapon, learn, setRune, skillBlock, spentIn, wearArmor } from '../sim/trade';
 import { fixed, plural, tr } from '../i18n';
@@ -16,9 +18,10 @@ import { formatTime, noteScreen } from './menus';
 import type { Screen } from './screens';
 import { purse, row, stat, tabbedScreen, type Tab } from './tabs';
 
-const KIND = { longsword: 'Longsword', twin: 'Twin blades', great: 'Greatsword' } as const;
-const PACE = { longsword: 'Balanced', twin: 'Very fast', great: 'Slow and heavy' } as const;
+const KIND = { longsword: 'Longsword', twin: 'Twin blades', great: 'Greatsword', harpoon: 'Harpoon' } as const;
+const PACE = { longsword: 'Balanced', twin: 'Very fast', great: 'Slow and heavy', harpoon: 'Long reach' } as const;
 export const weaponName = (w: WeaponItem): string => `${tr(WEAPONS[w.id].name)}${w.level ? ` +${w.level}` : ''}`;
+export const armorName = (p: Profile, id: string): string => `${tr(ARMORS[id].name)}${p.armorLevels[id] ? ` +${p.armorLevels[id]}` : ''}`;
 /** "1 point", "2 points". */
 export const points = (n: number): string => `${n} ${plural(n, ['point', 'points'], ['очко', 'очки', 'очок'])}`;
 const pct = (n: number): string => `${Math.round(n * 100)}%`;
@@ -80,7 +83,7 @@ function gearTab(g: Game): Tab {
           });
         }),
         h('h3', 'Armor'),
-        p.armors.map((id) => row({ id: `a${id}`, icon: 'armor', title: ARMORS[id].name, note: `${ARMORS[id].weight[0].toUpperCase()}${ARMORS[id].weight.slice(1)} armor`, on: sel.t === 'armor' && sel.id === id, right: p.armor === id ? h('span.tag', 'Worn') : null, click: pick({ t: 'armor', id }) })),
+        p.armors.map((id) => row({ id: `a${id}`, icon: 'armor', title: armorName(p, id), note: `${ARMORS[id].weight[0].toUpperCase()}${ARMORS[id].weight.slice(1)} armor`, on: sel.t === 'armor' && sel.id === id, right: p.armor === id ? h('span.tag', 'Worn') : null, click: pick({ t: 'armor', id }) })),
         Object.keys(p.items).length ? h('h3', 'Tonics') : null,
         Object.entries(p.items).map(([id, n]) => row({ id: `t${id}`, icon: 'vial', color: ITEMS[id].color, title: `${tr(ITEMS[id].name)} x${n}`, note: ITEMS[id].desc, on: sel.t === 'tonic' && sel.id === id, right: p.tonic === id ? h('span.tag', 'Ready') : null, click: pick({ t: 'tonic', id }) })),
         h('h3', 'Materials'),
@@ -99,6 +102,7 @@ function gearTab(g: Game): Tab {
         const def = WEAPONS[w.id];
         right.append(
           h('h2', weaponName(w)), h('p.lore', def.desc), def.perk ? h('p.perk', def.perk.text) : '',
+          w.temper ? h('p.perk', tr('{name} temper: {desc}', { name: tr(TEMPERS[w.temper].name), desc: tr(TEMPERS[w.temper].desc) })) : '',
           weaponStats(g, w),
           h('div.actions',
             h('button.btn.solid', { 'data-id': 'hand1', disabled: p.equipped[0] === index, onclick: () => { equipWeapon(p, index, 0); changed(redraw); } }, 'First hand'),
@@ -124,7 +128,7 @@ function gearTab(g: Game): Tab {
       } else if (sel.t === 'armor') {
         const { id } = sel;
         const a = ARMORS[id];
-        right.append(h('h2', a.name), h('p.lore', a.desc), armorStats(g, id),
+        right.append(h('h2', armorName(p, id)), h('p.lore', a.desc), armorStats(g, id),
           h('div.actions', h('button.btn.solid', { 'data-id': 'wear', disabled: p.armor === id, onclick: () => { wearArmor(p, id); changed(redraw); } }, p.armor === id ? 'Worn' : 'Wear')));
       } else if (sel.t === 'tonic' && ITEMS[sel.id]) {
         const { id } = sel;
@@ -185,7 +189,7 @@ function skillsTab(g: Game): Tab {
         h('div.actions',
           h('button.btn.primary', { 'data-id': 'learn', disabled: !!why, onclick: () => { if (learn(p, sel)) { g.audio.play('levelUp', undefined, 0.6, 1.3); g.refresh(); redraw(); } } }, why ?? (r ? 'Improve' : 'Learn')),
           s.active && r ? h('div.assign', h('span', 'Put on'), [0, 1, 2].map((i) => h('button.btn.solid', { 'data-id': `k${i}`, class: p.slots[i] === sel ? 'on' : '', onclick: () => { assignSkill(p, sel, i); g.refresh(); redraw(); } }, g.keyFor(`skill${i + 1}`)))) : null));
-      return [h('div.trees', tree('blade'), tree('guard'), tree('tide')), detail];
+      return [h('div.trees', tree('blade'), tree('guard'), tree('tide'), tree('hunt')), detail];
     },
   };
 }
@@ -230,7 +234,7 @@ function journalTab(g: Game): Tab {
           h('h3', tr('Pages found: {n} of {all}', { n: found.length, all: Object.values(LEVELS).reduce((a, l) => a + l.notes.length, 0) })),
           found.length ? found.map((o) => row({ id: `n${o.key}`, icon: 'cloth', title: o.n.title, note: o.level, sound: 'page', click: () => g.screens.push(noteScreen(g, o.n.title, o.n.text)) })) : h('p.hint', 'Notes you read are kept here.')),
         h('div.col.detail', h('h3', 'You'), h('div.stats',
-          stat('Level', `${p.level}`), stat('To the next level', p.level >= 30 ? 'Done' : tr('{n} xp', { n: xpForLevel(p.level) - p.xp })), stat('Health', `${st.maxHp}`), stat('Stamina', `${st.maxStamina}`),
+          stat('Level', `${p.level}`), stat('To the next level', p.level >= BALANCE.xp.max ? 'Done' : tr('{n} xp', { n: xpForLevel(p.level) - p.xp })), stat('Health', `${st.maxHp}`), stat('Stamina', `${st.maxStamina}`),
           stat('Flask heals', pct(st.flaskHeal)), stat('Parry window', tr('{n} s', { n: fixed(st.parryWindow, 2) })), stat('Critical damage', pct(st.critDamage))),
           h('h3', 'So far'), h('div.stats', stat('Time played', formatTime(p.stats.time)), stat('Enemies beaten', `${p.stats.kills}`), stat('Parries', `${p.stats.parries}`), stat('Deaths', `${p.stats.deaths}`), stat('Lamps lit', tr('{n} of {all}', { n: p.lamps.length, all: Object.values(LEVELS).reduce((a, l) => a + (l.kind === 'arena' ? 0 : l.lamps.length), 0) })))),
       ];

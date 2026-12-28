@@ -25,7 +25,7 @@ export class Rig {
     const steps = Math.max(1, Math.round(seconds / STEP));
     for (let i = 0; i < steps; i++) {
       const inp = { ...idleInput(), aimed: true, aim: this.w.player.facing, ...input };
-      if (i > 0) Object.assign(inp, { light: false, heavy: false, dodge: false, interact: false, potion: false, tonic: false, swap: false, skill: 0 });
+      if (i > 0) Object.assign(inp, { light: false, heavy: false, dodge: false, interact: false, potion: false, tonic: false, swap: false, lock: false, lockTurn: 0, skill: 0 });
       this.w.step(STEP, inp);
       this.log.push(...this.w.drain());
     }

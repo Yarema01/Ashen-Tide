@@ -18,6 +18,10 @@ export interface PlayerInput {
   potion: boolean;
   tonic: boolean;
   swap: boolean;
+  /** Pressed: lock on to the nearest enemy, or let go. */
+  lock: boolean;
+  /** -1 or 1 picks the next enemy that way while locked on. */
+  lockTurn: number;
 }
 
 export const idleInput = (): PlayerInput => ({
@@ -35,4 +39,6 @@ export const idleInput = (): PlayerInput => ({
   potion: false,
   tonic: false,
   swap: false,
+  lock: false,
+  lockTurn: 0,
 });

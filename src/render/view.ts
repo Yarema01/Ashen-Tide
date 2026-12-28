@@ -44,8 +44,8 @@ export const QUALITY: Record<'low' | 'medium' | 'high' | 'ultra', Quality> = {
   ultra: { scale: 1, msaa: 4, shadows: 4096, bloom: true, particles: 1.3, relief: true },
 };
 
-const WARN = 0xff6a12;
-const DANGER = 0xff1c1c;
+/** Marks under attacks: can be blocked, cannot be blocked. The second pair reads well for colour-blind players. */
+const MARKS = { warm: { warn: 0xff6a12, plain: 0xff4a1a, danger: 0xff1c1c }, clear: { warn: 0xffd21c, plain: 0xffb01c, danger: 0x2f7dff } };
 const LEAVES = [0xc8742c, 0xd9a03a, 0xa84a2a, 0x7f8a3a, 0xb8602c];
 
 interface ActorView {
@@ -93,6 +93,7 @@ export class GameView {
   private readonly tt = new THREE.Vector3();
   showBars = true;
   showNumbers = true;
+  private marks = MARKS.warm;
   /** The lamp's answer: the light coming back, or the lens breaking. */
   private finale: { kind: 'light' | 'dark'; x: number; z: number; t: number } | null = null;
   /** Story scenes hide combat markings. */
@@ -112,6 +113,10 @@ export class GameView {
     this.scene.add(this.lights.group, this.particles.mesh, this.ground.mesh, this.labels.mesh, this.bars.mesh, this.ambient.points, this.air.group);
     this.effects = new Effects(this);
     this.resize();
+  }
+
+  set clearColours(on: boolean) {
+    this.marks = on ? MARKS.clear : MARKS.warm;
   }
 
   setQuality(q: Quality): void {
@@ -291,7 +296,7 @@ export class GameView {
     if (this.hero) this.drop(this.hero);
     this.hero = this.makeView(this.models.actor('hero', gear), 2);
     this.hero.trails.forEach((t) => {
-      t.life = weapon.kind === 'great' ? 0.22 : 0.15;
+      t.life = weapon.kind === 'great' || weapon.kind === 'harpoon' ? 0.2 : 0.15;
       if (gear.glow !== null) t.color.set(gear.glow).multiplyScalar(1.3);
       else t.color.setRGB(0.5, 0.92, 1.1);
     });
@@ -375,9 +380,10 @@ export class GameView {
       }
     }
     const boss = w.boss?.state === 'fighting' ? w.boss.enemy : null;
-    if (boss) {
-      lx = (boss.x - this.hero.x) * 0.3;
-      lz = (boss.z - this.hero.z) * 0.3;
+    const watch = w.lock ?? boss;
+    if (watch) {
+      lx = (watch.x - this.hero.x) * 0.3;
+      lz = (watch.z - this.hero.z) * 0.3;
       const l = Math.hypot(lx, lz);
       if (l > 4) {
         lx *= 4 / l;
@@ -548,6 +554,11 @@ export class GameView {
           s.phase = p.t < 0.16 ? 'windup' : p.t < 0.26 ? 'active' : 'recovery';
           s.t = p.t < 0.16 ? p.t / 0.16 : p.t < 0.26 ? (p.t - 0.16) / 0.1 : clamp01((p.t - 0.26) / 0.16);
           if (s.phase === 'active') swinging = 1;
+        } else if (id === 'tideHook' || id === 'bladeFan') {
+          s.clip = 'attack';
+          s.anim = 'throw';
+          s.phase = p.t < 0.15 ? 'windup' : p.t < 0.24 ? 'active' : 'recovery';
+          s.t = p.t < 0.15 ? p.t / 0.15 : p.t < 0.24 ? (p.t - 0.15) / 0.09 : clamp01((p.t - 0.24) / 0.18);
         } else {
           s.clip = 'cast';
           s.t = clamp01(p.t / 0.3);
@@ -626,6 +637,10 @@ export class GameView {
       this.trails(v, swing, dt);
       if (tele && !this.cinematic) this.drawTelegraph(tele);
       this.effects.enemyAura(e, v.x, v.z, dt);
+      if (e === w.lock && !this.cinematic) {
+        this.ground.draw('ring', v.x, v.z, 0, e.r + 0.55 + Math.sin(this.time * 5) * 0.05, 0.1, 0, 0xbfeaff, 0.85);
+        this.labels.pin('▼', v.x, v.model.height + 0.55 + Math.sin(this.time * 5) * 0.06, v.z, 0xbfeaff, 0.6);
+      }
       this.enemyBar(v, e, realDt);
     }
     for (const [id, v] of this.actors) {
@@ -692,7 +707,7 @@ export class GameView {
   }
 
   private drawTelegraph(t: NonNullable<ReturnType<typeof telegraphOf>>): void {
-    const color = t.danger ? DANGER : t.parry ? WARN : 0xff4a1a;
+    const color = t.danger ? this.marks.danger : t.parry ? this.marks.warn : this.marks.plain;
     const alpha = 0.5 + 0.5 * t.progress;
     const o = { dir: t.danger ? 1 : 0, power: 1 + t.progress * 0.3 };
     const s = t.shape;
@@ -711,7 +726,7 @@ export class GameView {
     for (const h of w.hazards) {
       const d = h.def;
       const live = h.t >= h.delay;
-      const color = h.team === 'player' ? d.color : d.unblockable === false ? WARN : DANGER;
+      const color = h.team === 'player' ? d.color : d.unblockable === false ? this.marks.warn : this.marks.danger;
       const p = h.delay > 0 ? clamp01(h.t / h.delay) : 1;
       const end = clamp01((h.delay + d.life - h.t) / 0.4);
       switch (d.kind) {
@@ -730,7 +745,7 @@ export class GameView {
         }
         case 'beam': {
           const a = lerp(h.pangle, h.angle, alpha);
-          if (!live) this.ground.draw('line', h.x + Math.sin(a) * h.r * 0.5, h.z + Math.cos(a) * h.r * 0.5, a, h.r / 2, d.thick ?? 0.6, p, DANGER, 0.35 + 0.4 * p, { dir: 1 });
+          if (!live) this.ground.draw('line', h.x + Math.sin(a) * h.r * 0.5, h.z + Math.cos(a) * h.r * 0.5, a, h.r / 2, d.thick ?? 0.6, p, this.marks.danger, 0.35 + 0.4 * p, { dir: 1 });
           else {
             this.ground.draw('beam', h.x, h.z, a, h.r, (d.thick ?? 0.6) * 1.5, end, d.color, 0.95, { power: 2 });
             this.ground.draw('beam', h.x, h.z, a, h.r, (d.thick ?? 0.6) * 0.9, end, d.color, 0.9, { power: 2.4, y: 1.3 });
@@ -741,7 +756,7 @@ export class GameView {
           const r = lerp(h.preach, h.reach, alpha);
           const cx = h.x + Math.sin(h.angle) * r;
           const cz = h.z + Math.cos(h.angle) * r;
-          if (!live) this.ground.draw('line', h.x + Math.sin(h.angle) * 2, h.z + Math.cos(h.angle) * 2, h.angle, 2, h.r, p, DANGER, 0.5, { dir: 1 });
+          if (!live) this.ground.draw('line', h.x + Math.sin(h.angle) * 2, h.z + Math.cos(h.angle) * 2, h.angle, 2, h.r, p, this.marks.danger, 0.5, { dir: 1 });
           else {
             this.ground.draw('line', cx, cz, h.angle, (d.thick ?? 0.8) * 0.6, h.r, 1, d.color, 0.9 * end, { power: 1.8 });
             this.effects.waveSpray(cx, cz, h.angle, h.r, d.color);

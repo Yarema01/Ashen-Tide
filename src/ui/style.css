@@ -13,7 +13,8 @@
   --good: #9fe08c;
   --serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --u: clamp(12px, 1.48vh, 22px);
+  --text: 1;
+  --u: calc(clamp(12px, 1.48vh, 22px) * var(--text));
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--foam); font-family: var(--sans); font-size: var(--u); user-select: none; }
@@ -78,6 +79,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.08em 0.45em; border: 1
 .quest-row small { grid-column: 1 / -1; color: var(--mute); line-height: 1.4; }
 .quest-row.ready { border-color: var(--brass); }
 .mapbox { position: absolute; right: 1.8em; top: 1.6em; width: 13em; height: 13em; border-radius: 50%; border: 2px solid var(--line); overflow: hidden; background: rgba(8, 16, 20, 0.62); }
+.nomap .mapbox { display: none; }
 .mapbox canvas { width: 100%; height: 100%; display: block; }
 
 .boss { position: absolute; left: 50%; top: 2em; transform: translateX(-50%); width: min(46em, 52vw); text-align: center; opacity: 0; transition: opacity 0.6s; }
@@ -123,6 +125,11 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.08em 0.45em; border: 1
 .list { display: grid; gap: 0.2em; }
 .pausebox { width: 22em; padding: 1.6em; }
 .pausebox h2 { font-size: 2em; margin-bottom: 0.6em; text-align: center; }
+.wider { width: 36em; }
+.voyages { display: grid; gap: 0.5em; margin-bottom: 0.9em; }
+.voyage { display: flex; gap: 0.5em; }
+.voyage .btn:first-child { flex: 1; text-align: left; }
+.voyage small { display: block; color: var(--mute); font-size: 0.82em; margin-top: 0.15em; }
 .pausebox .btn { font-size: 1.12em; text-align: center; }
 
 /* ------------------------------------------------------------------ story */
@@ -152,6 +159,8 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.08em 0.45em; border: 1
 /* ------------------------------------------------------------------ settings and lists */
 .wide { width: min(64em, 94vw); padding: 1.4em 1.6em; }
 .wide > h2, .panel > h2 { font-size: 1.9em; }
+.settings { flex: 1; align-content: start; }
+.settings .keys { gap: 0.35em 2.4em; }
 .rows { display: grid; gap: 0.35em; overflow: auto; padding-right: 0.4em; }
 .row { display: grid; grid-template-columns: 15em 1fr; gap: 1em; align-items: center; min-height: 2.5em; }
 .row > label, .row > .label { color: #cfdbd7; }
@@ -232,7 +241,7 @@ input[type='range']::-moz-range-progress { height: 0.4em; border-radius: 0.2em; 
 .mat { display: flex; align-items: center; gap: 0.35em; padding: 0.3em 0.6em; border-color: rgba(190, 160, 100, 0.13); background: rgba(24, 40, 47, 0.45); font-variant-numeric: tabular-nums; }
 .mat.on { border-color: rgba(220, 184, 112, 0.6); }
 .page:has(.trees) { flex-direction: column; gap: 0.8em; }
-.trees { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+.trees { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; }
 .tree { display: flex; flex-direction: column; min-height: 0; padding: 0.8em 0.6em 0.4em; border-radius: 0.4em; background: linear-gradient(color-mix(in srgb, var(--tone) 13%, transparent), rgba(16, 28, 34, 0.4) 40%); }
 .tree h3 { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0.5em; font-size: 1.35em; color: var(--tone); }
 .tree h3 small { font: 400 0.68em var(--sans); color: var(--mute); }

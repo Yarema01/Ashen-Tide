@@ -67,7 +67,7 @@ export interface Player extends Body {
   skill: { id: string; rank: number; hits: number; hit: Set<number> } | null;
   cooldowns: Record<string, number>;
   shell: { hp: number; max: number; t: number } | null;
-  buffs: { id: string; stat: 'damage' | 'defense' | 'stamina'; amount: number; t: number; time: number }[];
+  buffs: { id: string; stat: 'damage' | 'defense' | 'stamina' | 'crit'; amount: number; t: number; time: number }[];
   chain: number;
   chainT: number;
   shock: number;
@@ -132,6 +132,11 @@ export interface Projectile extends Body {
   dmg: number;
   width: number;
   pierce: boolean;
+  /** Player shots only: how hard they push (negative pulls), how much they shake balance and guard. */
+  knock?: number;
+  poise?: number;
+  proc?: number;
+  element?: string;
 }
 
 export interface Hazard {

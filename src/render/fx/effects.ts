@@ -115,6 +115,12 @@ export class Effects {
         for (const p of e.points.slice(1)) ps.emit(8, { x: p.x, y: 1.1, z: p.z, speed: [3, 8], life: [0.1, 0.25], size: [0.03, 0.06], stretch: 0.2, color: 0xd9c0ff, power: 3, additive: true });
         lights.flash(e.points[1]?.x ?? 0, 2, e.points[1]?.z ?? 0, 0xc9a4ff, 26);
         break;
+      case 'bolt':
+        for (let i = 0; i < 9; i++) ps.emit(2, { x: e.x + Math.sin(i * 2.4) * 0.22, y: 0.3 + i * 0.75, z: e.z + Math.cos(i * 1.9) * 0.22, dir: [0, -1, 0], spread: 0.15, speed: [5, 9], life: [0.08, 0.2], size: [0.06, 0.12], stretch: 0.35, color: 0xd9e6ff, power: 3.4, additive: true });
+        ps.emit(12, { x: e.x, y: 0.5, z: e.z, speed: [3, 9], life: [0.12, 0.3], size: [0.03, 0.07], stretch: 0.2, color: 0xbcd4ff, power: 3, additive: true });
+        this.mark({ kind: 'ring', x: e.x, z: e.z, a: 1.3, b: 0.4, life: 0.25, color: 0xbcd4ff, power: 2, grow: true });
+        lights.flash(e.x, 2.4, e.z, 0xbcd4ff, 30);
+        break;
       case 'kill': {
         const c = SPILL[e.type] ?? 0xffffff;
         ps.emit(e.boss ? 60 : 16, { x: e.x, y: 0.9, z: e.z, jitter: 0.4, dir: [0, 1, 0], spread: 1, speed: [2, e.boss ? 11 : 6], life: [0.4, 1], size: [0.06, 0.14], gravity: 10, color: c, shape: 1 });
@@ -320,6 +326,9 @@ export class Effects {
     } else if (id === 'wardShell') {
       this.mark({ kind: 'ring', x, z, a: 2, b: 0.5, life: 0.4, color: 0xffd277, power: 2, grow: true });
       lights.flash(x, 1.5, z, 0xffd277, 24, 0.2);
+    } else if (id === 'tempest') {
+      this.mark({ kind: 'ring', x, z, a: 9, b: 0.8, life: 0.7, color: 0xa9c4ff, power: 1.8, grow: true });
+      this.mark({ kind: 'rune', x, z, a: 2.4, life: 1.6, color: 0xa9c4ff, power: 1.6 });
     } else if (id === 'waveSlash') ps.emit(16, { x: x + Math.sin(facing), y: 0.8, z: z + Math.cos(facing), dir: [Math.sin(facing), 0.3, Math.cos(facing)], spread: 0.5, speed: [3, 9], life: [0.3, 0.6], size: [0.06, 0.13], gravity: 9, color: 0x9ff5ea, power: 1.5 });
   }
 

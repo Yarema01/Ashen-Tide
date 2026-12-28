@@ -89,6 +89,33 @@ export function updateSkill(w: World, dt: number, inp: PlayerInput, aim: number)
       }
       if (p.t > 0.42) free(p);
       break;
+    case 'tideHook':
+    case 'bladeFan': {
+      p.vx = p.vz = 0;
+      if (p.t < 0.15) p.facing = aim;
+      else if (s.hits === 0) {
+        s.hits = 1;
+        w.emit({ e: 'swing', who: p.id, anim: 'throw', heavy: true, weapon: w.stats.weapon.kind });
+        if (s.id === 'tideHook') {
+          const n = SKILL_NUMBERS.tideHook;
+          w.throwAt('tideHook', p.facing, { dmg: n.dmg[r], width: n.width, pierce: false, knock: -n.pull, poise: 40, element: 'tide' });
+        } else {
+          const n = SKILL_NUMBERS.bladeFan;
+          for (let i = 0; i < n.count[r]; i++) w.throwAt('knife', p.facing + (i / (n.count[r] - 1) - 0.5) * n.spread, { dmg: n.dmg[r], width: n.width, pierce: false, knock: 1.5, poise: 8, proc: 0.5 });
+        }
+      }
+      if (p.t > 0.42) free(p);
+      break;
+    }
+    case 'tempest':
+      p.vx = p.vz = 0;
+      if (s.hits === 0) {
+        s.hits = 1;
+        const n = SKILL_NUMBERS.tempest;
+        for (let i = 0; i < n.hits[r]; i++) w.after(0.25 + i * n.every, () => bolt(w, n.dmg[r], n.r));
+      }
+      if (p.t > 0.4) free(p);
+      break;
     case 'timeSlow':
     case 'wardShell':
       p.vx = p.vz = 0;
@@ -97,6 +124,17 @@ export function updateSkill(w: World, dt: number, inp: PlayerInput, aim: number)
     default:
       free(p);
   }
+}
+
+/** One strike of the storm, on a random enemy in reach. */
+function bolt(w: World, dmg: number, r: number): void {
+  const p = w.player;
+  if (p.state === 'dead') return;
+  const near = w.enemies.filter((e) => e.state !== 'dead' && !e.dormant && !e.invulnerable && dist(p.x, p.z, e.x, e.z) < r);
+  const e = near[Math.floor(w.rng.range(0, near.length))];
+  if (!e) return;
+  w.emit({ e: 'bolt', x: e.x, z: e.z });
+  strikeEnemy(w, e, { dmg, poise: 14, guard: 14, knock: 1.5, hitstop: 0.02, shake: 0.2, proc: 0, fromX: p.x, fromZ: p.z, element: 'lightning', ignoresShield: true });
 }
 
 /** Shell burst and Breakwater share this. */

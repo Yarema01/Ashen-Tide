@@ -1,5 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { ARMORS } from '../data/items';
+import { SKILL_NUMBERS } from '../data/skills';
+import { ARMOR_GAIN, TEMPERS, type TemperDef } from '../data/shops';
 import { MOVESETS, WEAPONS } from '../data/weapons';
 import type { ArmorDef, Moveset, RuneDef, WeaponDef } from '../data/types';
 import { RUNES } from '../data/items';
@@ -8,6 +10,8 @@ export interface WeaponItem {
   id: string;
   level: number;
   runes: (string | null)[];
+  /** The one temper worked into the blade, if any. */
+  temper?: string;
 }
 
 /** Everything that survives between levels and sessions. This is the save file. */
@@ -44,6 +48,19 @@ export interface Profile {
   quests: Record<string, number>;
   /** Seen parts of each map, packed as text. */
   explored: Record<string, string>;
+  /** Upgrades of each owned armour. */
+  armorLevels: Record<string, number>;
+  /** Animals that were won over, and the one that walks along. */
+  pets: string[];
+  companion: string | null;
+  /** How often each kind of enemy was put to rest. */
+  bestiary: Record<string, number>;
+  /** Achievements that were reached. */
+  deeds: string[];
+  /** Best results of the trials: seconds for a rush, waves for the pit. */
+  records: Record<string, number>;
+  /** 0 on the first voyage, one more for each new game plus. */
+  cycle: number;
 }
 
 export const SAVE_VERSION = 1;
@@ -77,6 +94,13 @@ export function newProfile(): Profile {
     tutorials: [],
     quests: {},
     explored: {},
+    armorLevels: {},
+    pets: [],
+    companion: null,
+    bestiary: {},
+    deeds: [],
+    records: {},
+    cycle: 0,
   };
 }
 
@@ -118,9 +142,23 @@ export interface Stats {
   comboStack: number;
   execute: number;
   flaskHeal: number;
+  /** Multiplier on poise and shield damage. */
+  poiseDamage: number;
+  attackStamina: number;
+  /** Share of damage done that comes back as health. */
+  leech: number;
+  proc: number;
+  /** Extra damage from behind. */
+  backstab: number;
 }
 
 export const weaponDamage = (item: WeaponItem): number => WEAPONS[item.id].damage * (1 + item.level * BALANCE.upgrade.damagePerLevel);
+
+/** Defence of an armour with the work already put into it. */
+export function armorDefense(p: Profile, id: string): number {
+  const lv = p.armorLevels[id] ?? 0;
+  return Math.round(ARMORS[id].defense * (1 + ARMOR_GAIN.share * lv) + ARMOR_GAIN.flat * lv);
+}
 
 /** Turns the save data into the numbers used in a fight. Pure, so menus can preview changes. */
 export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armorId: string = p.armor): Stats {
@@ -129,6 +167,7 @@ export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armo
   const armor = ARMORS[armorId];
   const b = BALANCE.player;
   const lv = p.level - 1;
+  const t: Partial<TemperDef> = (weapon.temper && TEMPERS[weapon.temper]) || {};
   return {
     weapon: def,
     item: weapon,
@@ -138,26 +177,32 @@ export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armo
     maxHp: Math.round((b.hp + lv * b.hpPerLevel) * (1 + 0.08 * rank(p, 'unbroken'))),
     maxStamina: Math.round(b.stamina + lv * b.staminaPerLevel + 8 * rank(p, 'deepBreath')),
     staminaRegen: b.staminaRegen * armor.staminaRegen * (1 + 0.08 * rank(p, 'deepBreath')),
-    damage: weaponDamage(weapon) * (1 + lv * b.damagePerLevel),
-    crit: b.crit + def.crit + 0.04 * rank(p, 'keenEdge'),
+    damage: weaponDamage(weapon) * (1 + lv * b.damagePerLevel) * (1 + (t.damage ?? 0)),
+    crit: b.crit + def.crit + 0.04 * rank(p, 'keenEdge') + (t.crit ?? 0),
     critDamage: b.critDamage + 0.15 * rank(p, 'cruelStrike'),
-    defense: armor.defense,
+    defense: armorDefense(p, armorId),
     poise: b.poise + armor.poise,
     speed: b.speed * armor.moveSpeed * moves.moveSpeed,
     dodgeDistance: BALANCE.dodge.distance * armor.dodgeDistance,
     dodgeStamina: BALANCE.dodge.stamina * armor.dodgeStamina * (1 - 0.12 * rank(p, 'undertow')),
-    blockStamina: moves.guard.stamina * (1 - 0.13 * rank(p, 'ironStance')),
-    parryWindow: moves.guard.parry + 0.025 * rank(p, 'steadyHands'),
+    blockStamina: moves.guard.stamina * (1 - 0.13 * rank(p, 'ironStance')) * (1 + (t.guard ?? 0)),
+    parryWindow: moves.guard.parry + 0.025 * rank(p, 'steadyHands') + (t.parry ?? 0),
     counterHeal: 0.05 * rank(p, 'mendingCounter'),
     comboStack: 0.04 * rank(p, 'momentum'),
     execute: rank(p, 'executioner') ? 0.35 : 0,
     flaskHeal: BALANCE.flask.heal + BALANCE.flask.healPerPotency * p.flask.potency,
+    poiseDamage: 1 + (t.poise ?? 0),
+    attackStamina: 1 + (t.stamina ?? 0),
+    leech: t.leech ?? 0,
+    proc: 1 + (t.proc ?? 0),
+    backstab: SKILL_NUMBERS.opportunist * rank(p, 'opportunist'),
   };
 }
 
 // ------------------------------------------------------------------ experience
 
-export const xpForLevel = (level: number): number => Math.round(BALANCE.xp.base * Math.pow(BALANCE.xp.growth, level - 1));
+export const xpForLevel = (level: number): number =>
+  Math.round(BALANCE.xp.base * Math.pow(BALANCE.xp.growth, Math.min(level, BALANCE.xp.knee) - 1) * Math.pow(BALANCE.xp.lateGrowth, Math.max(0, level - BALANCE.xp.knee)));
 
 /** Adds experience and returns how many levels were gained. */
 export function gainXp(p: Profile, amount: number): number {

@@ -22,7 +22,7 @@ export function shop(p: Profile, kind: WeaponKind = 'longsword'): void {
     return found;
   };
   if (best() < 0) {
-    const plain = { longsword: 'longsword', twin: 'twinblades', great: 'greatsword' }[kind];
+    const plain = { longsword: 'longsword', twin: 'twinblades', great: 'greatsword', harpoon: 'whaler' }[kind];
     if (kind !== 'great' || hasFlag(p, 'captain')) trade.buyWeapon(p, plain);
   }
   for (const id of ['cutlass', 'thornfangs', 'lampbearer']) if (WEAPONS[id].kind === kind) trade.craft(p, id);

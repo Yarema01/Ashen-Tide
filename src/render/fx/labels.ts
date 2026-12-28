@@ -4,7 +4,7 @@ import { tr } from '../../i18n';
 const CELL = 64;
 const COLS = 16;
 /** Every sign that can be drawn: plain Latin and the Ukrainian capitals. */
-const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ’';
+const CHARS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ’▼';
 const COUNT = CHARS.length;
 const GLYPH = new Map([...CHARS].map((c, i) => [c, i]));
 const MAX_GLYPHS = 420;

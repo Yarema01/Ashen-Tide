@@ -11,6 +11,9 @@ const ALERT: Record<string, [string, number]> = {
 const HAZARD: Record<string, string> = { water: 'splash', root: 'root', spore: 'root', shadow: 'shadow', light: 'light', fire: 'flame' };
 const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2];
 
+/** Skills that share the sound of another. */
+const SKILL_SOUND: Record<string, string> = { tideHook: 'waterDash', bladeFan: 'swingFast', tempest: 'timeSlow' };
+
 /** Turns game events into sound. */
 export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
   switch (e.e) {
@@ -58,7 +61,8 @@ export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
     case 'charge': a.play(e.full ? 'chargeFull' : 'charge'); break;
     case 'slam': a.play('slam', e, e.full ? 1 : 0.7, e.full ? 0.85 : 1.1); break;
     case 'step': a.play(w.level.def.kind === 'dungeon' ? 'stepHard' : 'step', undefined, 0.8); break;
-    case 'skill': if (e.id !== 'waveSlash') a.play(e.id); break;
+    case 'skill': if (e.id !== 'waveSlash') a.play(SKILL_SOUND[e.id] ?? e.id); break;
+    case 'bolt': a.play('zap', e); break;
     case 'denied': a.play('denied'); break;
     case 'heal': a.play('heal', undefined, 0.8); break;
     case 'drink': case 'tonic': a.play('drink'); break;

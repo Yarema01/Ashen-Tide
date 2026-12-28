@@ -1,7 +1,7 @@
 import type { Moveset, WeaponDef, WeaponKind } from './types';
 
 /**
- * Three movesets. A weapon picks one through its `kind`.
+ * Four movesets. A weapon picks one through its `kind`.
  * All times are seconds, angles are degrees, `dmg` multiplies weapon damage per hit.
  */
 export const MOVESETS: Record<WeaponKind, Moveset> = {
@@ -43,6 +43,18 @@ export const MOVESETS: Record<WeaponKind, Moveset> = {
     guard: { reduction: 0.92, stamina: 0.6, parry: 0.13 },
     moveSpeed: 0.93,
   },
+  harpoon: {
+    light: [
+      { id: 'hp1', anim: 'spearStab', windup: 0.13, active: 0.08, recovery: 0.27, chain: 0.07, dmg: 0.95, poise: 10, guard: 11, stamina: 9, shape: { t: 'line', len: 3.5, width: 0.95 }, lunge: 0.7, knock: 2.4, hitstop: 0.045, shake: 0.12, proc: 1 },
+      { id: 'hp2', anim: 'spearStab2', windup: 0.11, active: 0.08, recovery: 0.28, chain: 0.08, dmg: 1, poise: 10, guard: 11, stamina: 9, shape: { t: 'line', len: 3.5, width: 0.95 }, lunge: 0.8, knock: 2.4, hitstop: 0.045, shake: 0.12, proc: 1 },
+      { id: 'hp3', anim: 'spearSweep', windup: 0.2, active: 0.12, recovery: 0.36, chain: 0.15, dmg: 1.35, poise: 20, guard: 18, stamina: 13, shape: { t: 'arc', range: 3.2, angle: 170 }, lunge: 0.6, knock: 6, hitstop: 0.07, shake: 0.24, proc: 1 },
+    ],
+    finisher: { id: 'hp4', anim: 'spin', windup: 0.2, active: 0.2, recovery: 0.42, chain: 0.2, dmg: 1.85, poise: 28, guard: 28, stamina: 15, shape: { t: 'circle', r: 3.3 }, lunge: 0.5, knock: 8, hitstop: 0.09, shake: 0.32, proc: 1.5 },
+    heavy: { id: 'hpH', anim: 'throw', windup: 0.34, active: 0.08, recovery: 0.46, chain: 0.24, dmg: 1.9, poise: 26, guard: 30, stamina: 24, shape: { t: 'line', len: 1.5, width: 1 }, lunge: 0.3, knock: 0, hitstop: 0.05, shake: 0.24, proc: 1.5, throws: { id: 'thrownHarpoon', width: 0.45, pull: 9 } },
+    counter: { id: 'hpC', anim: 'thrust', windup: 0.09, active: 0.11, recovery: 0.34, chain: 0.14, dmg: 3.2, poise: 46, guard: 60, stamina: 0, shape: { t: 'line', len: 4.4, width: 1.4 }, lunge: 1.8, knock: 9, hitstop: 0.14, shake: 0.5, proc: 2 },
+    guard: { reduction: 0.78, stamina: 0.85, parry: 0.18 },
+    moveSpeed: 1.02,
+  },
 };
 
 export const WEAPONS: Record<string, WeaponDef> = {
@@ -52,6 +64,11 @@ export const WEAPONS: Record<string, WeaponDef> = {
   cutlass: { id: 'cutlass', name: "Captain's Cutlass", kind: 'longsword', desc: 'Salt never dulled it. Neither did drowning.', damage: 24, crit: 0.1, runeSlots: 2, perk: { id: 'tideReach', text: 'The third light attack sends out a short wave.' } },
   thornfangs: { id: 'thornfangs', name: 'Thornmother Fangs', kind: 'twin', desc: 'Two curved thorns that never stopped growing.', damage: 24, crit: 0.12, runeSlots: 2, perk: { id: 'bleedEdge', text: 'Every critical hit adds a bleed stack.' } },
   lampbearer: { id: 'lampbearer', name: 'Lampbearer', kind: 'great', desc: 'Forged from the broken frame of the great lamp. It is still warm.', damage: 48, crit: 0.06, runeSlots: 2, perk: { id: 'emberCore', text: 'Charged slams leave a burning ring.' } },
+  whaler: { id: 'whaler', name: "Whaler's Harpoon", kind: 'harpoon', desc: 'Long enough to keep trouble at the far end. The heavy attack throws it through a whole crowd, and the line drags them back to you.', damage: 21, crit: 0.06, runeSlots: 1, price: 260 },
+  hollownote: { id: 'hollownote', name: 'Hollow Note', kind: 'longsword', desc: 'It hums when nobody is near. Forged around the voice of a drowned queen.', damage: 34, crit: 0.1, runeSlots: 2, perk: { id: 'lifeTide', text: 'Putting an enemy to rest heals 5% of your health.' } },
+  petrels: { id: 'petrels', name: 'Storm Petrels', kind: 'twin', desc: 'Two blades that never sit quite still in the hand.', damage: 32, crit: 0.13, runeSlots: 2, perk: { id: 'stormStep', text: 'Dodging at the last moment calls lightning on whoever is near.' } },
+  maelstrom: { id: 'maelstrom', name: 'Maelstrom', kind: 'great', desc: 'An anchor that remembers going down.', damage: 60, crit: 0.06, runeSlots: 2, perk: { id: 'maelstrom', text: 'Charged slams drag everyone nearby into the blow.' } },
+  icebreaker: { id: 'icebreaker', name: 'Icebreaker', kind: 'harpoon', desc: 'Yrsa threw it for forty winters and never once missed.', damage: 36, crit: 0.09, runeSlots: 2, perk: { id: 'rimeThrow', text: 'Throwing it chills everyone it passes through.' } },
 };
 
 export const MAX_COMBO_REST = 0.75;

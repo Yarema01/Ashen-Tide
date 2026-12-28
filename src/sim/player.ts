@@ -139,14 +139,36 @@ export function free(p: Player): void {
   p.charge = 0;
 }
 
-function resolveAim(w: World, inp: PlayerInput): number {
-  if (inp.aimed) return inp.aim;
+/** How much the game helps gamepad aim: `lean` turns toward a target when the right stick rests, `snap` corrects it when it does not (radians). */
+const AIM_HELP = [{ lean: 0, snap: 0 }, { lean: 0.8, snap: 0.16 }, { lean: 1.25, snap: 0.34 }];
+
+/** Moves a stick aim onto an enemy that is almost in line with it. */
+function snapAim(w: World, aim: number, reach: number): number {
   const p = w.player;
+  let best = aim;
+  let least = reach;
+  for (const e of w.enemies) {
+    if (e.state === 'dead' || e.dormant || dist(p.x, p.z, e.x, e.z) > 12) continue;
+    const a = angleTo(p.x, p.z, e.x, e.z);
+    const off = Math.abs(angleDelta(aim, a));
+    if (off < least) {
+      least = off;
+      best = a;
+    }
+  }
+  return best;
+}
+
+function resolveAim(w: World, inp: PlayerInput): number {
+  const p = w.player;
+  if (w.lock) return angleTo(p.x, p.z, w.lock.x, w.lock.z);
+  const help = AIM_HELP[w.assist];
+  if (inp.aimed) return w.precise || !help.snap ? inp.aim : snapAim(w, inp.aim, help.snap);
   const moving = Math.hypot(inp.mx, inp.mz) > 0.2;
   const want = moving ? Math.atan2(inp.mx, inp.mz) : p.facing;
   // Without precise aim, lean toward the most sensible target.
   let best = want;
-  let score = 1.25;
+  let score = help.lean;
   for (const e of w.enemies) {
     if (e.state === 'dead' || e.dormant) continue;
     const d = dist(p.x, p.z, e.x, e.z);
@@ -275,7 +297,7 @@ function startCounter(w: World, aim: number): boolean {
 
 export function beginAttack(w: World, def: PlayerAttack, aim: number, counter: boolean): boolean {
   const p = w.player;
-  if (def.stamina > 0) spend(w, def.stamina);
+  if (def.stamina > 0) spend(w, def.stamina * w.stats.attackStamina);
   p.state = 'attack';
   p.t = 0;
   p.facing = aim;
@@ -308,8 +330,13 @@ function updateAttack(w: World, dt: number, inp: PlayerInput, aim: number): void
         const cz = p.z + Math.cos(p.facing) * d.shape.ahead;
         w.emit({ e: 'slam', x: cx, z: cz, r: d.shape.r, full: !!d.breaksShield });
         if (d.breaksShield && w.stats.weapon.perk?.id === 'emberCore') w.playerHazard('emberRing', cx, cz);
+        if (d.breaksShield && w.stats.weapon.perk?.id === 'maelstrom') dragIn(w, cx, cz, 7.5);
       }
       if (w.stats.weapon.perk?.id === 'tideReach' && d.id === 'ls3') w.waveSlash(0.6, 1.1);
+      if (d.throws) {
+        const ice = w.stats.weapon.perk?.id === 'rimeThrow';
+        w.throwAt(ice ? 'thrownIce' : d.throws.id, p.facing, { dmg: d.dmg, width: d.throws.width, pierce: true, knock: -d.throws.pull, poise: d.poise, proc: d.proc });
+      }
     } else if (p.buffer === 'dodge' && a.t < d.windup * 0.6 && !d.superArmor) act(w, inp, aim);
   } else if (a.phase === 'active') {
     lunge(w, dt);
@@ -361,11 +388,21 @@ function lunge(w: World, dt: number): void {
   w.level.move(p, sx * step, sz * step);
 }
 
+/** Drags light enemies toward a point, hard enough to stand in the blow that follows. */
+function dragIn(w: World, x: number, z: number, r: number): void {
+  for (const e of w.enemies) {
+    const d = dist(x, z, e.x, e.z);
+    if (e.state === 'dead' || e.dormant || e.def.boss || d > r || d < 0.8) continue;
+    const pull = Math.min(d - 0.6, 4.5);
+    w.level.move(e, ((x - e.x) / d) * pull, ((z - e.z) / d) * pull);
+  }
+}
+
 function strike(w: World): void {
   const p = w.player;
   const a = p.attack!;
   const d = a.def;
-  for (const e of w.enemies) {
+  if (!d.throws) for (const e of w.enemies) {
     if (a.hit.has(e.id) || e.state === 'dead') continue;
     if (!shapeHits(d.shape, p.x, p.z, p.facing, e.x, e.z, e.r)) continue;
     if (e.lift > 1.6) continue;

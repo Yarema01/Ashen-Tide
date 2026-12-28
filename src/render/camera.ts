@@ -11,6 +11,8 @@ export class CameraRig {
   readonly focus = new THREE.Vector3();
   zoom = 1;
   shakeScale = 1;
+  /** The player's own choice of distance: above 1 is nearer. */
+  distance = 1;
   private trauma = 0;
   private kickX = 0;
   private kickZ = 0;
@@ -52,7 +54,7 @@ export class CameraRig {
     const sx = noise2(f, 1.3, 1) * s * 0.75;
     const sy = noise2(f, 7.7, 2) * s * 0.75;
     const cam = this.camera;
-    const d = DISTANCE / clamp(this.zoom, 0.5, 2.5);
+    const d = DISTANCE / clamp(this.zoom * (this.target ? 1 : this.distance), 0.5, 2.5);
     cam.position.set(this.focus.x + this.offset.x * d + this.kickX, 0.9 + this.offset.y * d, this.focus.z + this.offset.z * d + this.kickZ);
     cam.lookAt(this.focus.x + this.kickX, 0.9, this.focus.z + this.kickZ);
     cam.translateX(sx);

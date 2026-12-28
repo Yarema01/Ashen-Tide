@@ -39,3 +39,23 @@ Key rules:
 - [x] M6 Menus, tutorial, balance, performance, polish
 
 After each milestone: type check, unit tests, browser playtest with screenshots, fixes, local commit.
+
+## The second voyage: big extension (in progress)
+
+Side content only: the main story and its balance stay as they are. New work is tested in the desktop window
+(the game is played as a Windows app, not in a browser).
+
+- [x] E1 Lock-on, aim help, vibration, gamepad remapping, tabbed settings, three save slots
+- [x] E2 Harpoon style, 5 new weapons, 3 armours, Hunt skill tree, level cap 40
+- [x] E3 Forge: tempers, armour upgrades, smelting, new special orders (rules and menus; look at them once in the window)
+- [ ] E4 Places: `gullrock` (hub, ferry from Saltmere jetty, needs flag `captain`), `reach` The White Reach (needs `mother`),
+      `icehold` (boss Yrsa, flag `yrsa`), `vael` Vael, the Sunken City (boss Queen Ilvane, flag `ilvane`).
+      Themes ice and sunken. Enemy families: ice (rime crab, frozen whaler, ice hound, frost wight) and deep (acolyte, choir guard, jelly, templar).
+      They must drop `rimeiron`, `whalebone`, `blackpearl`; bosses `rimeheart`, `choirbell`. Chests: `rimecoat`, `choirplate`.
+      New exits go FIRST in the village `exits` list, because the test bot leaves by the last one.
+- [ ] E5 People: Hesk (ferry), Ansa (animals), Corvin Dace (scholar), Brannagh (pit-master), Ketil (old whaler), about 6 quests
+- [ ] E6 Companion: `src/data/pets.ts` and the profile fields `pets`, `companion` exist; the sim, models and menu do not yet
+- [ ] E7 Boss rush, endless survival (best results in `records`), New Game+ (`cycle`: keeps gear, resets the story, tougher enemies, one more move per main boss)
+- [ ] E8 Bestiary (`bestiary`), about 24 achievements (`deeds`), as pack tabs
+- [ ] E9 Ukrainian for all of it (`src/data/ukMore.ts`), tests, balance, README and DECISIONS
+- [ ] E10 Desktop build: `npm run desktop:build`, then `node tools/desktop-check.mjs`

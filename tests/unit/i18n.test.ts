@@ -7,6 +7,7 @@ import { QUEST_SCENES, QUESTS } from '../../src/data/quests';
 import { SKILLS, TREES } from '../../src/data/skills';
 import { ENDINGS, objective, SCENES, TALK, TUTORIALS } from '../../src/data/story';
 import { UK } from '../../src/data/uk';
+import { TEMPERS } from '../../src/data/shops';
 import { WEAPONS } from '../../src/data/weapons';
 import { fixed, getLang, plural, quote, setLang, tr } from '../../src/i18n';
 import { DIFFICULTY } from '../../src/save';
@@ -26,7 +27,7 @@ function collect(o: unknown, out: Set<string>, shown = false): Set<string> {
 }
 
 const difficultyNames = Object.values(DIFFICULTY).map((d) => ({ name: d.name }));
-const texts = collect([ENEMIES, ARMORS, ITEMS, MATERIALS, RUNES, LEVELS, QUESTS, QUEST_SCENES, SKILLS, TREES, ENDINGS, SCENES, TUTORIALS, WEAPONS, difficultyNames], new Set());
+const texts = collect([ENEMIES, ARMORS, ITEMS, MATERIALS, RUNES, LEVELS, QUESTS, QUEST_SCENES, SKILLS, TREES, ENDINGS, SCENES, TUTORIALS, WEAPONS, TEMPERS, difficultyNames], new Set());
 for (const flags of [[], ['metWarden'], ['captain'], ['captain', 'mother'], ['captain', 'mother', 'keeper'], ['captain', 'mother', 'keeper', 'ending:light'], ['captain', 'mother', 'keeper', 'ending:dark']]) {
   const p = { ...newProfile(), flags };
   for (const level of ['arena', ...Object.keys(LEVELS)]) collect(objective(p, level), texts);

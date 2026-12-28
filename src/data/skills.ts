@@ -4,6 +4,7 @@ export const TREES: Record<TreeId, { name: string; motto: string; color: string 
   blade: { name: 'Blade', motto: 'End it quickly.', color: '#e0634a' },
   guard: { name: 'Guard', motto: 'Let them come.', color: '#d9b25a' },
   tide: { name: 'Tide', motto: 'Move like the water that spared you.', color: '#4fc0b8' },
+  hunt: { name: 'Hunt', motto: 'Patience, then the throw.', color: '#9ab7e8' },
 };
 
 /** `tier` is the number of points that must already be in the tree. */
@@ -30,6 +31,14 @@ export const SKILLS: Record<string, SkillDef> = {
   undertow: { id: 'undertow', tree: 'tide', name: 'Undertow', desc: 'Dodging costs less stamina.', ranks: ['-12% dodge cost', '-24% dodge cost'], requires: 'waterDash', tier: 3, col: 0 },
   slackTide: { id: 'slackTide', tree: 'tide', name: 'Slack Tide', desc: 'Dodging at the last moment slows time around you and restores stamina.', ranks: ['1 s of slowed time'], requires: 'deepBreath', tier: 3, col: 2 },
   timeSlow: { id: 'timeSlow', tree: 'tide', name: 'Still Water', desc: 'Time slows for everything except you.', ranks: ['4 seconds', '5 seconds', '6 seconds'], requires: 'waveSlash', tier: 5, col: 1, active: { cooldown: 24, stamina: 20 } },
+  // ---------------------------------------------------------------- Hunt
+  opportunist: { id: 'opportunist', tree: 'hunt', name: 'Opportunist', desc: 'Blows from behind do more damage.', ranks: ['+8% from behind', '+16% from behind', '+24% from behind'], tier: 0, col: 0 },
+  packBond: { id: 'packBond', tree: 'hunt', name: 'Pack Bond', desc: 'The animal at your side bites harder and holds attention longer.', ranks: ['+50% companion damage', '+100% companion damage'], tier: 0, col: 2 },
+  tideHook: { id: 'tideHook', tree: 'hunt', name: 'Tide Hook', desc: 'Throw a hooked line. Whoever it catches is dragged to your feet.', ranks: ['120% damage', '170% damage', '220% damage'], tier: 2, col: 1, active: { cooldown: 8, stamina: 14 } },
+  adrenaline: { id: 'adrenaline', tree: 'hunt', name: 'Adrenaline', desc: 'Putting an enemy to rest gives back stamina.', ranks: ['+12 stamina', '+24 stamina'], requires: 'opportunist', tier: 3, col: 0 },
+  scavenger: { id: 'scavenger', tree: 'hunt', name: 'Scavenger', desc: 'You find more on the fallen.', ranks: ['+20% gold, +15% to find materials', '+40% gold, +30% to find materials'], requires: 'packBond', tier: 3, col: 2 },
+  bladeFan: { id: 'bladeFan', tree: 'hunt', name: 'Blade Fan', desc: 'Throw a fan of knives. Up close all of them hit the same enemy.', ranks: ['5 knives, 50% damage each', '65% damage each', '7 knives, 75% damage each'], requires: 'tideHook', tier: 5, col: 1, active: { cooldown: 10, stamina: 20 } },
+  tempest: { id: 'tempest', tree: 'hunt', name: 'Tempest', desc: 'Lightning walks beside you and strikes one enemy after another.', ranks: ['6 strikes, 90% damage each', '7 strikes, 110% damage each', '8 strikes, 135% damage each'], tier: 6, col: 1, active: { cooldown: 22, stamina: 25 } },
 };
 
 export const SKILL_NUMBERS = {
@@ -39,4 +48,11 @@ export const SKILL_NUMBERS = {
   waveSlash: { dmg: [1.9, 2.4, 2.9], width: [1.5, 1.5, 2.2], speed: 17, life: 0.75 },
   timeSlow: { time: [4, 5, 6], scale: 0.28 },
   slackTide: { time: 1, scale: 0.35, stamina: 25 },
+  opportunist: 0.08,
+  packBond: 0.5,
+  adrenaline: 12,
+  scavenger: { gold: 0.2, drop: 0.15 },
+  tideHook: { dmg: [1.2, 1.7, 2.2], width: 0.7, pull: 15 },
+  bladeFan: { dmg: [0.5, 0.65, 0.75], count: [5, 5, 7], spread: 0.95, width: 0.3 },
+  tempest: { dmg: [0.9, 1.1, 1.35], hits: [6, 7, 8], every: 0.38, r: 9 },
 };

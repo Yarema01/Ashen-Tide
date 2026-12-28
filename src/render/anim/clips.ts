@@ -110,6 +110,21 @@ export const CLIPS: Record<string, Clip> = {
   },
 };
 Object.assign(CLIPS, {
+  spearStab: {
+    wind: { ...stepR, spine: [0.1, -1, 0], head: [0, 0.9, 0], armR: [0.7, -0.1, -0.1], foreR: [-1.9, 0, 0], handR: [1.25, 0, 0], armL: [-1.35, 0.45, 0], foreL: [-0.35, 0, 0], shift: [0, -0.1, -0.16] },
+    strike: { ...stepL, spine: [0.3, 0.35, 0], head: [-0.15, -0.3, 0], armR: [-1.5, -0.3, 0], foreR: [-0.05, 0, 0], handR: [1.55, 0, 0], armL: [-1.2, -0.3, 0], foreL: [-0.6, 0, 0], shift: [0, -0.18, 0.26] },
+    snap: 'out', trail: 1,
+  },
+  spearStab2: {
+    wind: { ...stepL, spine: [-0.05, -0.7, 0], head: [0.05, 0.6, 0], armR: [-1.7, -0.5, -0.2], foreR: [-1.9, 0, 0], handR: [2, 0, 0], armL: [-1.5, 0.4, 0], foreL: [-0.3, 0, 0], shift: [0, 0, -0.14] },
+    strike: { ...stepR, spine: [0.45, 0.45, 0], head: [-0.25, -0.4, 0], armR: [-1.4, -0.25, 0], foreR: [-0.05, 0, 0], handR: [1.35, 0, 0], armL: [-1.1, -0.3, 0], foreL: [-0.6, 0, 0], shift: [0, -0.16, 0.28] },
+    snap: 'out', trail: 1,
+  },
+  spearSweep: {
+    wind: { ...wide, spine: [0.1, -1.05, 0], head: [0, 0.85, 0], armR: [-1.35, -1.1, 0], foreR: [-0.35, 0, 0], handR: [1.5, 0, 0], armL: [-1.1, 0.1, 0], foreL: [-0.9, 0, 0], shift: [0, -0.16, -0.05] },
+    strike: { ...wide, spine: [0.2, 1.05, 0], head: [0, -0.8, 0], armR: [-1.25, 0.95, 0], foreR: [-0.05, 0, 0], handR: [1.55, 0, 0], armL: [-0.5, 0.2, 0.5], foreL: [-0.8, 0, 0], shift: [0, -0.2, 0.14] },
+    snap: 'out', trail: 1,
+  },
   throw: {
     wind: { ...stepR, spine: [-0.15, -1, 0], head: [0, 0.85, 0], armR: [-2.5, -0.7, 0], foreR: [-0.9, 0, 0], handR: [1.9, 0, 0], armL: [-1.5, 0.5, 0], foreL: [-0.1, 0, 0], shift: [0, 0, -0.14] },
     strike: { ...stepL, spine: [0.5, 0.7, 0], head: [-0.2, -0.5, 0], armR: [-1.2, 0.4, 0], foreR: [-0.1, 0, 0], handR: [1.2, 0, 0], armL: [0.6, 0, 0.4], foreL: [-0.5, 0, 0], shift: [0, -0.12, 0.2] },

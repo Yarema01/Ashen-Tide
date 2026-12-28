@@ -16,6 +16,10 @@ export const ENEMIES: Record<string, EnemyDef> = byId<EnemyDef>([
 
 export const PROJECTILES: Record<string, ProjectileDef> = byId<ProjectileDef>([
   /** The player's Wave Slash. Damage is set when it is thrown. */
+  { id: 'thrownHarpoon', speed: 26, radius: 0.45, life: 0.5, dmg: 0, knock: 0, model: 'harpoon', color: 0xd8c8a0 },
+  { id: 'thrownIce', speed: 27, radius: 0.45, life: 0.52, dmg: 0, knock: 0, model: 'harpoon', color: 0x9fe4ff, status: { id: 'chill', stacks: 2 } },
+  { id: 'tideHook', speed: 24, radius: 0.6, life: 0.55, dmg: 0, knock: 0, model: 'harpoon', color: 0x6fe3dc },
+  { id: 'knife', speed: 22, radius: 0.3, life: 0.42, dmg: 0, knock: 2, model: 'arrow', color: 0xcfe0ff },
   { id: 'waveSlash', speed: 17, radius: 0.5, life: 0.75, dmg: 0, knock: 5, model: 'wave', color: 0x6fe3dc },
   ...SHORE_PROJECTILES,
   ...FOREST_PROJECTILES, ...TOWER_PROJECTILES,
