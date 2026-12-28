@@ -15,10 +15,13 @@ export const VILLAGE: LevelDef = {
     start: { x: 40, z: 46, facing: FRONT },
     shore: { x: 21.5, z: 63.5, facing: 2.3 },
     yard: { x: 40.4, z: 37.4, facing: FRONT },
+    ferry: { x: 67, z: 63.6, facing: -2.2 },
     forest: { x: 34.6, z: 18.5, facing: 0.2 },
   },
   lamps: [{ id: 'square', name: 'Saltmere', x: 47, z: 47 }],
+  // The way north stays last: the test bot leaves by the last exit.
   exits: [
+    { id: 'toGullrock', x: 71.4, z: 65.2, r: 1.5, to: 'gullrock', spawn: 'start', label: 'Gullrock, by ferry', requires: 'captain', blocked: 'No ferry crosses while the Drowned Captain’s crew holds the strait.' },
     { id: 'toShore', x: 16.4, z: 67.2, r: 2, to: 'shore', spawn: 'village', label: 'Driftwood Shore' },
     { id: 'toForest', x: 33.8, z: 12.6, r: 2.2, to: 'forest', spawn: 'start', label: 'Whisper Forest' },
   ],

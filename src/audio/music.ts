@@ -63,6 +63,26 @@ const TRACKS: Record<string, Track> = {
     pad: { type: 'sawtooth', cutoff: 420, v: 0.09 }, lead: [[0, 4, 7, 9, 7, 4, _, _], [0, 5, 7, 10, 7, 5, _, _], [5, 7, 9, 12, 9, 7, _, _], [4, 6, 8, 11, 8, 6, _, _]],
     leadVoice: 'pluck', leadV: 0.075, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
   },
+  gullrock: {
+    bpm: 88, root: 48, scale: DORIAN, chords: [[0, 2, 4], [3, 5, 7], [6, 8, 10], [0, 2, 4]],
+    pad: { type: 'triangle', cutoff: 1000, v: 0.1 }, lead: [[7, _, 9, 7, _, 4, _, _], [5, _, 7, _, 9, _, _, _], [8, _, 6, _, 4, _, 6, _], [4, _, 2, _, 0, _, _, _]],
+    leadVoice: 'flute', leadV: 0.08, bass: [0, _, _, 4, _, _, 2, _], floor: 0, ambience: 'sea',
+  },
+  reach: {
+    bpm: 64, root: 43, scale: DORIAN, chords: [[0, 2, 4], [4, 6, 8], [3, 5, 7], [0, 4, 7]],
+    pad: { type: 'sawtooth', cutoff: 640, v: 0.08 }, lead: [[11, _, _, _, 9, _, _, _], [_, _, 8, _, _, _, 11, _], [10, _, _, 7, _, _, _, _], [_, _, _, _, 9, _, 7, _]],
+    leadVoice: 'bell', leadV: 0.1, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
+  },
+  icehold: {
+    bpm: 68, root: 39, scale: MINOR, chords: [[0, 2, 4], [5, 7, 9], [0, 3, 5], [4, 6, 8]],
+    pad: { type: 'sawtooth', cutoff: 400, v: 0.09 }, lead: [[_, _, 11, _, _, _, 9, _], [_, _, _, _, 12, _, _, _], [7, _, _, 10, _, _, _, _], [_, _, 8, _, _, _, 6, _]],
+    leadVoice: 'bell', leadV: 0.09, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'cave',
+  },
+  vael: {
+    bpm: 72, root: 42, scale: MINOR, chords: [[0, 2, 4, 6], [3, 5, 7], [5, 7, 9], [4, 6, 8]],
+    pad: { type: 'triangle', cutoff: 820, v: 0.13 }, lead: [[7, _, 8, _, 9, _, _, _], [11, _, 9, _, 7, _, _, _], [12, _, 11, _, 9, _, 7, _], [8, _, _, _, 6, _, _, _]],
+    leadVoice: 'flute', leadV: 0.085, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'cave',
+  },
   boss: {
     bpm: 132, root: 40, scale: PHRYGIAN, chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [5, 7, 9]],
     pad: { type: 'sawtooth', cutoff: 780, v: 0.075 }, lead: [[7, _, 8, 7, _, 5, 4, _], [8, _, 9, 8, _, 7, 5, _], [7, 7, _, 11, _, 9, 8, _], [9, _, 8, _, 7, _, 4, _]],

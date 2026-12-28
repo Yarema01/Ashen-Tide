@@ -72,7 +72,7 @@ export const SHORE_ENEMIES: EnemyDef[] = [
     xp: 320, gold: [150, 190], drops: [{ id: 'brineheart', chance: 1 }, { id: 'tideiron', chance: 1, n: 5 }, { id: 'rootsilver', chance: 1, n: 2 }],
     sight: 40, leash: 99, ai: 'boss', hold: [2.6, 4.6], pace: [0.5, 1.1],
     boss: {
-      title: 'the Drowned', intro: 'Who boards my ship without a word?', outro: 'The Tide Seal is yours.',
+      title: 'the Drowned', intro: 'Who boards my ship without a word?', outro: 'The Tide Seal is yours.', again: 'grapeshot',
       phases: [
         { at: 1, moves: ['cutlass', 'rush', 'pistol', 'anchor'] },
         { at: 0.55, moves: ['cutlass', 'rush', 'pistol', 'anchorRing', 'tide', 'crew', 'broadside'], speed: 1.12, opener: 'tide', line: 'Then drown with the rest of my crew!' },
@@ -103,6 +103,11 @@ export const SHORE_ENEMIES: EnemyDef[] = [
         ] },
       { id: 'broadside', min: 3, max: 20, cooldown: 14, weight: 2, recovery: 1.2,
         beats: [{ windup: 0.8, active: 0.2, gap: 1.6, anim: 'raise', spawn: [{ t: 'hazard', id: 'cannonball', pattern: 'target', count: 7, stagger: 0.32 }, { t: 'hazard', id: 'cannonball', pattern: 'scatter', count: 7, stagger: 0.3, dist: 10 }], sound: 'gun' }] },
+      { id: 'grapeshot', min: 3, max: 14, cooldown: 9, weight: 3, recovery: 1,
+        beats: [
+          { windup: 0.95, active: 0.1, gap: 0.1, anim: 'pistol', track: 4, spawn: [{ t: 'projectile', id: 'shot', count: 5, spread: 64 }], shake: 0.25 },
+          { windup: 0.6, active: 0.1, anim: 'pistol', track: 5, spawn: [{ t: 'projectile', id: 'shot', count: 4, spread: 44 }], shake: 0.25 },
+        ] },
       { id: 'crew', min: 0, max: 20, cooldown: 22, weight: 3, recovery: 0.9,
         beats: [{ windup: 0.9, active: 0.2, anim: 'raise', spawn: [{ t: 'summon', enemy: 'sailor', count: 2, max: 2, radius: 4 }], sound: 'gurgle' }] },
     ],

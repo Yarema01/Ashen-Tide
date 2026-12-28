@@ -11,6 +11,8 @@ import { Builder, keepGeometry, release } from './geo';
 import { makeLit, sceneryMaterial } from './materials';
 import type { LightSource } from './scenery';
 
+/** Quest things with a shape of their own. Anything else looks like the tin swordsman. */
+const RELICS: Record<string, string> = { tobbPipe: 'pipe', biscuit: 'gull', aslakKnife: 'knife' };
 const plain = (): THREE.Material => sceneryMaterial({});
 const cache = new Map<string, THREE.BufferGeometry>();
 function geo(key: string, make: (b: Builder) => void): THREE.BufferGeometry {
@@ -290,7 +292,7 @@ export class LevelObjects {
 
   /** Something someone asked for. Each has a shape of its own. */
   private addRelic(id: string, x: number, z: number, quest: string): void {
-    const kind = id.startsWith('moonCap') ? 'cap' : id.startsWith('medal') ? 'medal' : id === 'tobbPipe' ? 'pipe' : 'tin';
+    const kind = id.startsWith('moonCap') ? 'cap' : id.startsWith('medal') ? 'medal' : id.startsWith('song') ? 'tablet' : RELICS[id] ?? 'tin';
     const m = mesh(`relic-${kind}`, (b) => {
       if (kind === 'cap') {
         b.cyl(0.05, 0.08, 0.34, 6, { color: 0xd8e4ec, at: [0, 0.17, 0], glow: 0.4 });
@@ -304,6 +306,22 @@ export class LevelObjects {
         b.cyl(0.12, 0.09, 0.2, 8, { color: 0x7a4a2a, at: [0.16, 0.3, 0], glow: 0.3 });
         b.cyl(0.03, 0.035, 0.44, 6, { color: 0x3a2a20, at: [-0.1, 0.28, 0], rot: [0, 0, Math.PI / 2 - 0.25] });
         b.cyl(0.08, 0.08, 0.03, 8, { color: 0xffa04a, at: [0.16, 0.4, 0], glow: 1.6 });
+      } else if (kind === 'gull') {
+        b.lump(0.2, 1, 0.03, 4, { color: 0xf0f2ee, at: [0, 0.24, 0], scale: [0.8, 0.8, 1.35], glow: 0.3 });
+        b.ico(0.12, 1, { color: 0xf6f7f4, at: [0, 0.46, 0.2], glow: 0.3 });
+        b.cone(0.04, 0.17, 4, { color: 0xe8a030, at: [0, 0.44, 0.37], rot: [Math.PI / 2, 0, 0], glow: 0.4 });
+        for (const sd of [-1, 1]) {
+          b.box(0.05, 0.16, 0.44, { color: 0x8f9aa2, at: [0.16 * sd, 0.27, -0.06], rot: [0.2, 0, sd > 0 ? 0.6 : 0], glow: 0.2 });
+          b.ico(0.02, 0, { color: 0x1d1a18, at: [0.07 * sd, 0.49, 0.29] });
+          b.cyl(0.015, 0.015, 0.14, 4, { color: 0xe8a030, at: [0.06 * sd, 0.05, 0], glow: 0.4 });
+        }
+      } else if (kind === 'knife') {
+        b.box(0.07, 0.3, 0.06, { color: 0xe4d8ba, at: [0, 0.17, 0], glow: 0.3 });
+        b.box(0.17, 0.05, 0.08, { color: 0xb8863a, at: [0, 0.34, 0], glow: 0.4 });
+        b.cone(0.09, 0.52, 4, { color: 0xdfe8ee, at: [0, 0.62, 0], scale: [1, 1, 0.3], glow: 0.6 });
+      } else if (kind === 'tablet') {
+        b.box(0.36, 0.48, 0.07, { color: 0x4f8a90, at: [0, 0.3, 0], glow: 0.3 });
+        for (let i = 0; i < 4; i++) b.box(0.26 - (i % 2) * 0.07, 0.025, 0.02, { color: 0xd9b8ff, at: [0, 0.44 - i * 0.09, 0.04], glow: 2 });
       } else {
         b.box(0.16, 0.22, 0.1, { color: 0x4a78a8, at: [0, 0.28, 0], glow: 0.3 });
         for (const sd of [-1, 1]) {
@@ -315,7 +333,7 @@ export class LevelObjects {
         b.box(0.025, 0.42, 0.03, { color: 0xdfe8ee, at: [0.2, 0.62, 0], glow: 0.7 });
       }
     });
-    const tone = kind === 'cap' ? 0x8fd0ff : 0xffe6a0;
+    const tone = kind === 'cap' ? 0x8fd0ff : kind === 'tablet' ? 0xd9b8ff : 0xffe6a0;
     this.group.add(m);
     this.updates.push((dt, time) => {
       m.visible = isActive(this.w.profile, quest) && !this.w.profile.keys.includes(id);

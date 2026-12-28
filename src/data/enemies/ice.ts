@@ -62,7 +62,7 @@ export const ICE_ENEMIES: EnemyDef[] = [
     xp: 2600, gold: [520, 640], drops: [{ id: 'rimeheart', chance: 1 }, { id: 'rimeiron', chance: 1, n: 7 }, { id: 'whalebone', chance: 1, n: 5 }],
     sight: 60, leash: 99, ai: 'boss', hold: [3.4, 6], pace: [0.5, 1.1], resist: { frost: 0.7 },
     boss: {
-      title: 'Yrsa, the White Harpooner', intro: 'Hush. You are standing on my crew.', outro: 'The line goes slack at last.',
+      title: 'the White Harpooner', intro: 'Hush. You are standing on my crew.', outro: 'The line goes slack at last.',
       phases: [
         { at: 1, moves: ['stabs', 'sweep', 'cast', 'run', 'hail'] },
         { at: 0.62, moves: ['stabs', 'sweep', 'volley', 'breach', 'hounds', 'hail'], speed: 1.1, opener: 'hounds', line: 'Up, my good ones. Something warm has come in.' },

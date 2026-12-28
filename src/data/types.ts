@@ -155,7 +155,7 @@ export interface EnemyDef {
   shield?: { hp: number; angle: number };
   resist?: Partial<Record<RuneElement, number>>;
   moves: EnemyMove[];
-  boss?: { title: string; phases: BossPhase[]; intro: string; outro: string };
+  boss?: { title: string; phases: BossPhase[]; intro: string; outro: string; /** Move used only in New Game+, from the second phase on. */ again?: string };
 }
 
 export interface ProjectileDef {

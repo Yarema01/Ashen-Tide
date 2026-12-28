@@ -327,4 +327,90 @@ export const PLACE_PROPS: Record<string, PropModel> = {
       for (let i = 0; i < 4; i++) b.box(0.5, 1, 0.3, { color: 0x9fb4ff, at: [Math.sin(i * 1.3) * 3.6, 6 + i * 2.2, Math.cos(i * 1.3) * 3.6], rot: [0, i * 1.3, 0], glow: 0.7 });
     },
   },
+
+  // ---------------------------------------------------------------- the ice
+  iceshard: {
+    variants: 3, mat: SOLID,
+    build(b, v) {
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.6 + v;
+        const h = (i ? 1.1 : 2.4) + hash2(i, v, 3) * 0.8;
+        b.cone(i ? 0.3 : 0.52, h, 5, { color: [0x9fd0e6, 0xb6deee, 0x86bfda][v], at: [i ? Math.sin(a) * 0.5 : 0, h / 2 - 0.1, i ? Math.cos(a) * 0.5 : 0], rot: [i ? Math.cos(a) * 0.4 : 0.06, a, i ? -Math.sin(a) * 0.4 : 0.05], glow: 0.12, shade: 0.35, tex: 'none' });
+      }
+    },
+  },
+  snowdrift: {
+    variants: 3, shadow: false,
+    build(b, v) {
+      b.lump(0.9, 1, 0.08, v + 3, { color: 0xe6eff4, at: [0, 0, 0], scale: [1.3, 0.28, 0.8], tex: 'none' });
+      b.lump(0.5, 1, 0.08, v + 6, { color: 0xdbe8ef, at: [0.8, 0, 0.3], scale: [1.2, 0.3, 0.9], tex: 'none' });
+    },
+  },
+  snowpine: {
+    variants: 3, mat: TALL,
+    build(b, v) {
+      const h = 4.6 + v * 0.7;
+      b.cyl(0.1, 0.24, h * 0.62, 6, { color: 0x54463a, at: [0, h * 0.31, 0], shade: 0.4 });
+      for (let i = 0; i < 4; i++) {
+        const k = i / 4;
+        const r = 1.35 * (1 - k * 0.68);
+        const y = h * 0.34 + i * h * 0.165;
+        b.cone(r, 1.55 - k * 0.45, 7, { color: 0x7fa39c, at: [0, y, 0], rot: [0.04, i * 0.7 + v, 0.04], shade: 0.3, jitter: 0.1, sway: 0.25 + k });
+        b.cone(r * 0.78, 1.1 - k * 0.3, 7, { color: 0xe4eef3, at: [0, y + 0.3, 0], rot: [0.04, i * 0.7 + v, 0.04], jitter: 0.05, sway: 0.25 + k, tex: 'none' });
+      }
+    },
+  },
+  whalerib: {
+    variants: 2, mat: SOLID,
+    build(b, v) {
+      b.torus(2.1, 0.15, 10, { color: 0xe2d9c4, at: [0, -0.1, 0], rot: [v * 0.14 - 0.05, 0, 0], scale: [1, 1.35, 1], tex: 'none' }, Math.PI * (v ? 0.72 : 1));
+    },
+  },
+  whaleskull: {
+    mat: SOLID,
+    build(b) {
+      const c = 0xe2d9c4;
+      b.lump(1.15, 1, 0.08, 4, { color: c, at: [0, 0.85, -0.9], scale: [1.1, 0.85, 1], shade: 0.35, tex: 'none' });
+      b.box(1.3, 0.5, 3, { color: c, at: [0, 0.75, 1], rot: [0.12, 0, 0], taper: [0.6, 0.95], shade: 0.35, tex: 'none' });
+      for (const s of [-1, 1]) {
+        b.ico(0.27, 0, { color: 0x2b3338, at: [0.98 * s, 0.9, -0.4], tex: 'none' });
+        b.cyl(0.1, 0.16, 3.4, 6, { color: c, at: [0.95 * s, 0.22, 0.9], rot: [Math.PI / 2, 0, -0.12 * s], tex: 'none' });
+      }
+    },
+  },
+
+  // ---------------------------------------------------------------- the sunken city
+  coral: {
+    variants: 3, mat: SOLID, light: { color: 0xff8fb0, intensity: 4, range: 6, y: 0.9 },
+    build(b, v) {
+      const c = [0xe0607e, 0xe08a4e, 0xb068d0][v];
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + v;
+        const h = 0.7 + hash2(i, v, 2) * 0.8;
+        b.cyl(0.05, 0.13, h, 5, { color: c, at: [Math.sin(a) * 0.26, h / 2, Math.cos(a) * 0.26], rot: [Math.cos(a) * 0.4, 0, -Math.sin(a) * 0.4], shade: 0.4, tex: 'none' });
+        b.ico(0.1, 0, { color: c, at: [Math.sin(a) * (0.26 + h * 0.2), h, Math.cos(a) * (0.26 + h * 0.2)], glow: 0.9, tex: 'none' });
+      }
+    },
+  },
+  kelp: {
+    variants: 3, mat: { wind: true }, shadow: false,
+    build(b, v) {
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.7 + v;
+        const h = 1 + hash2(i, v, 5) * 1.1;
+        b.box(0.2, h, 0.05, { color: [0x62b083, 0x78b468, 0x4fa396][v], at: [Math.sin(a) * 0.2, h / 2, Math.cos(a) * 0.2], rot: [0.08, a, 0.1], taper: [0.3, 1], shade: 0.3, sway: 0.8, glow: 0.12 });
+      }
+    },
+  },
+  songpipe: {
+    variants: 2, mat: SOLID, light: { color: 0xb898ff, intensity: 10, range: 10, y: 1.8, flicker: 0.06 },
+    build(b, v) {
+      b.box(1.7, 0.4, 0.8, { color: MARBLE, at: [0, 0.2, 0], shade: 0.35 });
+      for (let i = 0; i < 5; i++) {
+        const h = 1.5 + (v ? i : 4 - i) * 0.34;
+        b.cyl(0.13, 0.13, h, 7, { color: BRASS, at: [-0.62 + i * 0.31, 0.4 + h / 2, 0], shade: 0.3 });
+        b.cyl(0.1, 0.1, 0.04, 7, { color: 0xc7a0ff, at: [-0.62 + i * 0.31, 0.42 + h, 0], glow: 2.2 });
+      }
+    },
+  },
 };

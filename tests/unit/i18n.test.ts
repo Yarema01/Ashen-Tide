@@ -1,5 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
+import { BESTIARY } from '../../src/data/bestiary';
+import { DEEDS } from '../../src/data/deeds';
 import { ENEMIES } from '../../src/data/enemies';
 import { ARMORS, ITEMS, MATERIALS, RUNES } from '../../src/data/items';
 import { LEVELS } from '../../src/data/levels';
@@ -27,8 +29,8 @@ function collect(o: unknown, out: Set<string>, shown = false): Set<string> {
 }
 
 const difficultyNames = Object.values(DIFFICULTY).map((d) => ({ name: d.name }));
-const texts = collect([ENEMIES, ARMORS, ITEMS, MATERIALS, RUNES, LEVELS, QUESTS, QUEST_SCENES, SKILLS, TREES, ENDINGS, SCENES, TUTORIALS, WEAPONS, TEMPERS, difficultyNames], new Set());
-for (const flags of [[], ['metWarden'], ['captain'], ['captain', 'mother'], ['captain', 'mother', 'keeper'], ['captain', 'mother', 'keeper', 'ending:light'], ['captain', 'mother', 'keeper', 'ending:dark']]) {
+const texts = collect([BESTIARY, DEEDS, ENEMIES, ARMORS, ITEMS, MATERIALS, RUNES, LEVELS, QUESTS, QUEST_SCENES, SKILLS, TREES, ENDINGS, SCENES, TUTORIALS, WEAPONS, TEMPERS, difficultyNames], new Set());
+for (const flags of [[], ['metWarden'], ['captain'], ['captain', 'mother'], ['captain', 'mother', 'keeper'], ['captain', 'mother', 'yrsa'], ['captain', 'mother', 'yrsa', 'ilvane', 'questDone:biscuit', 'questDone:wager'], ['captain', 'mother', 'keeper', 'ending:light'], ['captain', 'mother', 'keeper', 'ending:dark']]) {
   const p = { ...newProfile(), flags };
   for (const level of ['arena', ...Object.keys(LEVELS)]) collect(objective(p, level), texts);
   for (const t of Object.values(TALK)) collect({ name: t.name, text: t.lines(p) }, texts);

@@ -40,7 +40,7 @@ Key rules:
 
 After each milestone: type check, unit tests, browser playtest with screenshots, fixes, local commit.
 
-## The second voyage: big extension (in progress)
+## The second voyage: big extension (done)
 
 Side content only: the main story and its balance stay as they are. New work is tested in the desktop window
 (the game is played as a Windows app, not in a browser).
@@ -48,18 +48,22 @@ Side content only: the main story and its balance stay as they are. New work is 
 - [x] E1 Lock-on, aim help, vibration, gamepad remapping, tabbed settings, three save slots
 - [x] E2 Harpoon style, 5 new weapons, 3 armours, Hunt skill tree, level cap 40
 - [x] E3 Forge: tempers, armour upgrades, smelting, new special orders
-- State of E4 when work stopped: both enemy families and bosses exist (`src/data/enemies/ice.ts`, `deep.ts`) with models,
-  colours and sounds, but no place uses them yet and nobody has looked at them on screen. Next: Ukrainian for their names and
-  boss lines (the i18n test fails until then), themes, then the four levels, `yrsa`/`ilvane` flags, music.
-  `tools/window.mjs` (screenshots from the desktop window) is written but has not been run yet.
-- [ ] E4 Places: `gullrock` (hub, ferry from Saltmere jetty, needs flag `captain`), `reach` The White Reach (needs `mother`),
-      `icehold` (boss Yrsa, flag `yrsa`), `vael` Vael, the Sunken City (boss Queen Ilvane, flag `ilvane`).
-      Themes ice and sunken. Enemy families: ice (rime crab, frozen whaler, ice hound, frost wight) and deep (acolyte, choir guard, jelly, templar).
-      They must drop `rimeiron`, `whalebone`, `blackpearl`; bosses `rimeheart`, `choirbell`. Chests: `rimecoat`, `choirplate`.
-      New exits go FIRST in the village `exits` list, because the test bot leaves by the last one.
-- [ ] E5 People: Hesk (ferry), Ansa (animals), Corvin Dace (scholar), Brannagh (pit-master), Ketil (old whaler), about 6 quests
-- [ ] E6 Companion: `src/data/pets.ts` and the profile fields `pets`, `companion` exist; the sim, models and menu do not yet
-- [ ] E7 Boss rush, endless survival (best results in `records`), New Game+ (`cycle`: keeps gear, resets the story, tougher enemies, one more move per main boss)
-- [ ] E8 Bestiary (`bestiary`), about 24 achievements (`deeds`), as pack tabs
-- [ ] E9 Ukrainian for all of it (`src/data/ukMore.ts`), tests, balance, README and DECISIONS
-- [ ] E10 Desktop build: `npm run desktop:build`, then `node tools/desktop-check.mjs`
+- [x] E4 Places: `gullrock` (hub, ferry from Saltmere jetty, needs flag `captain`), `reach` The White Reach (needs `mother`),
+      `icehold` (boss Yrsa, flag `yrsa`), `vael` Vael, the Sunken City (needs `yrsa`; boss Queen Ilvane, flag `ilvane`).
+      Themes `ice`, `icehold`, `sunken`; a music track each; Ukrainian done. New village exits go FIRST in the `exits` list,
+      because the test bot leaves by the last one. Numbers: `SKILL=average SEED=1 npx vitest run --config tools/balance.config.ts tools/voyage.test.ts`
+      Screenshots from the desktop window: `npx vite build`, then `node tools/window.mjs <script.mjs> <outDir>`.
+- [x] E5 People on Gullrock: `hesk` (ferry), `ilka` (animals; not "Ansa", who is dead in Ruane's quest), `corvin` (scholar),
+      `brannagh` (pit-master), `ketil` (old whaler). Quests `sail`, `biscuit`, `brother`, `hounds`, `wager`, `songs`; Ukrainian done.
+- E6 Companion: skipped by choice (2026-12-28). `src/data/pets.ts` and the profile fields `pets`, `companion` stay unused.
+      Pack Bond only helped companions, so it became First Blood (same id `packBond`). Quests `biscuit` and `hounds` end with a hint that
+      the animals like the hero, which also works without companions.
+- [x] E7 Brannagh's pit (level `pit`, opens after quest `wager`): boss rush and endless waves, rules in `src/sim/trial.ts`, results in `records`
+      (`rush<number of bosses>` in seconds, `survival` in waves). New Game+ ("Sail again" on the ending page and in the pause menu, `cycle`):
+      each main boss has one more move (`boss.again`). All numbers are in `src/data/trials.ts`. Ukrainian done.
+      Bot check: `SEED=1 npx vitest run --config tools/balance.config.ts tools/again.test.ts`
+- [x] E8 Bestiary (`src/data/bestiary.ts`, 26 entries; weak spots after 5 of a kind, bosses after 1) and 24 achievements
+      (`src/data/deeds.ts`, rules in `src/sim/deeds.ts`), both as pack tabs. Kills in the pit count. Ukrainian done.
+- [x] E9 Balance, texts, tests, docs. New Game+ made harder, boss rush heals 25% (was 40%), Brannagh's champions are three wights.
+      `tests/unit/voyages.test.ts` plays the islands and New Game+. Measuring: `ORDER=islands|story|again` with `tools/voyage.test.ts`
+- [x] E10 Desktop build: `npm run desktop:build`, then `node tools/desktop-check.mjs`

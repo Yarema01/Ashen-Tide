@@ -3,6 +3,7 @@ import { LEVELS } from '../data/levels';
 import { ENDINGS } from '../data/story';
 import { desktop } from '../desktop';
 import type { Game } from '../game';
+import { isFinished } from '../sim/profile';
 import { plural, tr } from '../i18n';
 import { h } from './dom';
 import type { Screen } from './screens';
@@ -71,6 +72,10 @@ export function confirmScreen(g: Game, title: string, text: string, yes: string,
   return s;
 }
 
+/** Asks before a finished voyage starts over as New Game+. */
+const sailAgainScreen = (g: Game, run: () => void): Screen =>
+  confirmScreen(g, 'Sail again?', 'The story starts over on the first beach. You keep your level, skills, weapons, armour, gold and everything in your pack. Enemies are much stronger, and the main bosses have learned something new. Side quests, chests and lamps start over too.', 'Sail again', run);
+
 export function pauseScreen(g: Game): Screen {
   return {
     el: h('div.screen.dim', h('div.panel.pausebox', h('h2', 'Paused'), h('div.list', ...buttons([
@@ -78,6 +83,7 @@ export function pauseScreen(g: Game): Screen {
       ['Pack', () => g.openPack('gear')],
       ['Skills', () => g.openPack('skills')],
       ['Map', () => g.openPack('map')],
+      ...(isFinished(g.profile) ? [['Sail again', () => g.screens.push(sailAgainScreen(g, () => g.sailAgain()))] as Btn] : []),
       ['Settings', () => g.screens.push(settingsScreen(g))],
       ['How to play', () => g.screens.push(helpScreen(g))],
       ['Save and quit to title', () => g.quitToTitle()],
@@ -98,7 +104,7 @@ export function helpScreen(g: Game): Screen {
 }
 
 /** The last page: which ending it was, how the voyage went, and where to go from here. */
-export function creditsScreen(g: Game, kind: 'light' | 'dark', walk: () => void, title: () => void): Screen {
+export function creditsScreen(g: Game, kind: 'light' | 'dark', walk: () => void, title: () => void, again: () => void): Screen {
   const e = ENDINGS[kind];
   const st = g.profile.stats;
   const count = (n: number, en: [string, string], uk: [string, string, string]): string => `${n} ${plural(n, en, uk)}`;
@@ -111,7 +117,7 @@ export function creditsScreen(g: Game, kind: 'light' | 'dark', walk: () => void,
         foes: count(st.kills, ['foe', 'foes'], ['ворог', 'вороги', 'ворогів']), blows: count(st.parries, ['blow', 'blows'], ['удар', 'удари', 'ударів']),
         deaths: count(st.deaths, ['death', 'deaths'], ['смерть', 'смерті', 'смертей']),
       })),
-      h('div.list', ...buttons([['Walk the isles', walk, { first: true }], ['Return to title', title]])),
+      h('div.list', ...buttons([['Walk the isles', walk, { first: true }], ['Sail again', () => g.screens.push(sailAgainScreen(g, again))], ['Return to title', title]])),
       h('p.foot', 'There is another answer. The lens will be waiting at the top of the stair.'))),
   };
 }

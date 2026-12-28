@@ -59,7 +59,7 @@ export function finishQuest(w: World, id: string): boolean {
 }
 
 export function questKill(w: World, e: Enemy): void {
-  if (e.summoned) return;
+  if (e.summoned || w.trial) return;
   const p = w.profile;
   const placedFor = w.level.def.enemies[e.slot]?.quest;
   for (const q of activeQuests(p)) {

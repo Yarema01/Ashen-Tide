@@ -78,6 +78,16 @@ kbd { display: inline-block; min-width: 1.7em; padding: 0.08em 0.45em; border: 1
 .quest-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1em 1em; padding: 0.5em 0.75em; margin-bottom: 0.3em; border-left: 3px solid #a98bd8; border-radius: 0.2em; background: rgba(24, 40, 47, 0.45); }
 .quest-row small { grid-column: 1 / -1; color: var(--mute); line-height: 1.4; }
 .quest-row.ready { border-color: var(--brass); }
+/* Achievements, two in a row */
+.deeds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4em; }
+.deed { display: flex; align-items: center; gap: 0.8em; padding: 0.5em 0.8em; border-left: 3px solid var(--line); border-radius: 0.2em; background: rgba(24, 40, 47, 0.45); color: var(--mute); }
+.deed svg { flex: none; }
+.deed div { flex: 1; min-width: 0; }
+.deed b { display: block; font-weight: 600; }
+.deed small { line-height: 1.35; }
+.deed .tag { flex: none; }
+.deed.done { border-color: var(--brass); color: var(--foam); }
+.deed.done svg { color: #ffd890; }
 .mapbox { position: absolute; right: 1.8em; top: 1.6em; width: 13em; height: 13em; border-radius: 50%; border: 2px solid var(--line); overflow: hidden; background: rgba(8, 16, 20, 0.62); }
 .nomap .mapbox { display: none; }
 .mapbox canvas { width: 100%; height: 100%; display: block; }

@@ -1,3 +1,6 @@
+import { BESTIARY, STUDY } from '../data/bestiary';
+import { DEEDS } from '../data/deeds';
+import { ENEMIES } from '../data/enemies';
 import { ARMORS, ITEMS, MATERIALS, RUNES } from '../data/items';
 import { LEVELS } from '../data/levels';
 import { QUESTS } from '../data/quests';
@@ -242,6 +245,58 @@ function journalTab(g: Game): Tab {
   };
 }
 
+/** Where an enemy lives, from the levels themselves. */
+const homes = (id: string): string[] =>
+  Object.values(LEVELS).filter((l) => l.kind !== 'arena' && (l.boss?.type === id || l.enemies.some((e) => e.type === id && !e.quest) || l.encounters.some((n) => n.waves.flat().some((e) => e.type === id)))).map((l) => l.name);
+
+function bestiaryTab(g: Game): Tab {
+  const ids = Object.keys(BESTIARY);
+  let sel = ids.find((id) => g.profile.bestiary[id]) ?? ids[0];
+  return {
+    id: 'bestiary', name: 'Bestiary',
+    draw(redraw) {
+      const { bestiary } = g.profile;
+      const known = ids.filter((id) => bestiary[id]).length;
+      const left = h('div.col.scroll', h('h3', tr('Enemies known: {n} of {all}', { n: known, all: ids.length })), ids.map((id) => {
+        const e = ENEMIES[id];
+        const n = bestiary[id] ?? 0;
+        return row({ id: `e${id}`, icon: !n ? 'empty' : e.boss ? 'crown' : 'skull', color: e.boss && n ? '#ffd890' : undefined, title: n ? e.name : 'Not met yet', on: sel === id, first: sel === id, right: n ? h('span.tag', `${n}`) : null, click: () => { sel = id; redraw(); } });
+      }));
+      const e = ENEMIES[sel];
+      const n = bestiary[sel] ?? 0;
+      const right = h('div.col.detail.scroll');
+      if (!n) right.append(h('h2', 'Not met yet'), h('p.hint', 'Put one to rest, and it is written down here.'));
+      else {
+        const names = (weak: boolean): string => (['fire', 'frost', 'poison', 'lightning'] as const).filter((r) => (weak ? (e.resist?.[r] ?? 0) < 0 : (e.resist?.[r] ?? 0) > 0)).map((r) => tr(ELEMENT[r])).join(', ');
+        const need = e.boss ? 1 : STUDY;
+        right.append(h('h2', e.name), e.boss ? h('p.perk', e.boss.title) : '', h('p.lore', BESTIARY[sel].text), h('div.stats', stat('Put to rest', `${n}`), stat('Lives in', homes(sel).map((o) => tr(o)).join(', '))));
+        if (n < need) right.append(h('p.hint', tr('Put {n} more to rest to learn what it can and cannot bear.', { n: need - n })));
+        else right.append(h('h3', 'Known to you'), h('div.stats', stat('Health', `${e.hp}`), stat('Weak to', names(true) || '–'), stat('Hard to hurt with', names(false) || '–')));
+      }
+      return [left, right];
+    },
+  };
+}
+
+const ELEMENT = { fire: 'Fire', frost: 'Frost', poison: 'Poison', lightning: 'Lightning' } as const;
+
+function deedsTab(g: Game): Tab {
+  return {
+    id: 'deeds', name: 'Achievements',
+    draw() {
+      const p = g.profile;
+      const card = (d: (typeof DEEDS)[number]): HTMLElement => {
+        const done = p.deeds.includes(d.id);
+        const hidden = d.secret && !done;
+        const n = Math.min(d.of, Math.floor(d.count(p)));
+        const pic = icon(hidden ? 'lock' : d.icon, 26);
+        return h('div.deed', { class: done ? 'done' : '' }, pic, h('div', h('b', hidden ? 'Hidden' : d.name), h('small', hidden ? 'The story will show you.' : d.desc)), h('span.tag', done ? 'Done' : d.of > 1 ? `${n} / ${d.of}` : ''));
+      };
+      return [h('div.col.scroll', h('h3', tr('Achievements: {n} of {all}', { n: p.deeds.length, all: DEEDS.length })), h('div.deeds', DEEDS.map(card)))];
+    },
+  };
+}
+
 export function packScreen(g: Game, tab: string): Screen {
-  return tabbedScreen(g, 'Pack', [gearTab(g), skillsTab(g), mapTab(g), journalTab(g)], tab, () => [purse(g), g.profile.points ? h('span.points', `${g.profile.points} ${plural(g.profile.points, ['skill point to spend', 'skill points to spend'], ['вільне очко навичок', 'вільні очки навичок', 'вільних очок навичок'])}`) : null]);
+  return tabbedScreen(g, 'Pack', [gearTab(g), skillsTab(g), mapTab(g), journalTab(g), bestiaryTab(g), deedsTab(g)], tab, () => [purse(g), g.profile.points ? h('span.points', `${g.profile.points} ${plural(g.profile.points, ['skill point to spend', 'skill points to spend'], ['вільне очко навичок', 'вільні очки навичок', 'вільних очок навичок'])}`) : null]);
 }

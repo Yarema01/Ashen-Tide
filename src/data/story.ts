@@ -22,6 +22,8 @@ export const TUTORIALS: Record<string, { title: string; text: string }> = {
 export function objective(p: Profile, level: string): { title: string; text: string } {
   const has = (f: string): boolean => p.flags.includes(f);
   if (level === 'arena') return { title: 'Sparring Ground', text: 'Practice as long as you like. The lamp brings your opponents back.' };
+  if (level === 'vael' && !has('ilvane')) return { title: 'The Drowned Choir', text: 'Ring the school bells to open the court, wake the sea garden, and let Queen Ilvane stop singing.' };
+  if ((level === 'reach' || level === 'icehold') && !has('yrsa')) return { title: 'The White Harpooner', text: level === 'reach' ? 'Follow the rope through the snow to the mouth of the Icehold.' : 'Find the end of the rope, and make Yrsa let go of it.' };
   if (!has('captain')) {
     if (level === 'galleon') return { title: 'The Wrecked Galleon', text: 'Find the Drowned Captain and take the Tide Seal from him.' };
     if (!has('metWarden')) return { title: 'Washed ashore', text: level === 'village' ? 'Speak with the warden by the great brazier.' : 'Follow the shore north and look for shelter.' };
@@ -174,5 +176,35 @@ export const TALK: Record<string, { name: string; role: string; lines: (p: Profi
     name: 'Wren', role: 'Village child',
     lines: (p) => p.flags.includes('mother') ? 'I drew you! You are the one with the sword. The other one is the tower.'
       : 'Ruane says the last swordsman could cut a raindrop in half. Can you?',
+  },
+  // ---------------------------------------------------------------- Gullrock
+  hesk: {
+    name: 'Hesk', role: 'Ferry',
+    lines: (p) => p.flags.includes('ilvane') ? 'The water is so quiet now. I keep stopping the oars to listen to nothing. It is wonderful.'
+      : p.flags.includes('yrsa') ? 'There was open water in the north today. Black and flat, all the way up. I had forgotten the color.'
+      : p.flags.includes('mother') ? 'The northern mooring is clear. I will take you to the Reach. I will not wait there. I will come back, which is different.'
+      : 'Saltmere, any time you like. North is no good yet. The mooring is all thorns, and they moved when I looked at them.',
+  },
+  ilka: {
+    name: 'Ilka', role: 'Keeper of animals',
+    lines: (p) => p.flags.includes('questDone:biscuit') ? 'Biscuit is eating for three. I have only seen two of them.'
+      : 'Four thousand gulls, one dog, and a crab that thinks it is a gull. Nobody here is any trouble except the people.',
+  },
+  ketil: {
+    name: 'Ketil', role: 'Old whaler',
+    lines: (p) => p.flags.includes('yrsa') ? 'So she let go. Good. She was the best of us, and she had the worst luck. She caught something.'
+      : p.flags.includes('mother') ? 'If you go north, keep your hands warm and do not listen to the rope.'
+      : 'I hunted whales for thirty years. Then one looked at me. I have been fishing for herring ever since.',
+  },
+  brannagh: {
+    name: 'Brannagh', role: 'Pit-master',
+    lines: (p) => p.flags.includes('questDone:wager') ? 'The sand is raked and the gate is oiled. New rule: nobody stands in there who does not want to. So. Do you want to?'
+      : 'You stand well. Weight on the front foot. I would have put money on you, back when I had some sense and some money.',
+  },
+  corvin: {
+    name: 'Corvin Dace', role: 'Scholar',
+    lines: (p) => p.flags.includes('ilvane') ? 'They have stopped. I came up here to ask them why they were singing, and I never thought to say thank you.'
+      : p.flags.includes('yrsa') ? 'The ice is gone from the stair. One can hear them quite clearly now. They are a little flat.'
+      : 'There is a city under us. Put your ear to the rock. No, the other ear. That one is full of ash.',
   },
 };

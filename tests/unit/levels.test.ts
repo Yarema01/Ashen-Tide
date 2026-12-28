@@ -119,6 +119,16 @@ describe.each(levels.map((l) => [l.id, l] as const))('level %s', (_id, def) => {
     }
   });
 
+  it('has no pocket that a dodge could trap the player in', () => {
+    const level = new Level(def);
+    for (const d of level.doors) level.setDoor(d, true);
+    level.refreshNav();
+    level.nav.solve(def.spawns.start.x, def.spawns.start.z, 1e9);
+    const traps: string[] = [];
+    for (let z = 1; z < def.size[1]; z += 0.4) for (let x = 1; x < def.size[0]; x += 0.4) if (level.field.sample(x, z) > 0.55 && !touch(level, x, z, 0.9)) traps.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+    expect(traps).toEqual([]);
+  });
+
   it('does not start fights on top of the player', () => {
     for (const s of [...Object.values(def.spawns), ...def.lamps]) {
       for (const e of def.enemies) if (ENEMIES[e.type].ai !== 'dummy' && def.kind !== 'arena') expect(Math.hypot(e.x - s.x, e.z - s.z), `${e.type} near ${JSON.stringify(s)}`).toBeGreaterThan(4.5);

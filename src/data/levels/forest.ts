@@ -57,6 +57,7 @@ export const FOREST: LevelDef = {
     { type: 'archer', x: 83.8, z: 21, quest: 'hunters' }, { type: 'archer', x: 91.5, z: 24, quest: 'hunters' }, { type: 'archer', x: 87.5, z: 26.4, quest: 'hunters' },
   ],
   keys: [
+    { id: 'biscuit', name: 'Biscuit the gull', x: 55, z: 111.6, quest: 'biscuit' },
     { id: 'moonCapPond', name: 'Moon Cap', x: 101.5, z: 47.5, quest: 'caps' },
     { id: 'moonCapHall', name: 'Moon Cap', x: 43.4, z: 40, quest: 'caps' },
     { id: 'moonCapMouth', name: 'Moon Cap', x: 20, z: 23, quest: 'caps' },

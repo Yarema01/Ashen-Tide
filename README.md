@@ -40,6 +40,7 @@ For the browser version you need one with WebGL 2 and hardware acceleration swit
 | Light attack | Left button | X |
 | Heavy attack (hold with the greatsword) | Right button | Y |
 | Block, parry | Shift | LB |
+| Lock on to an enemy | C or middle button | Press right stick |
 | Dodge | Space | A |
 | Skills 1, 2, 3 | Q E R | RB, RT, LT |
 | Interact | F | B |
@@ -68,12 +69,29 @@ play with a gamepad and hear nothing.
 | Longsword | Balanced. Parry and counter |
 | Twin blades | Fast. The heavy flurry opens bleeding wounds |
 | Greatsword | Slow. A fully charged slam shatters shields |
+| Harpoon | Long reach. Keeps enemies at a distance |
 
 The story takes you from Driftwood Shore and the Wrecked Galleon, through the village of Saltmere, to Whisper Forest and
 Root Hollow, and finally the Dark Lighthouse and the Endless Stair. There are two endings.
 
-The people of Saltmere also have eight side quests. A **!** over someone means they have work for you, a **?** means they are
+After Captain Merrow, a ferry leaves the jetty of Saltmere for the island of Gullrock. From there you can sail on to the White Reach
+and its Icehold, and to Vael, the Sunken City. These places are extra: the story can be finished without them. There are three save slots.
+
+The people of Saltmere have eight side quests, and the people of Gullrock, across the ferry, have six more. A **!** over someone means they have work for you, a **?** means they are
 waiting for what you found. The journal keeps track, and purple dots on the map show where to look.
+
+## Bestiary and achievements
+
+Both are tabs in the pack. The bestiary writes down every enemy you put to rest; after five of a kind (one for a boss) it also tells
+its health, weak spots and resistances. The 24 achievements stay with you when you sail again. The texts and goals are in
+`src/data/bestiary.ts` and `src/data/deeds.ts`.
+
+## After the story
+
+- **Brannagh's pit** on Gullrock opens once you have settled Brannagh's wager. Face every boss you have beaten against the clock,
+  or hold the sand against endless waves. Falling there costs nothing.
+- **Sail again** (New Game+) appears on the ending page and in the pause menu. The story starts over with your level, skills and
+  gear, enemies are much stronger, and the main bosses have a new move. The numbers are in `src/data/trials.ts`.
 
 ## Debug menu
 
@@ -88,7 +106,7 @@ npm run check
 npm run test:e2e
 ```
 
-`check` runs the type check and the rule tests, including a bot that plays the whole game without a browser. `test:e2e`
+`check` runs the type check and the rule tests, including a bot that plays the story, the islands and New Game+ without a browser. `test:e2e`
 drives the installed Google Chrome. After a build, `node tools/file-check.mjs` opens `dist/index.html` from disk and
 checks that a save survives a restart.
 
@@ -104,7 +122,7 @@ runs the packed game and checks full screen, sound, quitting and saving.
 | `desktop` | The Windows window around the game (Electron) |
 | `tests`, `tools` | Tests, balance runs and screenshot tools |
 
-**Texts and languages:** the English text in the code is also the key. Ukrainian is in `src/data/uk.ts`, and `src/i18n.ts` looks it
+**Texts and languages:** the English text in the code is also the key. Ukrainian is in `src/data/uk.ts` and `src/data/ukMore.ts`, and `src/i18n.ts` looks it
 up. Tests fail when a text has no translation.
 
 **Swapping in better models:** all characters go through the `ModelProvider` interface in

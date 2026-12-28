@@ -70,7 +70,7 @@ export const TOWER_ENEMIES: EnemyDef[] = [
     xp: 2200, gold: [500, 600], drops: [{ id: 'lampglass', chance: 1, n: 6 }, { id: 'ashsteel', chance: 1, n: 6 }],
     sight: 60, leash: 99, ai: 'boss', hold: [2.8, 4.6], pace: [0.45, 1.05],
     boss: {
-      title: 'Halden Marr, Who Lit the Lamp', intro: 'Show me what they send, these days.', outro: 'His watch is over.',
+      title: 'Halden Marr, Who Lit the Lamp', intro: 'Show me what they send, these days.', outro: 'His watch is over.', again: 'eclipse',
       phases: [
         { at: 1, moves: ['form', 'lunge', 'turn', 'crescent', 'whirl'] },
         { at: 0.64, moves: ['form', 'fall', 'burningrush', 'sunfall', 'crescents', 'whirl'], speed: 1.1, opener: 'sunfall', line: 'There. Now you see it. This is what the lamp does to you.' },
@@ -110,6 +110,11 @@ export const TOWER_ENEMIES: EnemyDef[] = [
         beats: [{ windup: 0.9, active: 0.3, gap: 1.6, anim: 'raise', spawn: [{ t: 'hazard', id: 'sunburst', pattern: 'target', count: 5, stagger: 0.42 }, { t: 'hazard', id: 'sunburst', pattern: 'scatter', count: 7, stagger: 0.16, dist: 11 }], sound: 'light' }] },
       { id: 'beams', min: 0, max: 40, cooldown: 17, weight: 4, recovery: 0.6, armored: true,
         beats: [{ windup: 1, active: 0.3, anim: 'raise', spawn: [{ t: 'hazard', id: 'lampbeam', pattern: 'centre', count: 2 }], sound: 'light' }] },
+      { id: 'eclipse', min: 0, max: 40, cooldown: 13, weight: 3, recovery: 1, armored: true,
+        beats: [
+          { windup: 0.95, active: 0.14, gap: 0.3, anim: 'spin', spawn: [{ t: 'projectile', id: 'crescent', count: 6, ring: true }], sound: 'light' },
+          { windup: 0.55, active: 0.14, anim: 'spin', track: 6, spawn: [{ t: 'projectile', id: 'crescent', count: 6, ring: true }], sound: 'light' },
+        ] },
       { id: 'darkfall', min: 0, max: 40, cooldown: 9, weight: 2.4, recovery: 0.8,
         beats: [{ windup: 0.75, active: 0.2, gap: 1, anim: 'raise', spawn: [{ t: 'hazard', id: 'shadowburst', pattern: 'target', count: 5, stagger: 0.32 }], sound: 'shadow' }] },
       { id: 'laststand', min: 0, max: 3.8, cooldown: 1.7, weight: 4, recovery: 1,

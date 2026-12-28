@@ -24,3 +24,6 @@ Choices made without asking, with the reason for each.
 | 18 | The English text is the key for its translation | Data stays readable, nothing has to be renamed, and a test finds every text without a translation |
 | 19 | Surface textures are painted once on the graphics card at the start | Nothing to download, the build stays one small file, and all surfaces share one texture array |
 | 20 | Side quests use their own enemies and keys, placed only while the quest is on | The main story and its balance stay as they were for players who skip them |
+| 21 | Enemies in the pit leave no gold, experience or materials; the pit pays a set sum itself | Boss materials cannot be farmed there, and the forge keeps its price |
+| 22 | New Game+ strengthens the first region most | The hero keeps everything, so one multiplier for all places would make the shore trivial or the tower impossible |
+| 23 | New Game+ was set by the average test bot: about 3 deaths a run with story gear, 0 to 2 with everything | The first numbers gave no deaths at all, the second try 10 deaths on one boss |

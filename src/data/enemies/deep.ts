@@ -68,7 +68,7 @@ export const DEEP_ENEMIES: EnemyDef[] = [
     xp: 3400, gold: [640, 780], drops: [{ id: 'choirbell', chance: 1 }, { id: 'blackpearl', chance: 1, n: 8 }, { id: 'ashsteel', chance: 1, n: 5 }],
     sight: 60, leash: 99, ai: 'boss', hold: [3, 6.5], pace: [0.45, 1.05],
     boss: {
-      title: 'Ilvane, Queen of the Drowned Choir', intro: 'You are late. We have been holding this note for you.', outro: 'For the first time in an age, Vael is quiet.',
+      title: 'Queen of the Drowned Choir', intro: 'You are late. We have been holding this note for you.', outro: 'For the first time in an age, Vael is quiet.',
       phases: [
         { at: 1, moves: ['bow', 'glide', 'notes', 'tolling', 'encore'] },
         { at: 0.66, moves: ['bow', 'glide', 'scale', 'rings', 'choir', 'tolling'], speed: 1.08, opener: 'choir', line: 'Again, from the beginning. Everyone, this time.' },

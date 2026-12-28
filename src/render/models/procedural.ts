@@ -148,6 +148,38 @@ const HUMANOIDS: Record<string, HumanoidSpec> = {
   trainer: { scale: 1.04, bulk: 1.06, stance: 'sword', skin: 0xd0a07c, cloth: 0x3f5a72, cloth2: 0x33383f, plate: 0x8c9aa3, trim: 0xd9b04c, head: 'trainer', armor: 'medium', cape: 0x2f4a5e, weaponR: 'longsword' },
   fisher: { scale: 0.98, bulk: 1, stance: 'hunch', skin: 0xcf9d7a, cloth: 0x8a7a58, cloth2: 0x4a5058, plate: 0x6d5b49, trim: 0x9a5b45, head: 'villager', hair: 0xb9b4aa },
   child: { scale: 0.66, bulk: 1.05, stance: 'proud', skin: 0xe6bf9e, cloth: 0xa85a48, cloth2: 0x5a6470, plate: 0x6d5b49, trim: 0xd9b04c, head: 'villager', hair: 0x7a4a2c },
+  // ---------------------------------------------------------------- Gullrock
+  hesk: {
+    scale: 1.02, bulk: 1.14, stance: 'hunch', skin: 0xa8704e, cloth: 0xc9973a, cloth2: 0x46505a, plate: 0x6d5b49, trim: 0xb8863a, head: 'villager', coat: true, scarf: 0x3f7f8a,
+  },
+  ilka: {
+    scale: 0.95, bulk: 0.94, stance: 'proud', skin: 0xe6bf9e, cloth: 0x7f8f5a, cloth2: 0x5a4a3a, plate: 0x6d5b49, trim: 0xd9b04c, head: 'hero', hair: 0xb5562c, coat: true, armor: 'light',
+    extra: (b) => {
+      // One of the four thousand sits on a shoulder.
+      b.on('spine');
+      b.lump(0.11, 1, 0.03, 4, { color: 0xf0f2ee, at: [0.31, 0.6, 0], scale: [0.8, 0.8, 1.35] });
+      b.ico(0.065, 1, { color: 0xf6f7f4, at: [0.31, 0.72, 0.12] });
+      b.cone(0.022, 0.09, 4, { color: 0xe8a030, at: [0.31, 0.71, 0.21], rot: [Math.PI / 2, 0, 0] });
+      for (const x of [-1, 1]) b.box(0.03, 0.09, 0.26, { color: 0x8f9aa2, at: [0.31 + 0.085 * x, 0.61, -0.04], rot: [0.2, 0, 0] });
+    },
+  },
+  ketil: {
+    scale: 1.03, bulk: 1.05, stance: 'spear', skin: 0xc99a7c, cloth: 0x54656f, cloth2: 0x3b434a, plate: 0x8a7d6a, trim: 0x9a5b45, head: 'smith', hair: 0xe4e2da, coat: true, cape: 0x8d8674, weaponR: 'whaler',
+  },
+  brannagh: {
+    scale: 1.14, bulk: 1.3, stance: 'proud', skin: 0xc98f6c, cloth: 0x7a2f2c, cloth2: 0x33302e, plate: 0x77695a, trim: 0xd9b04c, head: 'trainer', hair: 0x8a3a20, armor: 'medium',
+  },
+  corvin: {
+    scale: 1.05, bulk: 0.84, stance: 'hunch', skin: 0xd8b296, cloth: 0x4b4470, cloth2: 0x35323f, plate: 0x6d5b49, trim: 0xd9c27a, head: 'alchemist', hair: 0x8f8b86, coat: true,
+    extra: (b) => {
+      // A book that is always open.
+      b.on('handL');
+      for (const x of [-1, 1]) {
+        b.box(0.16, 0.025, 0.24, { color: 0x6b3b2c, at: [0.085 * x, -0.03, 0.1], rot: [0, 0, 0.22 * x] });
+        b.box(0.14, 0.03, 0.21, { color: 0xf0e8d2, at: [0.08 * x, 0, 0.1], rot: [0, 0, 0.22 * x] });
+      }
+    },
+  },
   captain: {
     scale: 1.5, bulk: 1.12, stance: 'proud', skin: 0x7fb0a6, cloth: 0x2a3f55, cloth2: 0x2a2a30, plate: 0xb7923f, trim: 0xd9b04c,
     head: 'captain', eyes: { color: 0x8dfff0, glow: 3.2 }, coat: true, armor: 'light', cape: 0x22384a, weaponR: 'cutlass', weaponL: 'pistol', weaponScale: 1.15,

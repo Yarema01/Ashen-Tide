@@ -4,8 +4,9 @@ import { WEAPONS } from '../data/weapons';
 import type { HitShape, StatusId } from '../data/types';
 import { angleDelta, angleTo, clamp, dist } from '../core/math';
 import type { Enemy, Projectile, Status, StatusSet } from './entities';
-import { gainXp, rank } from './profile';
+import { addCount, gainXp, rank } from './profile';
 import { questKill } from './quests';
+import { TRIAL } from './trial';
 import type { World } from './world';
 
 const RAD = Math.PI / 180;
@@ -97,6 +98,7 @@ export function strikeEnemy(w: World, e: Enemy, s: PlayerStrike): StrikeResult {
   dmg *= 1 + st.comboStack * Math.min(5, p.chain);
   if (st.execute && e.hp < e.maxHp * 0.3) dmg *= 1 + st.execute;
   if (st.backstab && Math.abs(angleDelta(e.facing, from)) > Math.PI * 0.6) dmg *= 1 + st.backstab;
+  if (st.opening && e.hp >= e.maxHp) dmg *= 1 + st.opening;
   if (helpless) dmg *= 1.2;
   if (e.state === 'frozen') for (const r of st.runes) if (r.element === 'frost') dmg *= 1 + r.power / 100;
   dmg *= 1 - (e.def.armor ?? 0);
@@ -197,11 +199,12 @@ export function killEnemy(w: World, e: Enemy): void {
   const boss = !!e.def.boss;
   w.emit({ e: 'kill', id: e.id, type: e.def.id, x: e.x, z: e.z, boss });
   w.profile.stats.kills++;
+  addCount(w.profile.bestiary, e.def.id, 1);
   questKill(w, e);
-  if (!e.summoned) {
-    grantXp(w, e.def.xp);
+  if (!e.summoned && e.encounter !== TRIAL) {
+    grantXp(w, Math.round(e.def.xp * w.worth.xp));
     const luck = rank(w.profile, 'scavenger');
-    const gold = Math.round(w.rng.int(e.def.gold[0], e.def.gold[1]) * (1 + SKILL_NUMBERS.scavenger.gold * luck));
+    const gold = Math.round(w.rng.int(e.def.gold[0], e.def.gold[1]) * (1 + SKILL_NUMBERS.scavenger.gold * luck) * w.worth.gold);
     if (gold > 0) w.dropGold(e.x, e.z, gold);
     for (const d of e.def.drops) if (w.rng.chance(d.chance * (1 + SKILL_NUMBERS.scavenger.drop * luck))) w.dropLoot(e.x, e.z, { t: 'mat', id: d.id, n: d.n ?? 1 });
   }
@@ -431,11 +434,14 @@ function playerDies(w: World): void {
   p.attack = null;
   p.skill = null;
   p.shell = null;
-  const gold = w.profile.gold;
+  // Nobody loses anything in the pit but the fight.
+  const gold = w.trial ? 0 : w.profile.gold;
   w.profile.stats.deaths++;
   // The old purse is gone for good; the new one waits where you fell.
-  w.profile.lost = gold > 0 ? { level: w.level.def.id, x: p.x, z: p.z, gold } : null;
-  w.profile.gold = 0;
+  if (!w.trial) {
+    w.profile.lost = gold > 0 ? { level: w.level.def.id, x: p.x, z: p.z, gold } : null;
+    w.profile.gold = 0;
+  }
   w.slowMotion(0.35, 0.8);
   w.emit({ e: 'playerDeath', x: p.x, z: p.z, gold });
 }

@@ -1,4 +1,5 @@
 import { BALANCE } from './data/balance';
+import { DEEDS } from './data/deeds';
 import { ENEMIES } from './data/enemies';
 import { PETS } from './data/pets';
 import { ARMOR_FORGE, TEMPERS } from './data/shops';
@@ -134,7 +135,7 @@ export function parseProfile(text: string | null): Profile | null {
   p.pets = strings(raw.pets).filter((a) => a in PETS);
   p.companion = typeof raw.companion === 'string' && p.pets.includes(raw.companion) ? raw.companion : null;
   p.bestiary = counts(raw.bestiary, ENEMIES);
-  p.deeds = strings(raw.deeds);
+  p.deeds = strings(raw.deeds).filter((id) => DEEDS.some((d) => d.id === id));
   if (isObj(raw.records)) for (const [k, n] of Object.entries(raw.records)) if (typeof n === 'number' && n > 0) p.records[k] = n;
   p.cycle = Math.floor(num(raw.cycle, 0, 0, 99));
   return p;

@@ -33,7 +33,7 @@ export const SKILLS: Record<string, SkillDef> = {
   timeSlow: { id: 'timeSlow', tree: 'tide', name: 'Still Water', desc: 'Time slows for everything except you.', ranks: ['4 seconds', '5 seconds', '6 seconds'], requires: 'waveSlash', tier: 5, col: 1, active: { cooldown: 24, stamina: 20 } },
   // ---------------------------------------------------------------- Hunt
   opportunist: { id: 'opportunist', tree: 'hunt', name: 'Opportunist', desc: 'Blows from behind do more damage.', ranks: ['+8% from behind', '+16% from behind', '+24% from behind'], tier: 0, col: 0 },
-  packBond: { id: 'packBond', tree: 'hunt', name: 'Pack Bond', desc: 'The animal at your side bites harder and holds attention longer.', ranks: ['+50% companion damage', '+100% companion damage'], tier: 0, col: 2 },
+  packBond: { id: 'packBond', tree: 'hunt', name: 'First Blood', desc: 'The first blow against an unhurt enemy does more damage.', ranks: ['+40% on the first blow', '+80% on the first blow'], tier: 0, col: 2 },
   tideHook: { id: 'tideHook', tree: 'hunt', name: 'Tide Hook', desc: 'Throw a hooked line. Whoever it catches is dragged to your feet.', ranks: ['120% damage', '170% damage', '220% damage'], tier: 2, col: 1, active: { cooldown: 8, stamina: 14 } },
   adrenaline: { id: 'adrenaline', tree: 'hunt', name: 'Adrenaline', desc: 'Putting an enemy to rest gives back stamina.', ranks: ['+12 stamina', '+24 stamina'], requires: 'opportunist', tier: 3, col: 0 },
   scavenger: { id: 'scavenger', tree: 'hunt', name: 'Scavenger', desc: 'You find more on the fallen.', ranks: ['+20% gold, +15% to find materials', '+40% gold, +30% to find materials'], requires: 'packBond', tier: 3, col: 2 },
@@ -49,7 +49,8 @@ export const SKILL_NUMBERS = {
   timeSlow: { time: [4, 5, 6], scale: 0.28 },
   slackTide: { time: 1, scale: 0.35, stamina: 25 },
   opportunist: 0.08,
-  packBond: 0.5,
+  /** First Blood. It keeps the id of an older skill, so points already spent stay spent. */
+  packBond: 0.4,
   adrenaline: 12,
   scavenger: { gold: 0.2, drop: 0.15 },
   tideHook: { dmg: [1.2, 1.7, 2.2], width: 0.7, pull: 15 },

@@ -46,6 +46,7 @@ export type GameEvent =
   | { e: 'trigger'; id: string; toast?: string; tutorial?: string; scene?: string }
   | { e: 'puzzle'; id: string; kind: 'press' | 'wrong' | 'solved'; x: number; z: number; step: number }
   | { e: 'encounter'; id: string; state: 'start' | 'wave' | 'clear' }
+  | { e: 'trial'; mode: 'rush' | 'survival'; state: 'wave' | 'clear' | 'done'; n: number }
   | { e: 'trap'; x: number; z: number; type: string }
   | { e: 'bossStart'; id: number; type: string }
   | { e: 'bossPhase'; id: number; type: string; phase: number; line?: string }

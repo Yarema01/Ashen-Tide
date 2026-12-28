@@ -194,7 +194,7 @@ function chase(w: World, e: Enemy, dt: number, d: number, sees: boolean): void {
   // Close in when ready to strike, otherwise hold a respectful distance.
   let [near, far] = def.hold;
   if (e.wait <= 0 && token) {
-    const reach = Math.max(...usable(e).map((m) => (e.cooldowns[m.id] > 0 ? 0 : m.max)), 0);
+    const reach = Math.max(...usable(w, e).map((m) => (e.cooldowns[m.id] > 0 ? 0 : m.max)), 0);
     if (reach > 0) {
       far = Math.min(far, reach * 0.85);
       near = Math.min(near, far * 0.6);
@@ -240,14 +240,16 @@ function chase(w: World, e: Enemy, dt: number, d: number, sees: boolean): void {
   }
 }
 
-function usable(e: Enemy): EnemyMove[] {
+function usable(w: World, e: Enemy): EnemyMove[] {
   const phase = e.def.boss?.phases[e.phase];
-  return phase ? e.def.moves.filter((m) => phase.moves.includes(m.id)) : e.def.moves;
+  // On later voyages the main bosses know one thing more, once they are angry.
+  const again = w.profile.cycle > 0 && e.phase > 0 ? e.def.boss?.again : undefined;
+  return phase ? e.def.moves.filter((m) => phase.moves.includes(m.id) || m.id === again) : e.def.moves;
 }
 
 function pickMove(w: World, e: Enemy, d: number): EnemyMove | null {
   const gap = d - w.player.r;
-  const list = usable(e).filter((m) => gap >= m.min && gap <= m.max && !(e.cooldowns[m.id] > 0) && canSummon(w, e, m));
+  const list = usable(w, e).filter((m) => gap >= m.min && gap <= m.max && !(e.cooldowns[m.id] > 0) && canSummon(w, e, m));
   let total = 0;
   for (const m of list) total += m.weight;
   if (total <= 0) return null;

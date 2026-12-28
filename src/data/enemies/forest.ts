@@ -60,7 +60,7 @@ export const FOREST_ENEMIES: EnemyDef[] = [
     sight: 40, leash: 99, ai: 'boss', hold: [3, 5], pace: [0.6, 1.2],
     resist: { poison: 0.8, fire: -0.25 },
     boss: {
-      title: 'Root of the Wood', intro: 'So warm. So loud. Come closer, little lamp.', outro: 'The thorns let go of the lighthouse road.',
+      title: 'Root of the Wood', intro: 'So warm. So loud. Come closer, little lamp.', outro: 'The thorns let go of the lighthouse road.', again: 'bramble',
       phases: [
         { at: 1, walk: 0, moves: ['lash', 'vine', 'roots', 'rootfan', 'seeds', 'brood'] },
         { at: 0.58, moves: ['lashwalk', 'stampede', 'roots', 'pollen', 'seedstorm', 'quake', 'brood'], speed: 1.1, opener: 'pollen', line: 'You cut my roots. Then I will walk.' },
@@ -103,6 +103,8 @@ export const FOREST_ENEMIES: EnemyDef[] = [
           { windup: 0.4, active: 0.1, gap: 0.12, anim: 'spit', track: 5, spawn: [{ t: 'projectile', id: 'seed', count: 10, ring: true }] },
           { windup: 0.4, active: 0.1, anim: 'spit', track: 5, spawn: [{ t: 'projectile', id: 'seed', count: 10, ring: true }] },
         ] },
+      { id: 'bramble', min: 0, max: 30, cooldown: 14, weight: 3, recovery: 1.1, armored: true,
+        beats: [{ windup: 1, active: 0.2, gap: 1.2, anim: 'pound', spawn: [{ t: 'hazard', id: 'root', pattern: 'ring', count: 10, stagger: 0.07, dist: 4.4 }, { t: 'hazard', id: 'root', pattern: 'ring', count: 14, stagger: 0.05, dist: 8, delay: 0.7 }], shake: 0.5, sound: 'rumble' }] },
       { id: 'quake', min: 0, max: 9, cooldown: 9, weight: 2.5, recovery: 1.2, armored: true,
         beats: [{ windup: 1, active: 0.16, anim: 'pound', shape: { t: 'circle', r: 3.4 }, dmg: 42, knock: 9, unblockable: true, shake: 0.6, spawn: [{ t: 'hazard', id: 'rootring', pattern: 'self' }] }] },
     ],

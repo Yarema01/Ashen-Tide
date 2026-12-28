@@ -35,7 +35,7 @@ function carryOut(p: Profile, id: string): void {
 
 describe('side quests', () => {
   it('only name things that exist', () => {
-    const npcs = LEVELS.village.npcs.map((n) => n.id);
+    const npcs = levels.flatMap((l) => l.npcs).map((n) => n.id);
     const story = ['metWarden', 'sealGiven', 'motherTold', ...levels.filter((l) => l.boss).map((l) => l.boss!.flag)];
     for (const q of quests) {
       expect(npcs).toContain(q.npc);
@@ -53,9 +53,9 @@ describe('side quests', () => {
 
   it('can all be taken, done and handed in, in story order', () => {
     const p = newProfile();
-    for (const f of ['metWarden', 'captain', 'sealGiven', 'mother', 'motherTold']) setFlag(p, f);
+    for (const f of ['metWarden', 'captain', 'sealGiven', 'mother', 'motherTold', 'yrsa', 'ilvane']) setFlag(p, f);
     for (let round = 0; round < quests.length; round++) {
-      for (const n of LEVELS.village.npcs) {
+      for (const n of levels.flatMap((l) => l.npcs)) {
         const next = questFor(p, n.id);
         if (!next) continue;
         expect(next.state).toBe('open');

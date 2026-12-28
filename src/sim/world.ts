@@ -2,6 +2,7 @@ import { BALANCE } from '../data/balance';
 import { ARMORS, ITEMS } from '../data/items';
 import { SKILL_NUMBERS } from '../data/skills';
 import { WEAPONS } from '../data/weapons';
+import { NEXT_VOYAGE, type TrialMode } from '../data/trials';
 import type { EncounterDef, HitShape, LevelDef, Loot } from '../data/types';
 import { angleTo, dist, Rng } from '../core/math';
 import { killEnemy } from './combat';
@@ -19,12 +20,15 @@ import { addCount, deriveStats, hasFlag, setFlag, type Profile, type Stats } fro
 import { isPlaced, questFound } from './quests';
 import { pushBack } from './skills';
 import { gainWeapon } from './trade';
+import { Trial } from './trial';
 
 export interface WorldOptions {
   /** Spawn name, lamp id or an exact position. */
   at?: string | { x: number; z: number; facing: number };
   seed?: number;
   difficulty?: { hp: number; dmg: number };
+  /** Starts a fight in Brannagh's pit. */
+  trial?: TrialMode;
 }
 
 export interface EncounterState {
@@ -37,6 +41,9 @@ export class World {
   readonly level: Level;
   readonly rng: Rng;
   readonly difficulty: { hp: number; dmg: number };
+  /** What enemies are worth: more on every voyage after the first. */
+  readonly worth = { xp: 1, gold: 1 };
+  readonly trial: Trial | null = null;
   readonly player: Player;
   readonly interactions: Interactions;
   stats: Stats;
@@ -73,7 +80,14 @@ export class World {
   ) {
     this.level = new Level(def);
     this.rng = new Rng(opt.seed ?? 1234567);
-    this.difficulty = opt.difficulty ?? { hp: 1, dmg: 1 };
+    this.difficulty = { hp: opt.difficulty?.hp ?? 1, dmg: opt.difficulty?.dmg ?? 1 };
+    if (profile.cycle > 0) {
+      const { more, regions } = NEXT_VOYAGE;
+      const r = regions[def.region];
+      this.difficulty.hp *= r.hp * (1 + more.hp * (profile.cycle - 1));
+      this.difficulty.dmg *= r.dmg * (1 + more.dmg * (profile.cycle - 1));
+      this.worth = { xp: r.xp, gold: r.gold };
+    }
     this.stats = deriveStats(profile);
     const at = this.locate(opt.at);
     this.player = this.createPlayer(at.x, at.z, at.facing);
@@ -87,6 +101,7 @@ export class World {
       b.facing = b.pfacing = angleTo(b.x, b.z, at.x, at.z);
       this.boss = { enemy: b, state: 'waiting' };
     }
+    if (opt.trial) this.trial = new Trial(this, opt.trial);
     if (profile.lost?.level === def.id) this.pickups.push(this.makePickup(profile.lost.x, profile.lost.z, { t: 'gold', n: profile.lost.gold }, true));
   }
 
@@ -234,6 +249,7 @@ export class World {
     this.updatePickups(dt);
     this.updateEncounters();
     this.updateBoss();
+    this.trial?.update(dt);
     this.interactions.update(dt, edt, inp);
     if (this.enemies.some((e) => e.state === 'dead' && e.t > 2.2 && !e.def.boss)) this.enemies = this.enemies.filter((e) => e.state !== 'dead' || e.t <= 2.2 || e.def.boss);
   }
@@ -494,13 +510,17 @@ export class World {
     const def = this.level.def.boss;
     if (!b || !def || b.state !== 'waiting' || this.player.state === 'dead') return;
     if (!insideShape(def.arena, this.player.x, this.player.z) || shapeDistance(def.arena, this.player.x, this.player.z) > -1.6) return;
-    b.state = 'fighting';
-    b.enemy.dormant = false;
-    b.enemy.state = 'phase';
-    b.enemy.invulnerable = true;
-    b.enemy.t = 0;
     this.sealDoors(def.doors, false);
-    this.emit({ e: 'bossStart', id: b.enemy.id, type: b.enemy.def.id });
+    this.startBoss(b.enemy);
+  }
+
+  startBoss(e: Enemy): void {
+    this.boss = { enemy: e, state: 'fighting' };
+    e.dormant = false;
+    e.state = 'phase';
+    e.invulnerable = true;
+    e.t = 0;
+    this.emit({ e: 'bossStart', id: e.id, type: e.def.id });
   }
 
   bossDown(e: Enemy): void {

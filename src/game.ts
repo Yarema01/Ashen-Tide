@@ -11,15 +11,18 @@ import { Input, type Action } from './input/input';
 import { ProceduralModels } from './render/models/procedural';
 import { GameView, QUALITY } from './render/view';
 import { DIFFICULTY, Saves, type Settings } from './save';
+import { newDeeds, rememberBosses } from './sim/deeds';
 import type { GameEvent } from './sim/events';
 import { idleInput, type PlayerInput } from './sim/input';
-import { hasFlag, newProfile, setFlag, type Profile } from './sim/profile';
-import { activeQuests, finishQuest, questFor, questProgress, startQuest } from './sim/quests';
+import { hasFlag, isFinished, newProfile, nextVoyage, setFlag, type Profile } from './sim/profile';
+import { activeQuests, finishQuest, isDone, questFor, questProgress, startQuest } from './sim/quests';
 import { World, type WorldOptions } from './sim/world';
 import { playEvent } from './sounds';
 import { rumbleFor } from './rumble';
 import { h, setText } from './ui/dom';
 import { Hud } from './ui/hud';
+import { icon } from './ui/icons';
+import { clock, pitScreen } from './ui/pit';
 import { MapView } from './ui/map';
 import { creditsScreen, noteScreen, pauseScreen, titleScreen } from './ui/menus';
 import { packScreen } from './ui/pack';
@@ -214,8 +217,9 @@ export class Game {
     if (this.exploreT <= 0) {
       this.exploreT = 0.3;
       this.map?.explored.reveal(spot.x, spot.z);
-      const o = objective(this.profile, w.level.def.id);
-      this.hud.objective(o.title, o.text, activeQuests(this.profile).map((q) => {
+      this.checkDeeds();
+      const o = this.trialGoal(w) ?? objective(this.profile, w.level.def.id);
+      this.hud.objective(o.title, o.text, w.trial ? [] : activeQuests(this.profile).map((q) => {
         const s = questProgress(this.profile, q);
         return { title: q.title, note: s.n >= s.of ? 'Ready' : `${s.n} / ${s.of}`, ready: s.n >= s.of };
       }));
@@ -226,6 +230,24 @@ export class Game {
     }
     this.saveT -= dt;
     if (this.saveT <= 0 && this.mode === 'play') this.save();
+  }
+
+  private checkDeeds(): void {
+    for (const d of newDeeds(this.profile)) {
+      const i = icon(d.icon, 20);
+      i.style.color = '#ffd890';
+      this.hud.push(i, tr('Achievement: {name}', { name: tr(d.name) }));
+      this.audio.play('solved', undefined, 0.5);
+      this.saveSoon();
+    }
+  }
+
+  /** What stands in place of the story goal during a fight in the pit. */
+  private trialGoal(w: World): { title: string; text: string } | null {
+    const t = w.trial;
+    if (!t) return null;
+    if (t.mode === 'rush') return { title: 'Boss rush', text: tr('Boss {n} of {all}. Time {time}.', { n: t.n, all: t.bosses.length, time: clock(t.time) }) };
+    return { title: tr('Wave {n}', { n: t.n }), text: t.best ? tr('Best: {n} waves', { n: Math.max(t.best, t.cleared) }) : 'Hold the sand for as long as you can.' };
   }
 
   private meter(dt: number): void {
@@ -273,7 +295,7 @@ export class Game {
   // ------------------------------------------------------------------ levels
 
   /** Fades out, builds the level and fades back in. */
-  async travel(level: string, at?: WorldOptions['at'], opt: { mode?: Mode; quiet?: boolean; keepBlack?: boolean } = {}): Promise<void> {
+  async travel(level: string, at?: WorldOptions['at'], opt: { mode?: Mode; quiet?: boolean; keepBlack?: boolean; trial?: WorldOptions['trial'] } = {}): Promise<void> {
     const def = LEVELS[level];
     if (!def) throw new Error(`Unknown level: ${level}`);
     if (this.mode === 'loading') return;
@@ -282,7 +304,7 @@ export class Game {
     this.hud.clear();
     await this.fade(1, this.world ? 0.35 : 0);
     const d = DIFFICULTY[this.settings.difficulty];
-    this.world = new World(def, this.profile, { at, seed: (Math.random() * 1e9) | 0, difficulty: d });
+    this.world = new World(def, this.profile, { at, seed: (Math.random() * 1e9) | 0, difficulty: d, trial: opt.trial });
     this.world.god = this.god;
     this.refused.clear();
     this.map = new MapView(this.world);
@@ -320,9 +342,13 @@ export class Game {
       return;
     }
     this.profile = p;
+    rememberBosses(p);
+    const earned = newDeeds(p).length;
     this.screens.clear();
     const known = LEVELS[p.home.level] ? p.home : { level: Object.keys(LEVELS)[0], lamp: '' };
-    void this.travel(known.level, known.lamp || 'start');
+    void this.travel(known.level, known.lamp || 'start').then(() => {
+      if (earned) this.hud.toast(tr('Achievements you had already earned: {n}', { n: earned }), 5);
+    });
   }
 
   /** Starts a voyage in the given slot, replacing what is there. */
@@ -330,6 +356,11 @@ export class Game {
     this.saves.use(slot);
     this.profile = newProfile();
     this.screens.clear();
+    this.begin();
+  }
+
+  /** Washes the hero ashore. */
+  private begin(): void {
     void (async () => {
       const first = LEVELS.shore ? 'shore' : 'arena';
       await this.travel(first, 'start', { mode: 'scene', quiet: true, keepBlack: true });
@@ -338,6 +369,17 @@ export class Game {
       this.hud.card(def.name, def.subtitle, 3.4);
       this.teach('move');
     })();
+  }
+
+  /** New Game+: the same hero, gear and skills, and the story from the beginning. */
+  sailAgain(): void {
+    if (!isFinished(this.profile)) return;
+    // The ending may have been reached a moment ago, and the new voyage forgets it.
+    newDeeds(this.profile);
+    this.map = null;
+    this.profile = nextVoyage(this.profile);
+    this.screens.clear();
+    this.begin();
   }
 
   save(): void {
@@ -437,8 +479,17 @@ export class Game {
       case 'bossPhase':
         if (e.line) hud.toast(e.line, 4);
         break;
+      case 'trial':
+        this.saveSoon();
+        if (e.state === 'wave') hud.toast(tr('Wave {n}', { n: e.n }), 1.8);
+        else if (e.state === 'done') void this.afterRush(w);
+        break;
       case 'bossDown':
         this.save();
+        if (w.trial) {
+          this.audio.track(w.level.def.music);
+          break;
+        }
         this.audio.track('');
         void this.afterBoss(e.type, w);
         break;
@@ -479,11 +530,33 @@ export class Game {
     if (this.world === w) this.audio.track(w.level.def.music);
   }
 
+  /** The last boss of a rush is down: shows the time, then opens the gate. */
+  private async afterRush(w: World): Promise<void> {
+    const t = w.trial!;
+    await wait(2.2);
+    if (this.world !== w || this.mode !== 'play') return;
+    const better = !t.best || t.time < t.best;
+    this.audio.play('solved');
+    this.hud.card(better ? 'A new best time' : 'Boss rush', better || !t.best ? clock(t.time) : tr('{time}, best {best}', { time: clock(t.time), best: clock(t.best) }), 4.5);
+    await wait(5);
+    if (this.world === w && this.mode === 'play' && !this.screens.open) await this.travel('gullrock', 'pit', { quiet: true });
+  }
+
   private async afterDeath(gold: number, w: World): Promise<void> {
     this.setMode('dead');
     this.audio.track('');
     this.save();
     await wait(1.1);
+    if (w.trial) {
+      const t = w.trial;
+      const text = t.mode === 'rush' ? tr('Boss {n} of {all}. Time {time}.', { n: t.n, all: t.bosses.length, time: clock(t.time) }) : tr(t.cleared > t.best ? 'Waves held: {n}. A new best.' : 'Waves held: {n}', { n: t.cleared });
+      this.hud.card('Brannagh rings the bell', text, 3);
+      await wait(3);
+      if (this.world !== w) return;
+      this.profile.flask.charges = this.profile.flask.max;
+      await this.travel('gullrock', 'pit', { quiet: true });
+      return;
+    }
     this.hud.card('The tide takes you', gold > 0 ? tr('{n} gold lies where you fell.', { n: gold }) : 'It gives you back.', 3, 'death');
     await wait(2.6);
     if (this.world !== w) return;
@@ -574,13 +647,13 @@ export class Game {
         this.screens.clear();
         go();
       };
-      this.screens.push(creditsScreen(this, kind, () => leave(() => void this.travel('village', 'yard')), () => leave(() => void this.toTitle())));
+      this.screens.push(creditsScreen(this, kind, () => leave(() => void this.travel('village', 'yard')), () => leave(() => void this.toTitle()), () => leave(() => this.sailAgain())));
     });
   }
 
   /** Opens the shop or lessons of someone who has them. */
   private shop(npc: string): boolean {
-    const make = { smith: smithScreen, alchemist: alchemistScreen, trainer: trainerScreen }[npc];
+    const make = { smith: smithScreen, alchemist: alchemistScreen, trainer: trainerScreen, brannagh: isDone(this.profile, 'wager') ? pitScreen : undefined }[npc];
     if (make) this.screens.push(make(this));
     return !!make;
   }

@@ -40,4 +40,9 @@ export const PROP_COLLIDERS: Record<string, Collider> = {
   thorns: { r: 0.8 },
   tower: { r: 4.7 },
   ribs: { r: 0.3 },
+  iceshard: { r: 0.6 },
+  snowpine: { r: 0.4 },
+  whaleskull: { w: 2.4, h: 4 },
+  coral: { r: 0.4 },
+  songpipe: { w: 1.8, h: 0.9 },
 };

@@ -104,6 +104,17 @@ export function newProfile(): Profile {
   };
 }
 
+/** New Game+: the story starts over, but everything the hero has and knows stays. */
+export function nextVoyage(p: Profile): Profile {
+  const kept = structuredClone(p);
+  const { keys, flags, lamps, notes, home, lost, quests, explored } = newProfile();
+  kept.flask.charges = kept.flask.max;
+  return { ...kept, keys, flags, lamps, notes, home, lost, quests, explored, cycle: p.cycle + 1 };
+}
+
+/** Whether the story was finished on this voyage. */
+export const isFinished = (p: Profile): boolean => p.flags.some((f) => f.startsWith('ending:'));
+
 export const hasFlag = (p: Profile, flag: string): boolean => p.flags.includes(flag);
 
 export function setFlag(p: Profile, flag: string): boolean {
@@ -150,6 +161,8 @@ export interface Stats {
   proc: number;
   /** Extra damage from behind. */
   backstab: number;
+  /** Extra damage against enemies at full health. */
+  opening: number;
 }
 
 export const weaponDamage = (item: WeaponItem): number => WEAPONS[item.id].damage * (1 + item.level * BALANCE.upgrade.damagePerLevel);
@@ -196,6 +209,7 @@ export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armo
     leech: t.leech ?? 0,
     proc: 1 + (t.proc ?? 0),
     backstab: SKILL_NUMBERS.opportunist * rank(p, 'opportunist'),
+    opening: SKILL_NUMBERS.packBond * rank(p, 'packBond'),
   };
 }
 
