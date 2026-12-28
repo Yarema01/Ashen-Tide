@@ -108,15 +108,16 @@ export class Dummy extends Creature {
 // ---------------------------------------------------------------- crab
 
 export class Crab extends Creature {
-  constructor(big = false) {
-    super(big ? 'crabBig' : 'crab', (b) => {
-      const shell = big ? 0x7c3f4e : 0xc4593c;
-      const dark = big ? 0x54303f : 0x8f3f2e;
-      const pale = big ? 0xb99a9a : 0xe2a67c;
+  constructor(big = false, ice = false) {
+    super(ice ? 'crabIce' : big ? 'crabBig' : 'crab', (b) => {
+      const shell = ice ? 0x7fa9bd : big ? 0x7c3f4e : 0xc4593c;
+      const dark = ice ? 0x4a6c80 : big ? 0x54303f : 0x8f3f2e;
+      const pale = ice ? 0xdcebf0 : big ? 0xb99a9a : 0xe2a67c;
       b.joint('body', null, 0, 0.42, 0);
       b.lump(0.56, 1, 0.05, 3, { color: shell, scale: [1.12, 0.52, 0.86], shade: 0.35 });
       b.lump(0.46, 1, 0.04, 5, { color: pale, at: [0, -0.1, 0.02], scale: [1.1, 0.4, 0.85] });
       for (let i = 0; i < 5; i++) b.cone(0.07, 0.17, 4, { color: dark, at: [(i - 2) * 0.2, 0.27 - Math.abs(i - 2) * 0.045, -0.1 - (i % 2) * 0.12], rot: [-0.3, 0, -(i - 2) * 0.2] });
+      if (ice) for (let i = 0; i < 6; i++) b.oct(0.11 + (i % 3) * 0.04, { color: 0xbfe8fa, at: [Math.sin(i * 2.1) * 0.3, 0.34, -0.08 + Math.cos(i * 2.1) * 0.2], scale: [0.6, 2, 0.6], rot: [Math.cos(i * 2.1) * 0.4, 0, -Math.sin(i * 2.1) * 0.5], glow: 0.25 });
       for (const x of [-0.14, 0.14]) {
         b.cyl(0.025, 0.03, 0.2, 5, { color: dark, at: [x, 0.2, 0.36], rot: [0.3, 0, -x] });
         b.ico(0.06, 0, { color: 0x1c1512, at: [x * 1.15, 0.31, 0.39] });

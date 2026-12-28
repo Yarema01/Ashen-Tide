@@ -38,7 +38,7 @@ export const SKILLS: Record<string, SkillDef> = {
   adrenaline: { id: 'adrenaline', tree: 'hunt', name: 'Adrenaline', desc: 'Putting an enemy to rest gives back stamina.', ranks: ['+12 stamina', '+24 stamina'], requires: 'opportunist', tier: 3, col: 0 },
   scavenger: { id: 'scavenger', tree: 'hunt', name: 'Scavenger', desc: 'You find more on the fallen.', ranks: ['+20% gold, +15% to find materials', '+40% gold, +30% to find materials'], requires: 'packBond', tier: 3, col: 2 },
   bladeFan: { id: 'bladeFan', tree: 'hunt', name: 'Blade Fan', desc: 'Throw a fan of knives. Up close all of them hit the same enemy.', ranks: ['5 knives, 50% damage each', '65% damage each', '7 knives, 75% damage each'], requires: 'tideHook', tier: 5, col: 1, active: { cooldown: 10, stamina: 20 } },
-  tempest: { id: 'tempest', tree: 'hunt', name: 'Tempest', desc: 'Lightning walks beside you and strikes one enemy after another.', ranks: ['6 strikes, 90% damage each', '7 strikes, 110% damage each', '8 strikes, 135% damage each'], tier: 6, col: 1, active: { cooldown: 22, stamina: 25 } },
+  tempest: { id: 'tempest', tree: 'hunt', name: 'Tempest', desc: 'Lightning walks beside you and strikes one enemy after another.', ranks: ['6 strikes, 90% damage each', '7 strikes, 110% damage each', '8 strikes, 135% damage each'], tier: 6, col: 0, active: { cooldown: 22, stamina: 25 } },
 };
 
 export const SKILL_NUMBERS = {

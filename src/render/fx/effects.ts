@@ -31,7 +31,9 @@ const STATUS_COLOR: Record<string, number> = { bleed: 0xe0404a, burn: 0xff8a3a, 
 const SPILL: Record<string, number> = {
   crab: 0xe2a67c, sailor: 0x7fd0c4, harpooner: 0x7fd0c4, bosun: 0x7fd0c4, captain: 0x6fe0d0,
   wolf: 0x9a2f33, archer: 0xa5c04a, thornling: 0xa5c04a, brute: 0xa5c04a, mother: 0xc0d85a,
-  shade: 0x8a78e0, lancer: 0x8a78e0, wisp: 0xc9b4ff, sentinel: 0xffb46a, keeper: 0xffc46a, dummy: 0xd9bd7c,
+  shade: 0x8a78e0, lancer: 0x8a78e0, wisp: 0xc9b4ff, sentinel: 0xffb46a, keeper: 0xffc46a,
+  rimecrab: 0xbfe8fa, whaleman: 0xbfe8fa, icehound: 0xbfe8fa, wight: 0xbfe8fa, yrsa: 0xc9f0ff,
+  acolyte: 0xc7a0ff, choirguard: 0xc7a0ff, templar: 0xe0c070, jelly: 0x8ff4ff, ilvane: 0xd9b8ff, dummy: 0xd9bd7c,
 };
 
 /** Turns sim events into particles, light, camera movement and numbers. */
@@ -342,6 +344,11 @@ export class Effects {
         up(26, 0xbff5ee, 0x4fa8b0);
         ps.emit(6, { x, y: 0.3, z, jitter: r * 0.5, dir: [0, 1, 0], spread: 0.7, speed: [0.8, 2.2], life: [0.4, 0.8], size: [0.3, 0.55], grow: 2, color: 0xe4fbf8, alpha: 0.4, shape: 2 });
         this.mark({ kind: 'ring', x, z, a: r * 1.1, b: 0.5, life: 0.35, color: 0xa8f0e8, power: 1.6, grow: true });
+        break;
+      case 'ice':
+        up(18, 0xdff6ff, 0x7fb8d8, { shape: 1, g: 16 });
+        up(8, 0xe9faff, 0xa9e4ff, { add: true, g: 6, s: [0.04, 0.1] });
+        this.mark({ kind: 'ring', x, z, a: r, b: 0.4, life: 0.35, color: 0xbfe8fa, power: 1.6, grow: true });
         break;
       case 'root':
         up(12, 0x6a5236, 0x4f6b3a, { shape: 1, g: 16 });

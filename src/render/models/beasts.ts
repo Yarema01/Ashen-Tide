@@ -13,11 +13,8 @@ const SIDES = [['L', 1], ['R', -1]] as const;
 // ---------------------------------------------------------------- wolf
 
 export class Wolf extends Creature {
-  constructor() {
-    super('wolf', (b) => {
-      const fur = 0x5c6474;
-      const dark = 0x3c4250;
-      const pale = 0x9aa3ab;
+  constructor(id = 'wolf', { fur, dark, pale, eye } = { fur: 0x5c6474, dark: 0x3c4250, pale: 0x9aa3ab, eye: 0xffc24a }) {
+    super(id, (b) => {
       b.joint('body', null, 0, 0.74, 0);
       b.box(0.38, 0.4, 0.72, { color: fur, at: [0, 0, -0.18], taper: [0.86, 1], shade: 0.3 });
       b.box(0.3, 0.16, 0.6, { color: pale, at: [0, -0.18, -0.12] });
@@ -31,7 +28,7 @@ export class Wolf extends Creature {
       b.box(0.07, 0.05, 0.05, { color: 0x1a1a1e, at: [0, 0.055, 0.47] });
       for (const x of [-1, 1]) {
         b.cone(0.07, 0.22, 4, { color: dark, at: [0.095 * x, 0.25, 0], rot: [-0.25, 0, -0.18 * x] });
-        b.box(0.05, 0.03, 0.02, { color: 0xffc24a, glow: 2.4, at: [0.085 * x, 0.085, 0.213], rot: [0, 0, 0.35 * x], jitter: 0, shade: 0 });
+        b.box(0.05, 0.03, 0.02, { color: eye, glow: 2.4, at: [0.085 * x, 0.085, 0.213], rot: [0, 0, 0.35 * x], jitter: 0, shade: 0 });
         b.cone(0.016, 0.07, 3, { color: 0xf0ead8, at: [0.05 * x, -0.075, 0.42], rot: [Math.PI, 0, 0] });
       }
       b.joint('jaw', 'head', 0, -0.05, 0.16);
@@ -270,33 +267,33 @@ export class Mother extends Creature {
 
 /** A scrap of the great lamp's light, wearing the shape of a cloak. */
 export class Wisp extends Creature {
-  constructor() {
-    super('wisp', (b) => {
+  constructor(id = 'wisp', c = { cloth: 0x4d4672, deep: 0x3b3660, skin: 0x5a5288, light: 0xc4a8ff, brass: 0xb08a4a, spark: 0xffd98a }) {
+    super(id, (b) => {
       b.joint('body', null, 0, 1.05, 0);
-      b.cone(0.4, 0.95, 7, { color: 0x4d4672, at: [0, 0.1, 0], shade: 0.35 });
-      b.cone(0.3, 0.7, 6, { color: 0x3b3660, at: [0, 0.18, -0.1], rot: [0.16, 0, 0] });
+      b.cone(0.4, 0.95, 7, { color: c.cloth, at: [0, 0.1, 0], shade: 0.35 });
+      b.cone(0.3, 0.7, 6, { color: c.deep, at: [0, 0.18, -0.1], rot: [0.16, 0, 0] });
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        b.cone(0.1, 0.42, 4, { color: i % 2 ? 0x4d4672 : 0x3b3660, at: [Math.sin(a) * 0.3, -0.5, Math.cos(a) * 0.3], rot: [Math.PI - Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25], sway: 0.2 });
+        b.cone(0.1, 0.42, 4, { color: i % 2 ? c.cloth : c.deep, at: [Math.sin(a) * 0.3, -0.5, Math.cos(a) * 0.3], rot: [Math.PI - Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25], sway: 0.2 });
       }
       b.joint('head', 'body', 0, 0.52, 0.02);
-      b.lump(0.24, 1, 0.05, 6, { color: 0x5a5288, scale: [0.95, 1, 0.95], at: [0, 0.04, -0.03] });
+      b.lump(0.24, 1, 0.05, 6, { color: c.skin, scale: [0.95, 1, 0.95], at: [0, 0.04, -0.03] });
       b.box(0.2, 0.2, 0.12, { color: 0x14121e, at: [0, 0.03, 0.16], jitter: 0 });
       for (const x of [-0.055, 0.055]) b.ico(0.035, 0, { color: 0xffe6a8, at: [x, 0.05, 0.23], glow: 4 });
-      b.cone(0.1, 0.26, 5, { color: 0x5a5288, at: [0, 0.24, -0.1], rot: [-0.7, 0, 0] });
+      b.cone(0.1, 0.26, 5, { color: c.skin, at: [0, 0.24, -0.1], rot: [-0.7, 0, 0] });
       b.joint('lamp', 'body', 0, -0.02, 0.36);
-      b.oct(0.15, { color: 0xc4a8ff, glow: 2.6, scale: [0.8, 1.3, 0.8] });
-      b.torus(0.17, 0.018, 8, { color: 0xb08a4a, rot: [Math.PI / 2, 0, 0] });
-      b.cone(0.09, 0.1, 5, { color: 0xb08a4a, at: [0, 0.24, 0] });
+      b.oct(0.15, { color: c.light, glow: 2.6, scale: [0.8, 1.3, 0.8] });
+      b.torus(0.17, 0.018, 8, { color: c.brass, rot: [Math.PI / 2, 0, 0] });
+      b.cone(0.09, 0.1, 5, { color: c.brass, at: [0, 0.24, 0] });
       for (const [n, sd] of SIDES) {
         b.joint(`arm${n}`, 'body', 0.27 * sd, 0.24, 0.05);
-        b.box(0.1, 0.12, 0.4, { color: 0x4d4672, at: [0, 0, 0.18], taper: [1.3, 1] });
-        b.box(0.05, 0.05, 0.16, { color: 0xc4a8ff, at: [0, 0, 0.42], glow: 1.4 });
+        b.box(0.1, 0.12, 0.4, { color: c.cloth, at: [0, 0, 0.18], taper: [1.3, 1] });
+        b.box(0.05, 0.05, 0.16, { color: c.light, at: [0, 0, 0.42], glow: 1.4 });
       }
       b.joint('ring', 'body', 0, 0, 0);
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2;
-        b.oct(0.07, { color: 0xffd98a, at: [Math.sin(a) * 0.72, Math.sin(a * 2) * 0.12, Math.cos(a) * 0.72], glow: 2, scale: [0.5, 1.4, 0.5] });
+        b.oct(0.07, { color: c.spark, at: [Math.sin(a) * 0.72, Math.sin(a * 2) * 0.12, Math.cos(a) * 0.72], glow: 2, scale: [0.5, 1.4, 0.5] });
       }
     }, 1.75, 1);
   }

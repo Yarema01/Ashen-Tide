@@ -8,6 +8,16 @@ const HERO: HumanoidSpec = {
   head: 'hero', coat: true, armor: 'light', scarf: 0xb9352c,
 };
 
+/** Ice that has grown over shoulders and back. */
+const frost: HumanoidSpec['extra'] = (b) => {
+  for (const [n, sd] of [['L', 1], ['R', -1]] as const) {
+    b.on(`arm${n}`);
+    for (let i = 0; i < 3; i++) b.oct(0.07 + i * 0.012, { color: 0xc4ecfa, at: [0.1 * sd, 0.1 + i * 0.03, -0.08 + i * 0.08], scale: [0.6, 2.1, 0.6], rot: [(i - 1) * 0.3, 0, -0.5 * sd], glow: 0.3 });
+  }
+  b.on('spine');
+  for (let i = 0; i < 4; i++) b.oct(0.08, { color: 0xc4ecfa, at: [(i - 1.5) * 0.12, 0.42 + (i % 2) * 0.08, -0.24], scale: [0.6, 2.4, 0.6], rot: [-0.7, 0, -(i - 1.5) * 0.3], glow: 0.3 });
+};
+
 const HUMANOIDS: Record<string, HumanoidSpec> = {
   sailor: {
     scale: 1, bulk: 1.05, stance: 'hunch', skin: 0x7fa39a, cloth: 0x8ea39d, cloth2: 0x3f5058, plate: 0x6d7a78, trim: 0x9a5b45,
@@ -82,6 +92,51 @@ const HUMANOIDS: Record<string, HumanoidSpec> = {
       }
     },
   },
+  // ---------------------------------------------------------------- the ice
+  whaleman: {
+    scale: 1.02, bulk: 1.12, stance: 'spear', skin: 0x9fc0cc, cloth: 0x6a7680, cloth2: 0x3f4a54, plate: 0x8fa4ae, trim: 0xd8d2bc,
+    head: 'hood', eyes: { color: 0x9fe8ff, glow: 2.8 }, coat: true, weaponR: 'whaler', extra: frost,
+  },
+  wight: {
+    scale: 1.42, bulk: 1.4, stance: 'great', skin: 0x86aebd, cloth: 0x4d6472, cloth2: 0x33444f, plate: 0x9fc4d2, trim: 0xe2f4fa,
+    head: 'knight', eyes: { color: 0x9ff0ff, glow: 3.4 }, armor: 'heavy', cape: 0x5d7684, weaponR: 'shadowgreat', extra: frost,
+  },
+  yrsa: {
+    scale: 1.4, bulk: 1.05, stance: 'spear', skin: 0xbcd4dc, cloth: 0xd8e2e4, cloth2: 0x5f7480, plate: 0x7f9aa8, trim: 0x3f8fb0,
+    head: 'trainer', hair: 0xf2f6f7, eyes: { color: 0x9ff0ff, glow: 3.6 }, coat: true, armor: 'medium', cape: 0xe6eef0, weaponR: 'icebreaker', weaponScale: 1.15, extra: frost,
+  },
+  // ---------------------------------------------------------------- the sunken city
+  acolyte: {
+    scale: 1, bulk: 0.88, stance: 'proud', skin: 0x7fa8b0, cloth: 0x4b3a78, cloth2: 0x2f2748, plate: 0x6fa0a4, trim: 0xc7a0ff,
+    head: 'hood', eyes: { color: 0xd9b8ff, glow: 3 }, coat: true, cape: 0x3b2d60,
+  },
+  choirguard: {
+    scale: 1.08, bulk: 1.16, stance: 'sword', skin: 0x24333c, cloth: 0x33285a, cloth2: 0x221c3a, plate: 0x5d8a90, trim: 0xc7a0ff,
+    head: 'knight', eyes: { color: 0xd9b8ff, glow: 3 }, armor: 'heavy', cape: 0x33285a, weaponR: 'shadowsword', shield: 'tower',
+  },
+  templar: {
+    scale: 1.46, bulk: 1.38, stance: 'great', skin: 0x24333c, cloth: 0x2b2350, cloth2: 0x1c1834, plate: 0x4f7c84, trim: 0xe0c070,
+    head: 'knight', eyes: { color: 0xffe0a0, glow: 3 }, armor: 'heavy', cape: 0x2b2350, weaponR: 'maelstrom',
+    extra: (b) => {
+      // A bell is chained across the chest.
+      b.on('spine');
+      b.cone(0.17, 0.26, 8, { color: 0xc9a24a, at: [0, 0.26, 0.26] });
+      b.torus(0.17, 0.02, 10, { color: 0xe0c070, at: [0, 0.13, 0.26], rot: [Math.PI / 2, 0, 0] });
+    },
+  },
+  ilvane: {
+    scale: 1.42, bulk: 0.92, stance: 'proud', skin: 0xa8c8cc, cloth: 0x6a4fa8, cloth2: 0x3b2d60, plate: 0x8fc0c0, trim: 0xe4ccff,
+    head: 'trainer', hair: 0x2c4c58, eyes: { color: 0xe4ccff, glow: 4 }, coat: true, armor: 'light', cape: 0x553d8c, weaponR: 'hollownote', weaponScale: 1.2,
+    extra: (b) => {
+      b.on('head');
+      for (let i = 0; i < 7; i++) {
+        const a = (i - 3) * 0.42;
+        b.cone(0.028, 0.26 - Math.abs(i - 3) * 0.03, 4, { color: 0xe4ccff, at: [Math.sin(a) * 0.17, 0.36, Math.cos(a) * 0.12 - 0.02], rot: [Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.4], glow: 1.6 });
+      }
+      b.on('spine');
+      for (const x of [-1, 1]) for (let i = 0; i < 3; i++) b.box(0.05, 0.42 - i * 0.08, 0.02, { color: i % 2 ? 0x8fc0c0 : 0xc7a0ff, at: [(0.28 + i * 0.1) * x, 0.5 + i * 0.04, -0.2], rot: [-0.4, 0, -(0.5 + i * 0.25) * x], glow: 0.7, sway: 0.15 });
+    },
+  },
   /** The Keeper once the fire has gone out of him. */
   halden: {
     scale: 1.12, bulk: 1, stance: 'proud', skin: 0xb79a80, cloth: 0x5c463a, cloth2: 0x3b3230, plate: 0x8a7d6a, trim: 0x9a7a48,
@@ -118,6 +173,12 @@ export class ProceduralModels implements ModelProvider {
         return new Crab(true);
       case 'wolf':
         return new Wolf();
+      case 'icehound':
+        return new Wolf('icehound', { fur: 0xb4c6d2, dark: 0x5d7c92, pale: 0xe9f2f5, eye: 0x7fe0ff });
+      case 'rimecrab':
+        return new Crab(false, true);
+      case 'jelly':
+        return new Wisp('jelly', { cloth: 0x3f8f98, deep: 0x2a6474, skin: 0x5fb6b8, light: 0x8ff4ff, brass: 0x3f7f8a, spark: 0xffa8e0 });
       case 'thornling':
         return new Thornling();
       case 'wisp':

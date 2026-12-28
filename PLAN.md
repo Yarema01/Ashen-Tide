@@ -47,7 +47,11 @@ Side content only: the main story and its balance stay as they are. New work is 
 
 - [x] E1 Lock-on, aim help, vibration, gamepad remapping, tabbed settings, three save slots
 - [x] E2 Harpoon style, 5 new weapons, 3 armours, Hunt skill tree, level cap 40
-- [x] E3 Forge: tempers, armour upgrades, smelting, new special orders (rules and menus; look at them once in the window)
+- [x] E3 Forge: tempers, armour upgrades, smelting, new special orders
+- State of E4 when work stopped: both enemy families and bosses exist (`src/data/enemies/ice.ts`, `deep.ts`) with models,
+  colours and sounds, but no place uses them yet and nobody has looked at them on screen. Next: Ukrainian for their names and
+  boss lines (the i18n test fails until then), themes, then the four levels, `yrsa`/`ilvane` flags, music.
+  `tools/window.mjs` (screenshots from the desktop window) is written but has not been run yet.
 - [ ] E4 Places: `gullrock` (hub, ferry from Saltmere jetty, needs flag `captain`), `reach` The White Reach (needs `mother`),
       `icehold` (boss Yrsa, flag `yrsa`), `vael` Vael, the Sunken City (boss Queen Ilvane, flag `ilvane`).
       Themes ice and sunken. Enemy families: ice (rime crab, frozen whaler, ice hound, frost wight) and deep (acolyte, choir guard, jelly, templar).
