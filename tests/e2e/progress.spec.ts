@@ -55,6 +55,24 @@ test('forging, skills and runes made in the menus survive a reload', async ({ pa
   expect(problems).toEqual([]);
 });
 
+test('"Save and quit to title" keeps the voyage for Continue', async ({ page }) => {
+  const problems = await open(page);
+  await jump(page, 'village');
+  await page.evaluate(() => {
+    window.ashen.profile.gold = 321;
+    // Continue starts at the last Tidelamp rested at.
+    window.ashen.profile.home = { level: 'village', lamp: 'square' };
+  });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Save and quit to title' }).click();
+  await page.waitForFunction(() => window.ashen.mode === 'title' && window.ashen.screens.open);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect.poll(() => page.evaluate(() => window.ashen.mode)).toBe('play');
+  const p = await page.evaluate(() => ({ at: window.ashen.world!.level.def.id, gold: window.ashen.profile.gold }));
+  expect(p).toEqual({ at: 'village', gold: 321 });
+  expect(problems).toEqual([]);
+});
+
 test('dying drops the gold, and it can be picked up again', async ({ page }) => {
   const problems = await open(page);
   await jump(page, 'shore');

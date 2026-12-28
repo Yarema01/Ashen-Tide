@@ -320,6 +320,8 @@ export class Game {
 
   async toTitle(): Promise<void> {
     this.screens.clear();
+    // Leave play first, or travel() would save the blank hero below over the voyage.
+    this.setMode('title');
     this.profile = newProfile();
     this.audio.track('title');
     const id = LEVELS.shore ? 'shore' : 'arena';
