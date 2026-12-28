@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ashen Tide - a single-player 2.5D action RPG that runs entirely in the browser.",
+  "description": "Ashen Tide - a single-player 2.5D action RPG for Windows and the browser.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
+    "desktop": "npm run build && electron desktop/main.mjs",
+    "desktop:build": "npm run build && node tools/desktop.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,9 +20,11 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "electron": "^45.8.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

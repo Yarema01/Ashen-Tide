@@ -1,16 +1,23 @@
 # Ashen Tide
 
-A single-player 2.5D action RPG that runs in the browser. A swordsman washes ashore on cursed islands where the great
+A single-player 2.5D action RPG for Windows that also runs in the browser. A swordsman washes ashore on cursed islands where the great
 lighthouse has gone dark. Go and light it.
 
 Everything you see and hear is made by code: no models, textures, sounds or music were downloaded.
 
 ## Play
 
-**The quick way:** open `dist/index.html` with a double-click. It is one file, needs no server and no internet connection.
+**As a Windows game:** open `release/Ashen Tide-win32-x64/Ashen Tide.exe`. It needs no browser, no internet and nothing
+installed. Keep the whole folder together; to move the game, move the folder. If `release` is missing, make it with
+`npm install` and then `npm run desktop:build`.
+
+It starts full screen. **F11** or **Alt+Enter** switches to a window, and it remembers which you used last. Progress is saved in
+`%APPDATA%\Ashen Tide`, separate from any browser save.
+
+**In a browser:** open `dist/index.html` with a double-click. It is one file, needs no server and no internet connection.
 If `dist` is missing, build it first (see below).
 
-Progress is saved in the browser, on that computer. The saved game stays with the browser and the address you opened,
+In a browser, progress is saved in that browser, on that computer. The saved game stays with the browser and the address you opened,
 so the double-clicked file and the development address each keep their own.
 
 **From the source** (needs [Node.js](https://nodejs.org) 22.12 or newer):
@@ -22,7 +29,7 @@ npm run dev
 
 Then open the address it prints. To make the single file again: `npm run build`.
 
-You need a browser with WebGL 2 and hardware acceleration switched on.
+For the browser version you need one with WebGL 2 and hardware acceleration switched on.
 
 ## Controls
 
@@ -80,12 +87,16 @@ npm run test:e2e
 drives the installed Google Chrome. After a build, `node tools/file-check.mjs` opens `dist/index.html` from disk and
 checks that a save survives a restart.
 
+`npm run desktop` opens the desktop window without packing it. After `npm run desktop:build`, `node tools/desktop-check.mjs`
+runs the packed game and checks full screen, sound, quitting and saving.
+
 | Folder | What is in it |
 |---|---|
 | `src/data` | Enemies, items, skills, levels and story, as plain data |
 | `src/sim` | Game rules. No drawing and no browser code |
 | `src/render` | Drawing, animation, effects |
 | `src/audio`, `src/ui`, `src/input` | Sound, menus, controls |
+| `desktop` | The Windows window around the game (Electron) |
 | `tests`, `tools` | Tests, balance runs and screenshot tools |
 
 **Swapping in better models:** all characters go through the `ModelProvider` interface in

@@ -1,3 +1,4 @@
+import { desktop } from './desktop';
 import { AudioEngine } from './audio/audio';
 import { BALANCE } from './data/balance';
 import { LEVELS } from './data/levels';
@@ -84,6 +85,8 @@ export class Game {
   auto = false;
 
   async start(): Promise<void> {
+    // The desktop window allows sound from the start; a browser waits for a click.
+    if (desktop) this.audio.unlock();
     await this.toTitle();
     this.last = performance.now();
     requestAnimationFrame((t) => this.frame(t));
@@ -587,6 +590,8 @@ export class Game {
   }
 
   async toggleFullscreen(): Promise<void> {
+    // The window's own full screen, because Esc would leave the browser kind instead of pausing.
+    if (desktop) return desktop.toggleFullscreen();
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();

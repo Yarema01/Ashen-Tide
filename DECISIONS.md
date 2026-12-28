@@ -20,3 +20,4 @@ Choices made without asking, with the reason for each.
 | 14 | The Keeper's last phase darkens the room instead of only speeding him up | The fight changes shape: the warnings and the turning beams become the light you read by |
 | 15 | After an ending the hero wakes in Saltmere and the isles stay open | Finishing the story should not end the save |
 | 16 | Shapes are kept between levels only if marked as shared; everything else is freed on leaving | Long sessions do not slowly fill graphics memory. A browser test guards it |
+| 17 | The Windows version is the same page in an Electron window | Same game and same Chromium drawing on every PC, at the price of a large folder |

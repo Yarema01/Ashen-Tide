@@ -1,6 +1,7 @@
 import { DEFAULT_BINDINGS, keyName, type Action, type MenuKey } from '../input/input';
 import { DIFFICULTY, type DifficultyName, type QualityName, type Settings } from '../save';
 import { ENDINGS } from '../data/story';
+import { desktop } from '../desktop';
 import type { Game } from '../game';
 import { h } from './dom';
 import type { Screen } from './screens';
@@ -16,6 +17,7 @@ export function titleScreen(g: Game): Screen {
   if (save) list.push(['Continue', () => g.continueGame(), { first: true }]);
   list.push(['New voyage', () => (save ? g.screens.push(confirmScreen(g, 'Start over?', 'Your saved voyage will be replaced as soon as the new one begins.', 'Start a new voyage', () => g.newGame())) : g.newGame())]);
   list.push(['Settings', () => g.screens.push(settingsScreen(g))], ['How to play', () => g.screens.push(helpScreen(g))]);
+  if (desktop) list.push(['Quit game', () => desktop?.quit()]);
   const place = save ? `Level ${save.level}, ${formatTime(save.stats.time)} played.` : 'Headphones suit it. So does a gamepad.';
   return {
     escape: false,
