@@ -45,6 +45,8 @@ export const runeColor = (e: string): string => ({ fire: '#ff8a4a', frost: '#9ad
 
 /** In-game overlay. Writes to the DOM only when a value changes. */
 export class Hud {
+  private lines: { id: string; n: number; el: HTMLElement }[] = [];
+  private ages = 0;
   readonly root: HTMLElement;
   private readonly hp = h('i.fill');
   private readonly hpGhost = h('i.ghost');
@@ -304,15 +306,34 @@ export class Hud {
     const d = lootLabel(l);
     const i = icon(d.icon, 20);
     i.style.color = d.color;
-    this.push(i, d.text);
+    // Several of the same thing in a row share one line.
+    const n = l.t === 'mat' || l.t === 'item' ? l.n : 0;
+    const old = n ? this.lines.find((o) => o.id === (l as { id: string }).id && o.el.isConnected) : undefined;
+    if (old) {
+      old.n += n;
+      old.el.lastChild!.textContent = lootLabel({ ...l, n: old.n } as Loot).text;
+      this.age(old.el);
+      return;
+    }
+    const el = this.push(i, d.text);
+    if (n) this.lines = [...this.lines.filter((o) => o.el.isConnected), { id: (l as { id: string }).id, n, el }];
   }
 
-  push(i: SVGElement, text: string): void {
+  push(i: SVGElement, text: string): HTMLElement {
     const el = h('div', i, text);
     this.feed.append(el);
     while (this.feed.children.length > 7) this.feed.firstElementChild!.remove();
-    setTimeout(() => el.classList.add('old'), 3600);
-    setTimeout(() => el.remove(), 4200);
+    this.age(el);
+    return el;
+  }
+
+  /** Fades a line out after a while; starts over when it is called again. */
+  private age(el: HTMLElement): void {
+    el.classList.remove('old');
+    const mark = String((this.ages = this.ages + 1));
+    el.dataset.age = mark;
+    setTimeout(() => el.dataset.age === mark && el.classList.add('old'), 3600);
+    setTimeout(() => el.dataset.age === mark && el.remove(), 4200);
   }
 
   clear(): void {

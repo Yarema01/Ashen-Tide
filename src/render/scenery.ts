@@ -2,34 +2,10 @@ import * as THREE from 'three';
 import { hash2 } from '../core/math';
 import type { LevelStatic, PlacedProp } from '../sim/level';
 import { Builder } from './geo';
-import { sceneryMaterial, type LitOptions } from './materials';
+import { sceneryMaterial } from './materials';
+import { IRON, ROCK, SOLID, TALL, WOOD, WOOD_DARK, WOOD_PALE, type PropLight, type PropModel } from './prop';
+import { PLACE_PROPS } from './props-places';
 import { groundHeight } from './terrain';
-
-export interface PropLight {
-  color: number;
-  intensity: number;
-  range: number;
-  y: number;
-  flicker?: number;
-}
-
-interface PropModel {
-  build(b: Builder, variant: number): void;
-  variants?: number;
-  mat?: LitOptions;
-  light?: PropLight;
-  shadow?: boolean;
-  /** Emits this kind of particle while on screen. */
-  emit?: 'flame' | 'smoke' | 'motes';
-}
-
-const WOOD = 0x7a5a3c;
-const WOOD_DARK = 0x54402c;
-const WOOD_PALE = 0xa58c6a;
-const IRON = 0x4a4f55;
-const ROCK = 0x6d7377;
-const TALL: LitOptions = { occlude: true, wind: true };
-const SOLID: LitOptions = { occlude: true };
 
 export const PROPS: Record<string, PropModel> = {
   // ---------------------------------------------------------------- ground cover
@@ -162,6 +138,16 @@ export const PROPS: Record<string, PropModel> = {
       b.torus(0.4, 0.05, 8, { color: 0x9b8258, at: [0, 0.8, 0], rot: [Math.PI / 2, 0, 0] });
     },
   },
+  post: {
+    mat: SOLID,
+    build(b) {
+      b.cyl(0.62, 0.7, 4.2, 9, { color: 0x6d4e33, at: [0, 2.1, 0], shade: 0.4 });
+      b.cyl(0.95, 1.05, 0.3, 9, { color: WOOD_DARK, at: [0, 0.15, 0] });
+      for (const y of [0.9, 2.3, 3.5]) b.cyl(0.73, 0.73, 0.14, 9, { color: IRON, at: [0, y, 0] });
+      b.torus(0.78, 0.07, 9, { color: 0xa88f60, at: [0, 1.4, 0], rot: [Math.PI / 2, 0, 0] });
+      b.torus(0.78, 0.07, 9, { color: 0xa88f60, at: [0, 1.54, 0], rot: [Math.PI / 2 + 0.06, 0, 0] });
+    },
+  },
   hull: {
     mat: SOLID,
     build(b) {
@@ -242,6 +228,8 @@ export const PROPS: Record<string, PropModel> = {
     },
   },
 };
+
+Object.assign(PROPS, PLACE_PROPS);
 
 function crate(b: Builder, x: number, y: number, z: number, s: number, rot: number): void {
   b.box(0.94 * s, 0.94 * s, 0.94 * s, { color: 0x8b6b47, at: [x, y + 0.48 * s, z], rot: [0, rot, 0], shade: 0.35 });

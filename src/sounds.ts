@@ -1,3 +1,4 @@
+import { PROJECTILES } from './data/enemies';
 import type { AudioEngine } from './audio/audio';
 import type { GameEvent } from './sim/events';
 import type { World } from './sim/world';
@@ -40,7 +41,11 @@ export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
       a.play(e.sound ?? (e.danger ? 'danger' : 'windup'), e, e.danger ? 0.9 : 0.8);
       break;
     case 'enemyStrike': a.play(e.sound ?? (e.shake > 0.3 ? 'slam' : 'enemySwing'), e, 0.8); break;
-    case 'shoot': a.play(e.kind === 'bullet' ? 'gun' : e.kind === 'wave' ? 'waveSlash' : e.kind === 'orb' ? 'shadow' : 'shoot', e); break;
+    case 'shoot': {
+      const m = PROJECTILES[e.kind]?.model;
+      a.play(m === 'bullet' ? 'gun' : m === 'wave' ? 'waveSlash' : m === 'orb' ? 'shadow' : 'shoot', e);
+      break;
+    }
     case 'land': a.play('stepHard', e, 0.8); break;
     case 'hazard': a.play(HAZARD[e.look] ?? 'slam', e, e.shake > 0.2 ? 1 : 0.7); break;
     case 'playerHit': a.play('hurt'); break;

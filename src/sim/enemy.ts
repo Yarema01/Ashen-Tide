@@ -401,7 +401,7 @@ export interface Telegraph {
 export function telegraphOf(e: Enemy): Telegraph | null {
   if (e.state !== 'attack' || !e.move) return null;
   const b = e.move.beats[e.beat];
-  if (!b.shape || !b.dmg || e.beatPhase === 'gap') return null;
+  if (!b.shape || (!b.dmg && !b.spawn) || e.beatPhase === 'gap') return null;
   const leap = b.move?.kind === 'leap';
   const total = b.windup + (leap ? b.active * 0.82 : 0);
   const passed = e.beatPhase === 'windup' ? e.bt : b.windup + e.bt;

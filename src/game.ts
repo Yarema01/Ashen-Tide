@@ -2,6 +2,7 @@ import { AudioEngine } from './audio/audio';
 import { BALANCE } from './data/balance';
 import { LEVELS } from './data/levels';
 import { objective, SCENES, TALK, TUTORIALS } from './data/story';
+import { Bot, GOOD } from './debug/bot';
 import { debugScreen, outfit } from './debug/debug';
 import { Input, type Action } from './input/input';
 import { ProceduralModels } from './render/models/procedural';
@@ -38,6 +39,9 @@ export class Game {
   map: MapView | null = null;
   mode: Mode = 'title';
   god = false;
+  /** When on, the bot plays instead of the player. Switched from the debug menu. */
+  autoplay = false;
+  private bot: Bot | null = null;
   private last = 0;
   private acc = 0;
   private saveT = 0;
@@ -96,7 +100,7 @@ export class Game {
     for (let i = 0; i < n && this.world === w; i++) {
       const inp = { ...idleInput(), aim: w.player.facing, aimed: true, ...input };
       if (i > 0) Object.assign(inp, { light: false, heavy: false, dodge: false, interact: false, potion: false, tonic: false, swap: false, skill: 0 });
-      w.step(BALANCE.step, inp);
+      w.step(BALANCE.step, this.botInput(w) ?? inp);
       const events = w.drain();
       this.view.react(events);
       for (const e of events) this.handle(e, w);
@@ -105,6 +109,17 @@ export class Game {
     }
     if (this.world === w) this.updateHud(w, seconds);
     this.view.render();
+  }
+
+  /** Input for one step: from the bot when it is switched on, otherwise from the player. */
+  private botInput(w: World): PlayerInput | null {
+    if (!this.autoplay || this.mode !== 'play') return null;
+    if (this.bot?.w !== w) {
+      this.bot = new Bot(w, GOOD, (w.time * 1000) | 0);
+      const onward = w.level.def.exits.filter((e) => !e.requires || hasFlag(this.profile, e.requires));
+      this.bot.leaveBy = onward[onward.length - 1]?.id ?? null;
+    }
+    return this.bot.think(BALANCE.step);
   }
 
   private frame(now: number): void {
@@ -135,7 +150,7 @@ export class Game {
       while (this.acc >= BALANCE.step && n < 14) {
         this.acc -= BALANCE.step;
         n++;
-        w.step(BALANCE.step, this.input.read(w.player, cursor));
+        w.step(BALANCE.step, this.botInput(w) ?? this.input.read(w.player, cursor));
         this.input.consume();
       }
       if (n === 14) this.acc = 0;

@@ -11,3 +11,4 @@ Choices made without asking, with the reason for each.
 | 5 | The production build is one `index.html` that opens by double-click | "No server" taken literally; browsers block module scripts on `file://` |
 | 6 | Playwright drives the installed Chrome | No browser download, and it uses the real GPU |
 | 7 | Isometric camera: 45° yaw, 50° pitch, narrow 30° lens | Reads as 2.5D and shows two sides of every object |
+| 8 | A bot plays every level headlessly through the normal input record | Proves each region can be finished after every change, and gives numbers for balance |

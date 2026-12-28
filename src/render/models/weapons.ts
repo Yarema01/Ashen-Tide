@@ -73,6 +73,11 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       b.cone(0.07, 0.3, 4, { color: 0x9aa5a6, at: [0, 0, 1.33], rot: [Math.PI / 2, 0, 0] });
       b.cone(0.035, 0.16, 3, { color: 0x9aa5a6, at: [0.05, 0, 1.18], rot: [-Math.PI / 2, 0, 0.5] });
       return { base: [0, 0, 0.9], tip: [0, 0, 1.45] };
+    case 'pistol':
+      b.box(0.06, 0.16, 0.08, { color: 0x5a3b26, at: [0, -0.02, -0.02], rot: [0.5, 0, 0] });
+      b.box(0.06, 0.07, 0.34, { color: 0x5a3b26, at: [0, 0.07, 0.17] });
+      b.cyl(0.032, 0.04, 0.4, 6, { color: 0x9a8a5a, at: [0, 0.11, 0.24], rot: [Math.PI / 2, 0, 0] });
+      return { base: [0, 0.1, 0.1], tip: [0, 0.1, 0.45] };
     default:
       throw new Error(`Unknown weapon model: ${id}`);
   }

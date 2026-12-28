@@ -109,5 +109,27 @@ export const CLIPS: Record<string, Clip> = {
     snap: 'in', trail: 1,
   },
 };
+Object.assign(CLIPS, {
+  throw: {
+    wind: { ...stepR, spine: [-0.15, -1, 0], head: [0, 0.85, 0], armR: [-2.5, -0.7, 0], foreR: [-0.9, 0, 0], handR: [1.9, 0, 0], armL: [-1.5, 0.5, 0], foreL: [-0.1, 0, 0], shift: [0, 0, -0.14] },
+    strike: { ...stepL, spine: [0.5, 0.7, 0], head: [-0.2, -0.5, 0], armR: [-1.2, 0.4, 0], foreR: [-0.1, 0, 0], handR: [1.2, 0, 0], armL: [0.6, 0, 0.4], foreL: [-0.5, 0, 0], shift: [0, -0.12, 0.2] },
+    snap: 'out', trail: 0,
+  },
+  pistol: {
+    wind: { ...stepL, spine: [0, 0.75, 0], head: [0, -0.7, 0], armL: [-1.55, -0.75, 0], foreL: [0, 0, 0], handL: [0, 0, 0], armR: [0.3, 0, -0.5], foreR: [-0.5, 0, 0], handR: [1.4, 0, 0] },
+    strike: { ...stepL, spine: [-0.12, 0.7, 0], head: [0, -0.6, 0], armL: [-2.1, -0.75, 0], foreL: [-0.2, 0, 0], armR: [0.3, 0, -0.6], foreR: [-0.5, 0, 0], handR: [1.4, 0, 0], shift: [0, 0, -0.12] },
+    snap: 'out', trail: 0,
+  },
+  bash: {
+    wind: { ...stepR, spine: [0.15, 0.7, 0], head: [0, -0.6, 0], armL: [-0.6, 0.5, 0], foreL: [-1.6, 0, 0], armR: [0.3, 0, -0.4], foreR: [-0.9, 0, 0], shift: [0, -0.14, -0.15] },
+    strike: { ...stepL, spine: [0.4, -0.5, 0], head: [-0.2, 0.4, 0], armL: [-1.4, 0.1, 0], foreL: [-0.6, 0, 0], armR: [0.6, 0, -0.5], foreR: [-0.7, 0, 0], shift: [0, -0.18, 0.25] },
+    snap: 'out', trail: 0,
+  },
+  raise: {
+    wind: { ...wide, spine: [-0.1, 0, 0], head: [0.1, 0, 0], armR: [-0.7, -0.5, -0.4], foreR: [-0.7, 0, 0], handR: [1, 0, 0], armL: [-0.7, 0.5, 0.4], foreL: [-0.7, 0, 0], shift: [0, -0.14, 0] },
+    strike: { ...wide, spine: [-0.35, 0, 0], head: [-0.3, 0, 0], armR: [-2.7, 0.2, -0.5], foreR: [-0.1, 0, 0], handR: [0.4, 0, 0], armL: [-2.7, -0.2, 0.5], foreL: [-0.1, 0, 0], shift: [0, 0.08, 0] },
+    snap: 'out', trail: 0,
+  },
+} satisfies Record<string, Clip>);
 /** Enemy move names that share a swing with the hero. */
-Object.assign(CLIPS, { chop: CLIPS.overhead, swipeR: CLIPS.slashR, swipeL: CLIPS.slashL });
+Object.assign(CLIPS, { chop: CLIPS.overhead, swipeR: CLIPS.slashR, swipeL: CLIPS.slashL, slam: CLIPS.greatSlam });

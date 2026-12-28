@@ -32,7 +32,7 @@ Key rules:
 ## Milestones
 
 - [x] M1 Camera, movement, longsword combat in a test arena
-- [ ] M2 Driftwood Shore and Wrecked Galleon, start to Drowned Captain
+- [x] M2 Driftwood Shore and Wrecked Galleon, start to Drowned Captain
 - [ ] M3 Inventory, forge, runes, skill trees, village, saving
 - [ ] M4 Twin blades and greatsword
 - [ ] M5 Whisper Forest and Root Hollow, Dark Lighthouse and Endless Stair, both endings

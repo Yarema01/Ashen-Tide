@@ -70,6 +70,7 @@ export function debugScreen(g: Game): Screen {
         act('Level up', () => { gainXp(g.profile, xpForLevel(g.profile.level) - g.profile.xp); w?.refreshStats(); }),
         act('All items', () => { giveAll(g); w?.refreshStats(); }),
         act('All skills', () => { learnAll(g); w?.refreshStats(); }),
+        act(`Play by itself: ${g.autoplay ? 'on' : 'off'}`, () => { g.autoplay = !g.autoplay; }),
         act('500 gold', () => { g.profile.gold += 500; }),
       ),
       h('h3', 'World'),

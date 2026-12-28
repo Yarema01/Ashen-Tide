@@ -16,7 +16,11 @@ page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problem
 page.on('pageerror', (e) => problems.push(`pageerror: ${e.stack ?? e}`.slice(0, 900)));
 const t0 = Date.now();
 await page.goto(process.env.URL ?? 'http://localhost:5173/');
-await page.waitForFunction(() => window.ashen && window.ashen.mode === 'title' && window.ashen.screens.open, null, { timeout: 25000 }).catch(() => problems.push('game never became ready'));
+await page.waitForFunction(() => window.ashen && window.ashen.mode === 'title' && window.ashen.screens.open, null, { timeout: 12000 }).catch(async () => {
+  console.log('GAME NEVER BECAME READY', problems.join('\n'));
+  await browser.close();
+  process.exit(1);
+});
 await page.evaluate(() => { window.ashen.auto = true; }).catch(() => {});
 console.log('ready after', Date.now() - t0, 'ms');
 const shot = (name) => page.screenshot({ path: `${out}/${name}.png` });

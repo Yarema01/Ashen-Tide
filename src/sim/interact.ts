@@ -321,6 +321,12 @@ export class Interactions {
     this.syncFlags();
   }
 
+  /** Whether a set of mirror directions would solve the puzzle. Changes nothing. */
+  wouldReach(id: string, dirs: Record<string, number>): boolean {
+    const s = this.puzzles.find((o) => o.def.id === id);
+    return !!s && this.traceBeam({ ...s, dirs });
+  }
+
   /** Follows the light from mirror to mirror. Returns true when it reaches the target. */
   private traceBeam(s: PuzzleState): boolean {
     const d = s.def;

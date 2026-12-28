@@ -86,7 +86,7 @@ export class Post {
           float vig = smoothstep(0.25, 1.05, length(c * vec2(uAspect * 0.62, 1.0)) * 1.45);
           col *= 1.0 - vig * (uVignette + 0.35 * uDeath + 0.25 * uTide);
           float pulse = 0.65 + 0.35 * sin(uTime * 5.0);
-          col = mix(col, vec3(0.55, 0.02, 0.02), vig * clamp(uHurt * 0.75 + uLow * 0.42 * pulse, 0.0, 0.85));
+          col = mix(col, vec3(0.55, 0.02, 0.02), vig * clamp(uHurt * 0.42 + uLow * 0.36 * pulse, 0.0, 0.6));
           col = mix(col, vec3(1.0, 0.97, 0.88), uWhite);
           col *= 1.0 - uFade;
           col = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, col));

@@ -472,7 +472,7 @@ export class GameView {
       const s = v.state;
       v.model.update(dt, s);
       const u = v.model.uniforms;
-      if (e.hurtT < 0.01) v.flash = 0.85;
+      if (e.hurtT < 0.01) v.flash = e.def.boss ? 0.45 : 0.7;
       v.flash = damp(v.flash, 0, 16, realDt);
       u.uFlash.value = v.flash;
       const tele = telegraphOf(e);

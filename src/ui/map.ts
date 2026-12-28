@@ -65,11 +65,20 @@ export class MapView {
   private readonly land: HTMLCanvasElement;
   private readonly sheet: HTMLCanvasElement;
   private drawn = -1;
+  /** Screen-space box of the walkable ground, in metres: x is world x - z, y is world x + z. */
+  private readonly box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
 
   constructor(private readonly w: World) {
     const def = w.level.def;
     this.explored = new Explored(def.size, w.profile.explored[def.id]);
     if (def.kind === 'village' || def.kind === 'arena') this.explored.reveal(def.size[0] / 2, def.size[1] / 2, 200);
+    for (let z = 0; z < def.size[1]; z++) for (let x = 0; x < def.size[0]; x++) if (w.level.base.sample(x, z) > 0) {
+      const b = this.box;
+      b.x0 = Math.min(b.x0, x - z);
+      b.x1 = Math.max(b.x1, x - z);
+      b.y0 = Math.min(b.y0, x + z);
+      b.y1 = Math.max(b.y1, x + z);
+    }
     this.land = this.paint();
     this.sheet = document.createElement('canvas');
     this.sheet.width = this.land.width;
@@ -217,15 +226,13 @@ export class MapView {
   full(c: HTMLCanvasElement, x: number, z: number, facing: number): void {
     const g = c.getContext('2d')!;
     const [sx, sz] = this.w.level.def.size;
-    const span = (sx + sz) * Math.SQRT1_2;
-    const scale = Math.min(c.width / span, c.height / span) * 0.98;
-    const k = scale * Math.SQRT1_2;
+    const b = this.box;
+    const k = Math.min((c.width - 140) / (b.x1 - b.x0), (c.height - 90) / (b.y1 - b.y0), 7);
+    const scale = k * Math.SQRT2;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, c.width, c.height);
-    const cx = sx / 2;
-    const cz = sz / 2;
-    const ox = c.width / 2 - (cx - cz) * k;
-    const oy = c.height / 2 - (cx + cz) * k;
+    const ox = c.width / 2 - ((b.x0 + b.x1) / 2) * k;
+    const oy = c.height / 2 + 8 - ((b.y0 + b.y1) / 2) * k;
     g.setTransform(k, k, -k, k, ox, oy);
     g.drawImage(this.current(), 0, 0, sx, sz);
     const upright = (wx: number, wz: number, draw: () => void): void => {

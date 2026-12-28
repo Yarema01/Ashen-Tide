@@ -16,6 +16,7 @@ export class Lights {
   private readonly dir = new THREE.Vector3();
   private flashT = 0;
   private flashPower = 0;
+  private lamps = 1;
   sources: LightSource[] = [];
 
   constructor() {
@@ -38,6 +39,7 @@ export class Lights {
   }
 
   setTheme(t: Theme): void {
+    this.lamps = t.lamps;
     this.hemi.color.set(t.hemi[0]);
     this.hemi.groundColor.set(t.hemi[1]);
     this.hemi.intensity = t.hemi[2];
@@ -79,7 +81,8 @@ export class Lights {
     this.sun.target.position.set(tx, 0, tz);
     this.sun.position.set(tx + this.dir.x * 45, this.dir.y * 45, tz + this.dir.z * 45);
     this.sun.target.updateMatrixWorld();
-    this.carry.position.set(x, 2.2, z);
+    // High and towards the camera, so it lights the floor around the player rather than their hair.
+    this.carry.position.set(x + 1.6, 4.6, z + 1.6);
 
     this.flashT -= dt;
     this.flashLight.intensity = damp(this.flashLight.intensity, this.flashT > 0 ? this.flashPower : 0, this.flashT > 0 ? 60 : 14, dt);
@@ -107,7 +110,7 @@ export class Lights {
       }
       p.light.position.set(s.x, s.y, s.z);
       const flick = s.flicker ? 1 + noise2(time * 8, s.x * 3.1, 4) * s.flicker : 1;
-      p.light.intensity = s.intensity * p.k * flick;
+      p.light.intensity = s.intensity * this.lamps * p.k * flick;
     }
   }
 }
