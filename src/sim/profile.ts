@@ -1,6 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { ARMORS } from '../data/items';
 import { SKILL_NUMBERS } from '../data/skills';
+import { mastery } from './mastery';
 import { ARMOR_GAIN, TEMPERS, type TemperDef } from '../data/shops';
 import { MOVESETS, WEAPONS } from '../data/weapons';
 import type { ArmorDef, Moveset, RuneDef, WeaponDef } from '../data/types';
@@ -176,7 +177,8 @@ export function armorDefense(p: Profile, id: string): number {
 /** Turns the save data into the numbers used in a fight. Pure, so menus can preview changes. */
 export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armorId: string = p.armor): Stats {
   const def = WEAPONS[weapon.id];
-  const moves = MOVESETS[def.kind];
+  const trained = mastery(p.skills, def.kind, MOVESETS[def.kind]);
+  const moves = trained.moves;
   const armor = ARMORS[armorId];
   const b = BALANCE.player;
   const lv = p.level - 1;
@@ -191,22 +193,22 @@ export function deriveStats(p: Profile, weapon: WeaponItem = heldWeapon(p), armo
     maxStamina: Math.round(b.stamina + lv * b.staminaPerLevel + 8 * rank(p, 'deepBreath')),
     staminaRegen: b.staminaRegen * armor.staminaRegen * (1 + 0.08 * rank(p, 'deepBreath')),
     damage: weaponDamage(weapon) * (1 + lv * b.damagePerLevel) * (1 + (t.damage ?? 0)),
-    crit: b.crit + def.crit + 0.04 * rank(p, 'keenEdge') + (t.crit ?? 0),
-    critDamage: b.critDamage + 0.15 * rank(p, 'cruelStrike'),
+    crit: b.crit + def.crit + 0.04 * rank(p, 'keenEdge') + (t.crit ?? 0) + trained.crit,
+    critDamage: b.critDamage + 0.15 * rank(p, 'cruelStrike') + trained.critDamage,
     defense: armorDefense(p, armorId),
     poise: b.poise + armor.poise,
-    speed: b.speed * armor.moveSpeed * moves.moveSpeed,
+    speed: b.speed * armor.moveSpeed * moves.moveSpeed * (1 + trained.speed),
     dodgeDistance: BALANCE.dodge.distance * armor.dodgeDistance,
     dodgeStamina: BALANCE.dodge.stamina * armor.dodgeStamina * (1 - 0.12 * rank(p, 'undertow')),
     blockStamina: moves.guard.stamina * (1 - 0.13 * rank(p, 'ironStance')) * (1 + (t.guard ?? 0)),
-    parryWindow: moves.guard.parry + 0.025 * rank(p, 'steadyHands') + (t.parry ?? 0),
+    parryWindow: moves.guard.parry + 0.025 * rank(p, 'steadyHands') + (t.parry ?? 0) + trained.parry,
     counterHeal: 0.05 * rank(p, 'mendingCounter'),
     comboStack: 0.04 * rank(p, 'momentum'),
     execute: rank(p, 'executioner') ? 0.35 : 0,
     flaskHeal: BALANCE.flask.heal + BALANCE.flask.healPerPotency * p.flask.potency,
     poiseDamage: 1 + (t.poise ?? 0),
     attackStamina: 1 + (t.stamina ?? 0),
-    leech: t.leech ?? 0,
+    leech: (t.leech ?? 0) + trained.leech,
     proc: 1 + (t.proc ?? 0),
     backstab: SKILL_NUMBERS.opportunist * rank(p, 'opportunist'),
     opening: SKILL_NUMBERS.packBond * rank(p, 'packBond'),

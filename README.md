@@ -70,6 +70,10 @@ play with a gamepad and hear nothing.
 | Twin blades | Fast. The heavy flurry opens bleeding wounds |
 | Greatsword | Slow. A fully charged slam shatters shields |
 | Harpoon | Long reach. Keeps enemies at a distance |
+| Spear | Quick jabs from far off. Hold the heavy attack to charge in |
+
+Each weapon type has its own skill tree (the fifth column on the Skills tab; the small buttons switch between weapons). Those
+skills work only while you hold that type of weapon. The pike is sold by the smith in Saltmere.
 
 The story takes you from Driftwood Shore and the Wrecked Galleon, through the village of Saltmere, to Whisper Forest and
 Root Hollow, and finally the Dark Lighthouse and the Endless Stair. There are two endings.

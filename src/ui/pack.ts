@@ -7,7 +7,7 @@ import { QUESTS } from '../data/quests';
 import { SKILLS, TREES } from '../data/skills';
 import { TEMPERS } from '../data/shops';
 import { BALANCE } from '../data/balance';
-import type { TreeId } from '../data/types';
+import type { TreeId, WeaponKind } from '../data/types';
 import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
 import { deriveStats, heldWeapon, rank, xpForLevel, type Profile, type WeaponItem } from '../sim/profile';
@@ -21,8 +21,8 @@ import { formatTime, noteScreen } from './menus';
 import type { Screen } from './screens';
 import { purse, row, stat, tabbedScreen, type Tab } from './tabs';
 
-const KIND = { longsword: 'Longsword', twin: 'Twin blades', great: 'Greatsword', harpoon: 'Harpoon' } as const;
-const PACE = { longsword: 'Balanced', twin: 'Very fast', great: 'Slow and heavy', harpoon: 'Long reach' } as const;
+const KIND = { longsword: 'Longsword', twin: 'Twin blades', great: 'Greatsword', harpoon: 'Harpoon', spear: 'Spear' } as const;
+const PACE = { longsword: 'Balanced', twin: 'Very fast', great: 'Slow and heavy', harpoon: 'Long reach', spear: 'Quick and long' } as const;
 export const weaponName = (w: WeaponItem): string => `${tr(WEAPONS[w.id].name)}${w.level ? ` +${w.level}` : ''}`;
 export const armorName = (p: Profile, id: string): string => `${tr(ARMORS[id].name)}${p.armorLevels[id] ? ` +${p.armorLevels[id]}` : ''}`;
 /** "1 point", "2 points". */
@@ -149,6 +149,8 @@ const ROW_OF: Record<number, number> = { 0: 0, 2: 1, 3: 2, 5: 3, 6: 3 };
 
 function skillsTab(g: Game): Tab {
   let sel = 'keenEdge';
+  /** Which weapon tree is on show. Starts on the weapon in hand. */
+  let kind: WeaponKind = WEAPONS[heldWeapon(g.profile).id].kind;
   return {
     id: 'skills', name: 'Skills', mark: () => g.profile.points > 0,
     draw(redraw) {
@@ -163,6 +165,10 @@ function skillsTab(g: Game): Tab {
         }).join('');
         const box = h('div.tree', { style: `--tone:${TREES[t].color}` },
           h('h3', TREES[t].name, h('small', points(spentIn(p, t)))), h('p', TREES[t].motto),
+          t in KIND ? h('div.kinds', (Object.keys(KIND) as WeaponKind[]).map((k) => h('button.btn.solid', {
+            'data-id': `t${k}`, class: k === t ? 'on' : '', title: KIND[k], 'aria-label': KIND[k],
+            onclick: () => { kind = k; sel = Object.values(SKILLS).find((s) => s.tree === k)!.id; redraw(); },
+          }, icon(k, 18)))) : null,
           h('div.nodes', h('div.lines', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>` }), list.map((s) => {
             const r = rank(p, s.id);
             const free = !skillBlock(p, s.id);
@@ -179,7 +185,7 @@ function skillsTab(g: Game): Tab {
                 sel = s.id;
                 redraw();
               },
-            }, icon(s.id, 30), h('span.pips', s.ranks.map((_, i) => h('i', { class: i < r ? 'on' : '' }))), key >= 0 ? h('kbd', g.keyFor(`skill${key + 1}`)) : null);
+            }, icon(s.icon ?? s.id, 30), h('span.pips', s.ranks.map((_, i) => h('i', { class: i < r ? 'on' : '' }))), key >= 0 ? h('kbd', g.keyFor(`skill${key + 1}`)) : null);
           })));
         return box;
       };
@@ -187,12 +193,12 @@ function skillsTab(g: Game): Tab {
       const r = rank(p, sel);
       const why = skillBlock(p, sel);
       const detail = h('div.skilldetail',
-        h('div', h('h2', s.name), h('p.lore', s.desc), s.active ? h('p.hint', tr('Active. {stamina} stamina, {cooldown} s to recharge.', { stamina: s.active.stamina, cooldown: s.active.cooldown })) : h('p.hint', 'Always on once learned.')),
+        h('div', h('h2', s.name), h('p.lore', s.desc), s.active ? h('p.hint', tr('Active. {stamina} stamina, {cooldown} s to recharge.', { stamina: s.active.stamina, cooldown: s.active.cooldown })) : h('p.hint', s.mod ? tr('Works only while you hold this weapon type: {kind}.', { kind: tr(KIND[s.tree as WeaponKind]) }) : tr('Always on once learned.'))),
         h('div.ranks', s.ranks.map((t, i) => h('div', { class: i < r ? 'on' : '' }, h('b', `${i + 1}`), t))),
         h('div.actions',
           h('button.btn.primary', { 'data-id': 'learn', disabled: !!why, onclick: () => { if (learn(p, sel)) { g.audio.play('levelUp', undefined, 0.6, 1.3); g.refresh(); redraw(); } } }, why ?? (r ? 'Improve' : 'Learn')),
           s.active && r ? h('div.assign', h('span', 'Put on'), [0, 1, 2].map((i) => h('button.btn.solid', { 'data-id': `k${i}`, class: p.slots[i] === sel ? 'on' : '', onclick: () => { assignSkill(p, sel, i); g.refresh(); redraw(); } }, g.keyFor(`skill${i + 1}`)))) : null));
-      return [h('div.trees', tree('blade'), tree('guard'), tree('tide'), tree('hunt')), detail];
+      return [h('div.trees', tree('blade'), tree('guard'), tree('tide'), tree('hunt'), tree(kind)), detail];
     },
   };
 }

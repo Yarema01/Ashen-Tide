@@ -251,7 +251,10 @@ input[type='range']::-moz-range-progress { height: 0.4em; border-radius: 0.2em; 
 .mat { display: flex; align-items: center; gap: 0.35em; padding: 0.3em 0.6em; border-color: rgba(190, 160, 100, 0.13); background: rgba(24, 40, 47, 0.45); font-variant-numeric: tabular-nums; }
 .mat.on { border-color: rgba(220, 184, 112, 0.6); }
 .page:has(.trees) { flex-direction: column; gap: 0.8em; }
-.trees { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; }
+.trees { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7em; }
+.tree .kinds { display: flex; justify-content: center; gap: 0.25em; margin: 0.3em 0 0.5em; }
+.tree .kinds .btn { padding: 0.2em 0.35em; }
+.tree .kinds .btn.on { color: var(--tone); box-shadow: inset 0 0 0 2px var(--tone); }
 .tree > p { min-height: 2.5em; }
 .tree { display: flex; flex-direction: column; min-height: 0; padding: 0.8em 0.6em 0.4em; border-radius: 0.4em; background: linear-gradient(color-mix(in srgb, var(--tone) 13%, transparent), rgba(16, 28, 34, 0.4) 40%); }
 .tree h3 { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0.5em; font-size: 1.35em; color: var(--tone); }

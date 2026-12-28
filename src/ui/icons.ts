@@ -24,6 +24,7 @@ const P: Record<string, string> = {
   lock: '<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>',
   skull: '<path d="M6 16c-3-5-1-12 6-12s9 7 6 12l-2 1v3H8v-3zM9.5 11.5h.01M14.5 11.5h.01M12 14v2"/>',
   lamp: '<path d="M9 8h6l1 9H8zM10 5h4M12 3v2M8 20h8M12 11v3"/>',
+  spear: '<path d="M4 20L15 9M21 3l-2 7-3-2-2-3zM7 15l2 2"/>',
   harpoon: '<path d="M4 20L17 7M20 4l-7 1.500M20 4l-1.500 7M20 4l-5 5M13 5.500l2 3.500 3.500 2"/>',
   gull: '<path d="M2 9c4-3 7-1 9 3 1-5 5-8 11-7-3 1-5 3-6 6-1 4-4 6-8 6 1-1 2-2 2-3-2-3-4-5-8-5z"/>',
   hound: '<path d="M4 9l3-5 3 3h4l3-3 3 5-2 7-4 4h-4l-4-4zM9 12h.01M15 12h.01M10.500 16h3"/>',

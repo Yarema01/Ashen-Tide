@@ -11,7 +11,7 @@ const WISH = ['keenEdge', 'keenEdge', 'whirlwind', 'steadyHands', 'deepBreath', 
 /** Spends what the profile holds the way a sensible player would. Used by the bot between levels. */
 export function shop(p: Profile, kind: WeaponKind = 'longsword'): void {
   for (let i = 0; i < 40 && p.points > 0; i++) {
-    const next = WISH.find((id) => !trade.skillBlock(p, id)) ?? Object.keys(SKILLS).find((id) => !trade.skillBlock(p, id));
+    const next = WISH.find((id) => !trade.skillBlock(p, id)) ?? Object.values(SKILLS).find((s) => (!s.mod || s.tree === kind) && !trade.skillBlock(p, s.id))?.id;
     if (!next || !trade.learn(p, next)) break;
   }
   const best = (): number => {
@@ -22,10 +22,10 @@ export function shop(p: Profile, kind: WeaponKind = 'longsword'): void {
     return found;
   };
   if (best() < 0) {
-    const plain = { longsword: 'longsword', twin: 'twinblades', great: 'greatsword', harpoon: 'whaler' }[kind];
+    const plain = { longsword: 'longsword', twin: 'twinblades', great: 'greatsword', harpoon: 'whaler', spear: 'pike' }[kind];
     if (kind !== 'great' || hasFlag(p, 'captain')) trade.buyWeapon(p, plain);
   }
-  for (const id of ['cutlass', 'thornfangs', 'lampbearer']) if (WEAPONS[id].kind === kind) trade.craft(p, id);
+  for (const id of ['cutlass', 'thornfangs', 'lampbearer', 'marlin']) if (WEAPONS[id].kind === kind) trade.craft(p, id);
   if (best() >= 0) trade.equipWeapon(p, best(), 0);
   p.hand = 0;
   const i = p.equipped[0];

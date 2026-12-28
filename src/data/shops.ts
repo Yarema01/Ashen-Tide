@@ -37,6 +37,7 @@ export const FORGE_PARTS: Record<WeaponKind, [string, string, string]> = {
   twin: ['sailcloth', 'thornwood', 'lampglass'],
   great: ['chitin', 'thornwood', 'shadesteel'],
   harpoon: ['sailcloth', 'fang', 'shadesteel'],
+  spear: ['chitin', 'thornwood', 'lampglass'],
 };
 
 /** A second rune fits once a weapon reaches this level. */
@@ -47,6 +48,7 @@ export const RECIPES: Record<string, { gold: number; mats: Record<string, number
   cutlass: { gold: 220, mats: { brineheart: 1, tideiron: 6 }, flag: 'captain' },
   thornfangs: { gold: 420, mats: { heartwood: 1, rootsilver: 6 }, flag: 'mother' },
   lampbearer: { gold: 760, mats: { lampglass: 8, ashsteel: 6 }, flag: 'mother' },
+  marlin: { gold: 640, mats: { heartwood: 1, rootsilver: 8, ashsteel: 4 }, flag: 'mother' },
   icebreaker: { gold: 700, mats: { rimeheart: 1, rimeiron: 8, whalebone: 6 }, flag: 'yrsa' },
   petrels: { gold: 620, mats: { whalebone: 10, rimeiron: 10, lampglass: 4 }, flag: 'yrsa' },
   hollownote: { gold: 900, mats: { choirbell: 1, blackpearl: 8, ashsteel: 6 }, flag: 'ilvane' },
@@ -94,6 +96,7 @@ export const SMITH_STOCK: { t: 'weapon' | 'armor'; id: string; flag?: string }[]
   { t: 'armor', id: 'wardenmail' },
   { t: 'armor', id: 'anchorplate', flag: 'captain' },
   { t: 'weapon', id: 'whaler' },
+  { t: 'weapon', id: 'pike' },
   { t: 'armor', id: 'petrelwrap', flag: 'mother' },
 ];
 

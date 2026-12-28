@@ -136,7 +136,7 @@ export class HumanoidAnimator {
         y = -0.18;
         break;
       case 'charge': {
-        const w = CLIPS.greatSlam.wind;
+        const w = this.stance === 'spear' ? CLIPS.thrust.wind : CLIPS.greatSlam.wind;
         const k = ease.outCubic(clamp01(s.t));
         for (const j of ['spine', 'head', 'armR', 'foreR', 'handR', 'armL', 'foreL'] as const) {
           const a = target[j] ?? ZERO;

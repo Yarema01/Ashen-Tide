@@ -9,7 +9,7 @@ export type HitShape =
 
 export type StatusId = 'bleed' | 'burn' | 'chill' | 'poison';
 export type RuneElement = 'fire' | 'frost' | 'poison' | 'lightning';
-export type WeaponKind = 'longsword' | 'twin' | 'great' | 'harpoon';
+export type WeaponKind = 'longsword' | 'twin' | 'great' | 'harpoon' | 'spear';
 
 export interface PlayerAttack {
   id: string;
@@ -246,7 +246,34 @@ export interface ConsumableDef {
 
 // ---------------------------------------------------------------- skills
 
-export type TreeId = 'blade' | 'guard' | 'tide' | 'hunt';
+export type TreeId = 'blade' | 'guard' | 'tide' | 'hunt' | WeaponKind;
+
+export type AttackSlot = 'light' | 'finisher' | 'heavy' | 'charged' | 'counter';
+
+/** What one rank of a weapon skill changes. Every number is per rank. */
+export interface WeaponMod {
+  /** Attacks changed by the fields up to `superArmor`. */
+  moves?: AttackSlot[];
+  /** Shares: 0.1 is 10% more. */
+  dmg?: number;
+  poise?: number;
+  reach?: number;
+  /** Share shaved off the pause after a swing. */
+  quicker?: number;
+  bleed?: number;
+  hits?: number;
+  /** Extra drag of a thrown weapon. */
+  pull?: number;
+  superArmor?: boolean;
+  /** The rest change the fighter while this weapon is held. */
+  crit?: number;
+  critDamage?: number;
+  parry?: number;
+  speed?: number;
+  leech?: number;
+  /** Share shaved off the time to charge a heavy attack. */
+  charge?: number;
+}
 
 export interface SkillDef {
   id: string;
@@ -261,6 +288,10 @@ export interface SkillDef {
   /** Grid column in the tree view, 0..2. */
   col: number;
   active?: { cooldown: number; stamina: number };
+  /** Picture, when it borrows one instead of having its own. */
+  icon?: string;
+  /** Weapon skills only: what they change. */
+  mod?: WeaponMod;
 }
 
 // ---------------------------------------------------------------- levels

@@ -261,7 +261,7 @@ class HumanoidModel implements ActorModel {
       this.rig.bones.handL.scale.setScalar(spec.weaponScale);
     }
     this.height = 1.8 * spec.scale;
-    const stance: Stance = gear ? (gear.kind === 'twin' ? 'twin' : gear.kind === 'great' ? 'great' : gear.kind === 'harpoon' ? 'spear' : 'sword') : spec.stance;
+    const stance: Stance = gear ? (gear.kind === 'twin' ? 'twin' : gear.kind === 'great' ? 'great' : gear.kind === 'harpoon' || gear.kind === 'spear' ? 'spear' : 'sword') : spec.stance;
     this.anim = new HumanoidAnimator(this.rig, stance, spec.scale > 1.2 ? 1.25 : 1);
   }
 

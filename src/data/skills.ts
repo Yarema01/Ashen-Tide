@@ -5,6 +5,12 @@ export const TREES: Record<TreeId, { name: string; motto: string; color: string 
   guard: { name: 'Guard', motto: 'Let them come.', color: '#d9b25a' },
   tide: { name: 'Tide', motto: 'Move like the water that spared you.', color: '#4fc0b8' },
   hunt: { name: 'Hunt', motto: 'Patience, then the throw.', color: '#9ab7e8' },
+  // One tree per weapon type. Its skills work only while that weapon is in your hand.
+  longsword: { name: 'Duelist', motto: 'Answer every blow.', color: '#c8d4dc' },
+  twin: { name: 'Gale', motto: 'Never stand still.', color: '#8fd08a' },
+  great: { name: 'Anchor', motto: 'One swing is enough.', color: '#e0904a' },
+  harpoon: { name: 'Whaler', motto: 'Nothing gets away.', color: '#6fb4e0' },
+  spear: { name: 'Pike', motto: 'Keep them at the point.', color: '#d68fc8' },
 };
 
 /** `tier` is the number of points that must already be in the tree. */
@@ -39,6 +45,31 @@ export const SKILLS: Record<string, SkillDef> = {
   scavenger: { id: 'scavenger', tree: 'hunt', name: 'Scavenger', desc: 'You find more on the fallen.', ranks: ['+20% gold, +15% to find materials', '+40% gold, +30% to find materials'], requires: 'packBond', tier: 3, col: 2 },
   bladeFan: { id: 'bladeFan', tree: 'hunt', name: 'Blade Fan', desc: 'Throw a fan of knives. Up close all of them hit the same enemy.', ranks: ['5 knives, 50% damage each', '65% damage each', '7 knives, 75% damage each'], requires: 'tideHook', tier: 5, col: 1, active: { cooldown: 10, stamina: 20 } },
   tempest: { id: 'tempest', tree: 'hunt', name: 'Tempest', desc: 'Lightning walks beside you and strikes one enemy after another.', ranks: ['6 strikes, 90% damage each', '7 strikes, 110% damage each', '8 strikes, 135% damage each'], tier: 6, col: 0, active: { cooldown: 22, stamina: 25 } },
+  // ---------------------------------------------------------------- Longsword
+  cleanCuts: { id: 'cleanCuts', tree: 'longsword', name: 'Clean Cuts', desc: 'The light combo cuts deeper.', ranks: ['+8% light damage', '+16% light damage', '+24% light damage'], tier: 0, col: 0, icon: 'keenEdge', mod: { moves: ['light', 'finisher'], dmg: 0.08 } },
+  duelGuard: { id: 'duelGuard', tree: 'longsword', name: 'Duelist Guard', desc: 'Widens the parry window further.', ranks: ['+0.02 s', '+0.04 s'], tier: 0, col: 2, icon: 'steadyHands', mod: { parry: 0.02 } },
+  riposte: { id: 'riposte', tree: 'longsword', name: 'Riposte', desc: 'The counter after a parry hits harder.', ranks: ['+15% counter damage', '+30% counter damage', '+45% counter damage'], tier: 2, col: 1, icon: 'shockParry', mod: { moves: ['counter'], dmg: 0.15 } },
+  longThrust: { id: 'longThrust', tree: 'longsword', name: 'Long Thrust', desc: 'The heavy thrust reaches further and hits harder.', ranks: ['+12% reach and damage', '+24% reach and damage'], requires: 'riposte', tier: 5, col: 1, icon: 'momentum', mod: { moves: ['heavy'], dmg: 0.12, reach: 0.12 } },
+  // ---------------------------------------------------------------- Twin blades
+  lightFeet: { id: 'lightFeet', tree: 'twin', name: 'Light Feet', desc: 'Walk faster.', ranks: ['+4% walking speed', '+8% walking speed', '+12% walking speed'], tier: 0, col: 0, icon: 'undertow', mod: { speed: 0.04 } },
+  serrated: { id: 'serrated', tree: 'twin', name: 'Serrated Edges', desc: 'Every light cut opens a wound that bleeds.', ranks: ['Light cuts add bleeding'], tier: 0, col: 2, icon: 'cruelStrike', mod: { moves: ['light'], bleed: 1 } },
+  longFlurry: { id: 'longFlurry', tree: 'twin', name: 'Endless Flurry', desc: 'The heavy flurry lands more cuts.', ranks: ['+2 cuts', '+4 cuts'], tier: 2, col: 1, icon: 'whirlwind', mod: { moves: ['heavy'], hits: 2 } },
+  redHarvest: { id: 'redHarvest', tree: 'twin', name: 'Red Harvest', desc: 'Part of the damage you do comes back as health.', ranks: ['3% of damage heals you', '6% of damage heals you'], requires: 'longFlurry', tier: 5, col: 1, icon: 'mendingCounter', mod: { leech: 0.03 } },
+  // ---------------------------------------------------------------- Greatsword
+  heavyHands: { id: 'heavyHands', tree: 'great', name: 'Heavy Hands', desc: 'Every swing breaks balance faster.', ranks: ['+12% balance damage', '+24% balance damage', '+36% balance damage'], tier: 0, col: 0, icon: 'ironStance', mod: { moves: ['light', 'finisher', 'heavy', 'charged', 'counter'], poise: 0.12 } },
+  quickRaise: { id: 'quickRaise', tree: 'great', name: 'Quick Raise', desc: 'The great slam charges sooner.', ranks: ['-12% charge time', '-24% charge time', '-36% charge time'], tier: 0, col: 2, icon: 'slackTide', mod: { charge: 0.12 } },
+  wideArc: { id: 'wideArc', tree: 'great', name: 'Wide Arc', desc: 'Every swing and slam reaches further.', ranks: ['+8% reach', '+16% reach'], tier: 2, col: 1, icon: 'waveSlash', mod: { moves: ['light', 'finisher', 'heavy', 'charged', 'counter'], reach: 0.08 } },
+  unstoppable: { id: 'unstoppable', tree: 'great', name: 'Unstoppable', desc: 'Blows do not knock you out of any swing, and swings hurt more.', ranks: ['Cannot be interrupted, +10% damage'], requires: 'wideArc', tier: 5, col: 1, icon: 'unbroken', mod: { moves: ['light', 'finisher', 'heavy', 'charged', 'counter'], dmg: 0.1, superArmor: true } },
+  // ---------------------------------------------------------------- Harpoon
+  longLine: { id: 'longLine', tree: 'harpoon', name: 'Long Haft', desc: 'Stabs and sweeps reach further.', ranks: ['+8% reach', '+16% reach', '+24% reach'], tier: 0, col: 0, icon: 'tideHook', mod: { moves: ['light', 'finisher', 'counter'], reach: 0.08 } },
+  barbedHead: { id: 'barbedHead', tree: 'harpoon', name: 'Barbed Head', desc: 'The throw does more damage.', ranks: ['+15% throw damage', '+30% throw damage', '+45% throw damage'], tier: 0, col: 2, icon: 'executioner', mod: { moves: ['heavy'], dmg: 0.15 } },
+  strongRope: { id: 'strongRope', tree: 'harpoon', name: 'Strong Rope', desc: 'The line drags those you hit much closer.', ranks: ['Drags harder', 'Drags much harder'], tier: 2, col: 1, icon: 'flowingCombo', mod: { moves: ['heavy'], pull: 3 } },
+  gutting: { id: 'gutting', tree: 'harpoon', name: 'Gutting Hooks', desc: 'Stabs and sweeps leave wounds that bleed.', ranks: ['Melee hits add bleeding'], requires: 'strongRope', tier: 5, col: 1, icon: 'bladeFan', mod: { moves: ['light', 'finisher', 'counter'], bleed: 1 } },
+  // ---------------------------------------------------------------- Spear
+  sharpPoint: { id: 'sharpPoint', tree: 'spear', name: 'Sharp Point', desc: 'Raises critical hit chance.', ranks: ['+4% crit chance', '+8% crit chance', '+12% crit chance'], tier: 0, col: 0, icon: 'opportunist', mod: { crit: 0.04 } },
+  quickJabs: { id: 'quickJabs', tree: 'spear', name: 'Quick Jabs', desc: 'Less of a pause between jabs.', ranks: ['10% shorter pause', '20% shorter pause', '30% shorter pause'], tier: 0, col: 2, icon: 'adrenaline', mod: { moves: ['light'], quicker: 0.1 } },
+  longCharge: { id: 'longCharge', tree: 'spear', name: 'Running Charge', desc: 'The charged heavy attack carries you further and hits harder.', ranks: ['+20% charge damage and reach', '+40% charge damage and reach'], tier: 2, col: 1, icon: 'waterDash', mod: { moves: ['charged'], dmg: 0.2, reach: 0.2 } },
+  skewer: { id: 'skewer', tree: 'spear', name: 'Skewer', desc: 'Critical hits do much more damage.', ranks: ['+25% crit damage', '+50% crit damage'], requires: 'longCharge', tier: 5, col: 1, icon: 'packBond', mod: { critDamage: 0.25 } },
 };
 
 export const SKILL_NUMBERS = {

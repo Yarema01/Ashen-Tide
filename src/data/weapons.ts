@@ -1,7 +1,7 @@
 import type { Moveset, WeaponDef, WeaponKind } from './types';
 
 /**
- * Four movesets. A weapon picks one through its `kind`.
+ * Five movesets. A weapon picks one through its `kind`.
  * All times are seconds, angles are degrees, `dmg` multiplies weapon damage per hit.
  */
 export const MOVESETS: Record<WeaponKind, Moveset> = {
@@ -55,6 +55,21 @@ export const MOVESETS: Record<WeaponKind, Moveset> = {
     guard: { reduction: 0.78, stamina: 0.85, parry: 0.18 },
     moveSpeed: 1.02,
   },
+  // Quick, narrow pokes. The heavy attack is a running charge when held.
+  spear: {
+    light: [
+      { id: 'sp1', anim: 'spearStab', windup: 0.09, active: 0.07, recovery: 0.22, chain: 0.04, dmg: 0.78, poise: 8, guard: 9, stamina: 7, shape: { t: 'line', len: 3.1, width: 0.8 }, lunge: 0.8, knock: 1.8, hitstop: 0.035, shake: 0.1, proc: 0.85 },
+      { id: 'sp2', anim: 'spearStab2', windup: 0.08, active: 0.07, recovery: 0.22, chain: 0.04, dmg: 0.8, poise: 8, guard: 9, stamina: 7, shape: { t: 'line', len: 3.1, width: 0.8 }, lunge: 0.8, knock: 1.8, hitstop: 0.035, shake: 0.1, proc: 0.85 },
+      { id: 'sp3', anim: 'spearStab', windup: 0.15, active: 0.09, recovery: 0.3, chain: 0.12, dmg: 1.35, poise: 17, guard: 18, stamina: 11, shape: { t: 'line', len: 3.4, width: 0.9 }, lunge: 1.5, knock: 5, hitstop: 0.065, shake: 0.22, proc: 1 },
+    ],
+    finisher: { id: 'sp4', anim: 'spearSweep', windup: 0.18, active: 0.14, recovery: 0.4, chain: 0.18, dmg: 1.8, poise: 28, guard: 30, stamina: 15, shape: { t: 'circle', r: 2.9 }, lunge: 0.8, knock: 8, hitstop: 0.09, shake: 0.32, proc: 1.5 },
+    heavy: { id: 'spH', anim: 'thrust', windup: 0.26, active: 0.1, recovery: 0.38, chain: 0.16, dmg: 1.8, poise: 28, guard: 34, stamina: 20, shape: { t: 'line', len: 3.8, width: 0.9 }, lunge: 1.6, knock: 6, hitstop: 0.08, shake: 0.3, proc: 1.3 },
+    charged: { id: 'spC', anim: 'thrust', windup: 0.12, active: 0.22, recovery: 0.46, chain: 0.24, dmg: 2.7, poise: 52, guard: 70, stamina: 30, shape: { t: 'line', len: 3.8, width: 1.4 }, lunge: 5, knock: 11, hitstop: 0.13, shake: 0.6, proc: 2 },
+    chargeTime: 0.55,
+    counter: { id: 'spR', anim: 'thrust', windup: 0.07, active: 0.1, recovery: 0.3, chain: 0.1, dmg: 3, poise: 42, guard: 55, stamina: 0, shape: { t: 'line', len: 4.2, width: 1.1 }, lunge: 2.4, knock: 8, hitstop: 0.13, shake: 0.46, proc: 2 },
+    guard: { reduction: 0.75, stamina: 0.85, parry: 0.19 },
+    moveSpeed: 1.04,
+  },
 };
 
 export const WEAPONS: Record<string, WeaponDef> = {
@@ -65,6 +80,8 @@ export const WEAPONS: Record<string, WeaponDef> = {
   thornfangs: { id: 'thornfangs', name: 'Thornmother Fangs', kind: 'twin', desc: 'Two curved thorns that never stopped growing.', damage: 24, crit: 0.12, runeSlots: 2, perk: { id: 'bleedEdge', text: 'Every critical hit adds a bleed stack.' } },
   lampbearer: { id: 'lampbearer', name: 'Lampbearer', kind: 'great', desc: 'Forged from the broken frame of the great lamp. It is still warm.', damage: 48, crit: 0.06, runeSlots: 2, perk: { id: 'emberCore', text: 'Charged slams leave a burning ring.' } },
   whaler: { id: 'whaler', name: "Whaler's Harpoon", kind: 'harpoon', desc: 'Long enough to keep trouble at the far end. The heavy attack throws it through a whole crowd, and the line drags them back to you.', damage: 21, crit: 0.06, runeSlots: 1, price: 260 },
+  pike: { id: 'pike', name: 'Warden Pike', kind: 'spear', desc: 'The watch of Saltmere held the shore with these. Quick jabs from out of reach; hold the heavy attack and run the point home.', damage: 20, crit: 0.08, runeSlots: 1, price: 220 },
+  marlin: { id: 'marlin', name: 'Marlin Spike', kind: 'spear', desc: 'The long bill of something that hunted ships.', damage: 34, crit: 0.12, runeSlots: 2 },
   hollownote: { id: 'hollownote', name: 'Hollow Note', kind: 'longsword', desc: 'It hums when nobody is near. Forged around the voice of a drowned queen.', damage: 34, crit: 0.1, runeSlots: 2, perk: { id: 'lifeTide', text: 'Putting an enemy to rest heals 5% of your health.' } },
   petrels: { id: 'petrels', name: 'Storm Petrels', kind: 'twin', desc: 'Two blades that never sit quite still in the hand.', damage: 32, crit: 0.13, runeSlots: 2, perk: { id: 'stormStep', text: 'Dodging at the last moment calls lightning on whoever is near.' } },
   maelstrom: { id: 'maelstrom', name: 'Maelstrom', kind: 'great', desc: 'An anchor that remembers going down.', damage: 60, crit: 0.06, runeSlots: 2, perk: { id: 'maelstrom', text: 'Charged slams drag everyone nearby into the blow.' } },

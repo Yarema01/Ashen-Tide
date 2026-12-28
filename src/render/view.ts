@@ -296,7 +296,7 @@ export class GameView {
     if (this.hero) this.drop(this.hero);
     this.hero = this.makeView(this.models.actor('hero', gear), 2);
     this.hero.trails.forEach((t) => {
-      t.life = weapon.kind === 'great' || weapon.kind === 'harpoon' ? 0.2 : 0.15;
+      t.life = weapon.kind === 'great' || weapon.kind === 'harpoon' || weapon.kind === 'spear' ? 0.2 : 0.15;
       if (gear.glow !== null) t.color.set(gear.glow).multiplyScalar(1.3);
       else t.color.setRGB(0.5, 0.92, 1.1);
     });
@@ -590,6 +590,7 @@ export class GameView {
     if (p.state === 'charge') {
       const k = clamp01(p.charge / (w.stats.moves.chargeTime ?? 1));
       const c = w.stats.moves.charged!.shape;
+      if (c.t === 'line') this.ground.draw('aim', v.x, v.z, p.facing, c.len + w.stats.moves.charged!.lunge * 0.5, c.width, k, k >= 1 ? 0xfff2c0 : 0x9fc8d8, k >= 1 ? 0.7 : 0.4);
       if (c.t === 'circle') this.ground.draw('circle', v.x + Math.sin(p.facing) * (c.ahead ?? 0), v.z + Math.cos(p.facing) * (c.ahead ?? 0), 0, c.r, 0, k, k >= 1 ? 0xfff2c0 : 0x9fc8d8, k >= 1 ? 0.7 : 0.4);
     }
     if (p.shell) this.ground.draw('rune', v.x, v.z, 0, 1.35, 0, 0, 0xffd277, 0.4 + 0.5 * (p.shell.hp / p.shell.max));

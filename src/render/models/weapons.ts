@@ -42,6 +42,18 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       for (const s of [-1, 1]) b.cone(0.036, 0.26, 3, { color: ice ? 0xa9e4ff : STEEL, at: [0.09 * s, 0, 1.4], rot: [-Math.PI / 2, 0, 0.5 * s], glow: ice ? 0.6 : 0 });
       return { base: [0, 0, 1.05], tip: [0, 0, 1.8] };
     }
+    case 'pike':
+    case 'marlin': {
+      const marlin = id === 'marlin';
+      b.cyl(0.024, 0.028, 2.0, 6, { color: marlin ? 0x2f4a5e : 0x8a6a45, at: [0, 0, 0.35], rot: [Math.PI / 2, 0, 0] });
+      for (const z of [-0.12, 0.2]) b.cyl(0.036, 0.036, 0.1, 6, { color: LEATHER, at: [0, 0, z], rot: [Math.PI / 2, 0, 0] });
+      b.ico(0.05, 0, { color: BRASS, at: [0, 0, -0.68] });
+      b.cyl(0.05, 0.036, 0.12, 6, { color: BRASS, at: [0, 0, 1.36], rot: [Math.PI / 2, 0, 0] });
+      // A leaf-shaped head, or a long thin bill.
+      b.cone(marlin ? 0.06 : 0.11, marlin ? 0.75 : 0.44, 4, { color: marlin ? 0x9fd0e0 : STEEL, at: [0, 0, marlin ? 1.78 : 1.64], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.35], glow: marlin ? Math.max(g, 0.5) : g });
+      b.box(0.03, 0.12, 0.34, { color: marlin ? 0x4fa8c8 : 0xb0432f, at: [0, -0.07, 1.12] });
+      return { base: [0, 0, 1.1], tip: [0, 0, marlin ? 2.15 : 1.86] };
+    }
     case 'hollownote':
       b.cyl(0.03, 0.03, 0.26, 6, { color: 0x3a2f55, rot: [Math.PI / 2, 0, 0] });
       b.torus(0.1, 0.022, 9, { color: 0xc7a0ff, at: [0, 0, 0.2], rot: [Math.PI / 2, 0, 0], glow: 0.9 });
