@@ -7,3 +7,13 @@ screenshots/tmp/
 *.log
 .DS_Store
 shots
+
+# Keys and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.npmrc
