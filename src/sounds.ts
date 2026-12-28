@@ -6,7 +6,7 @@ import type { World } from './sim/world';
 const ALERT: Record<string, [string, number]> = {
   crab: ['chitter', 1], sailor: ['gurgle', 1], harpooner: ['gurgle', 1.2], bosun: ['gurgle', 0.75], captain: ['roar', 1.1],
   wolf: ['growl', 1.2], archer: ['creak', 1.3], thornling: ['chitter', 0.7], brute: ['creak', 0.6], mother: ['roar', 0.8],
-  shade: ['whisper', 0.8], lancer: ['whisper', 1], wisp: ['whisper', 1.6], keeper: ['roar', 1.3],
+  shade: ['whisper', 0.8], lancer: ['whisper', 1], wisp: ['whisper', 1.6], sentinel: ['roar', 0.7], keeper: ['roar', 1.3],
 };
 const HAZARD: Record<string, string> = { water: 'splash', root: 'root', spore: 'root', shadow: 'shadow', light: 'light', fire: 'flame' };
 const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2];

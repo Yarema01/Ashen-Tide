@@ -36,6 +36,7 @@ export const FOREST: LevelDef = {
   exits: [
     { id: 'toVillage', x: 122.4, z: 120, r: 2.2, to: 'village', spawn: 'forest', label: 'Saltmere' },
     { id: 'toHollow', x: 17.6, z: 14.2, r: 2.1, to: 'hollow', spawn: 'start', label: 'Root Hollow' },
+    { id: 'toLighthouse', x: 15.2, z: 73.6, r: 2, to: 'lighthouse', spawn: 'start', label: 'The Dark Lighthouse', requires: 'mother', blocked: 'The road is lost under thorns.' },
   ],
   doors: [
     { id: 'thorns', x: 36.4, z: 53.6, rot: -0.785, w: 8.4, look: 'roots', lock: { by: 'flag', flag: 'mother' } },
@@ -58,7 +59,7 @@ export const FOREST: LevelDef = {
     { id: 'pond', x: 115.4, z: 42.4, rot: -0.8, loot: [{ t: 'flask' }, { t: 'gold', n: 70 }] },
     { id: 'high', x: 84, z: 18, rot: 0.8, loot: [{ t: 'rune', id: 'poison1' }, { t: 'mat', id: 'rootsilver', n: 3 }] },
     { id: 'hall', x: 42, z: 44, rot: 2.4, big: true, loot: [{ t: 'mat', id: 'rootsilver', n: 4 }, { t: 'mat', id: 'thornwood', n: 3 }, { t: 'gold', n: 90 }] },
-    { id: 'road', x: 16, z: 72, rot: 2.2, loot: [{ t: 'rune', id: 'fire2' }, { t: 'mat', id: 'ashsteel', n: 2 }, { t: 'gold', n: 120 }] },
+    { id: 'road', x: 19, z: 63.6, rot: 0.6, loot: [{ t: 'rune', id: 'fire2' }, { t: 'mat', id: 'ashsteel', n: 2 }, { t: 'gold', n: 120 }] },
   ],
   notes: [
     { id: 'halden2', x: 61, z: 101.6, title: 'Pinned to a hunter’s tent', text: 'Two days in the wood. It repeats me. I say a name and an hour later the leaves say it back in a voice I nearly know.\n\nI have started saying only things I do not mind hearing again. It is a good discipline. I recommend it.\n\nThe tower is close. I can see where the light should be.\n\nH. M.' },

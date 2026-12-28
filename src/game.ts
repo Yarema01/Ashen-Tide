@@ -16,7 +16,7 @@ import { playEvent } from './sounds';
 import { h, setText } from './ui/dom';
 import { Hud } from './ui/hud';
 import { MapView } from './ui/map';
-import { noteScreen, pauseScreen, titleScreen } from './ui/menus';
+import { creditsScreen, noteScreen, pauseScreen, titleScreen } from './ui/menus';
 import { packScreen } from './ui/pack';
 import { Screens } from './ui/screens';
 import { alchemistScreen, restScreen, smithScreen, trainerScreen } from './ui/shops';
@@ -418,8 +418,12 @@ export class Game {
     const def = w.boss?.enemy.def;
     if (type === 'keeper') {
       w.over = true;
-      await wait(1.2);
-      if (this.world === w) await this.scene('keeperFall');
+      await wait(0.6);
+      await this.fade(1, 0.7);
+      if (this.world !== w) return;
+      this.stageFall(w);
+      void this.fade(0, 0.9);
+      await this.scene('keeperFall');
       return;
     }
     this.hud.card(`${def?.name ?? 'It'} is at rest`, def?.boss?.outro ?? '', 4.5);
@@ -455,15 +459,73 @@ export class Game {
     if (last === 'endLight' || last === 'endDark') return;
     // Some scenes set story flags that open gates.
     this.world?.interactions.syncFlags();
+    this.view.rig.target = null;
     if (this.world === w && this.mode === 'scene') this.setMode('play');
     this.save();
   }
 
-  private act(what: string): void {
+  /** Sets the last conversation beside the lens. */
+  private stageFall(w: World): void {
+    const lens = this.lens(w);
+    const p = w.player;
+    // Nothing the Keeper dropped is left behind.
+    for (const q of w.pickups) if (!q.purse) w.collect(q.loot, p.x, p.z);
+    w.pickups = w.pickups.filter((q) => q.purse);
+    p.x = p.px = lens.x + 3.6;
+    p.z = p.pz = lens.z + 2.2;
+    p.vx = p.vz = 0;
+    p.state = 'free';
+    p.facing = p.pfacing = Math.atan2(lens.x + 1 - p.x, lens.z + 3.4 - p.z);
+    if (w.boss) this.view.hideActor(w.boss.enemy.id);
+    this.view.addKneeling('halden', lens.x + 1, lens.z + 3.4, Math.PI / 2 - 0.4);
+    this.view.rig.snap(lens.x + 1, lens.z + 1.4);
+  }
+
+  private lens(w: World): { x: number; z: number } {
+    const room = w.level.def.boss?.arena;
+    return room?.k === 'c' ? room : w.player;
+  }
+
+  private act(what: string): void | Promise<void> {
+    const w = this.world;
+    if (what === 'look:boss' && w?.boss) {
+      this.view.rig.target = { x: w.boss.enemy.x + 2, z: w.boss.enemy.z + 1, zoom: 1.15 };
+      return wait(0.9);
+    }
+    if (what === 'look:lens' && w) {
+      const lens = this.lens(w);
+      this.view.rig.target = { x: lens.x + 1, z: lens.z + 1.6, zoom: 1.2 };
+      return;
+    }
+    if (what === 'light' || what === 'dark') {
+      this.view.playFinale(what);
+      this.audio.track('ending');
+      this.audio.play(what === 'light' ? 'solved' : 'shieldBreak');
+      const other = what === 'light' ? 'ending:dark' : 'ending:light';
+      this.profile.flags = this.profile.flags.filter((f) => f !== other);
+      setFlag(this.profile, `ending:${what}`);
+      // Wakes in Saltmere from now on, even if the page is closed during the ending.
+      this.profile.home = { level: 'village', lamp: LEVELS.village.lamps[0]?.id ?? '' };
+      this.save();
+      return wait(2.4);
+    }
+    if (what === 'credits:light' || what === 'credits:dark') return this.credits(what.slice(8) as 'light' | 'dark');
     if (what === 'wake' && this.world) {
       this.world.player.state = 'rest';
       this.world.player.t = -1.6;
     }
+  }
+
+  /** Shows the ending card until the player leaves it. */
+  private credits(kind: 'light' | 'dark'): Promise<void> {
+    return new Promise((resolve) => {
+      const leave = (go: () => void): void => {
+        resolve();
+        this.screens.clear();
+        go();
+      };
+      this.screens.push(creditsScreen(this, kind, () => leave(() => void this.travel('village', 'yard')), () => leave(() => void this.toTitle())));
+    });
   }
 
   private async talk(npc: string): Promise<void> {

@@ -269,3 +269,16 @@ input[type='range']::-moz-range-progress { height: 0.4em; border-radius: 0.2em; 
 .lamps { max-height: 16em; }
 .lamps .item { text-align: left; font-size: 1em; }
 .credits { text-align: center; }
+
+/* ------------------------------------------------------------------ ending */
+.ending { place-items: center; background: radial-gradient(ellipse at 50% 30%, rgba(24, 34, 48, 0.94), #04070a 72%); }
+.ending.light { background: radial-gradient(ellipse at 50% 24%, rgba(150, 104, 42, 0.9), rgba(38, 24, 14, 0.97) 46%, #070504 82%); }
+.ending .box { width: min(44em, 90vw); text-align: center; animation: rise 1.6s; }
+.ending .kicker { color: var(--brass); font: 400 1.15em var(--serif); margin: 0 0 0.6em; }
+.ending h1 { font-size: 4.2em; line-height: 1.05; margin: 0 0 0.25em; }
+.ending .tag { font: italic 400 1.35em/1.5 var(--serif); margin: 0 0 1.6em; }
+.ending .tally { color: var(--mute); line-height: 1.6; margin: 0 0 2.2em; }
+.ending .btn { font: 400 1.3em var(--serif); }
+.ending .foot { margin-top: 2.2em; color: var(--mute); font-size: 0.95em; }
+.ending .list { width: 16em; margin: 0 auto; }
+.ending .list .btn { text-align: center; justify-content: center; }

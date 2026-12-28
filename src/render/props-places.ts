@@ -250,7 +250,7 @@ export const PLACE_PROPS: Record<string, PropModel> = {
     },
   },
   lampstand: {
-    mat: SOLID, light: { color: 0x8fa4ff, intensity: 13, range: 11, y: 2, flicker: 0.1 },
+    mat: SOLID, light: { color: 0xbccaff, intensity: 11, range: 11, y: 2, flicker: 0.1 },
     build(b) {
       b.cyl(0.24, 0.3, 0.14, 6, { color: IRON, at: [0, 0.07, 0] });
       b.cyl(0.04, 0.05, 1.8, 5, { color: IRON, at: [0, 0.95, 0] });
@@ -303,14 +303,14 @@ export const PLACE_PROPS: Record<string, PropModel> = {
     },
   },
   brokenLens: {
-    mat: SOLID, light: { color: 0x9fb4ff, intensity: 14, range: 13, y: 2.4 },
+    mat: { occlude: true }, light: { color: 0x9fb4ff, intensity: 1.6, range: 9, y: 3.6 },
     build(b) {
       b.cyl(1.3, 1.6, 0.5, 10, { color: 0x5d6072, at: [0, 0.25, 0], shade: 0.3 });
       b.cyl(1, 1.15, 0.3, 10, { color: BRASS, at: [0, 0.65, 0] });
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * Math.PI * 2;
         const h = 2.6 - (i % 3) * 0.55;
-        b.box(0.62, h, 0.1, { color: 0xb9c8ee, at: [Math.sin(a) * 0.85, 0.8 + h / 2, Math.cos(a) * 0.85], rot: [0.12, a, 0], glow: 0.35, taper: [0.8, 1] });
+        b.box(0.62, h, 0.1, { color: 0xa3a9b2, at: [Math.sin(a) * 0.85, 0.8 + h / 2, Math.cos(a) * 0.85], rot: [0.12, a, 0], glow: 0, taper: [0.8, 1] });
         b.box(0.07, h + 0.2, 0.14, { color: BRASS, at: [Math.sin(a + 0.45) * 0.92, 0.8 + h / 2, Math.cos(a + 0.45) * 0.92], rot: [0, a + 0.45, 0] });
       }
       b.lump(0.35, 0, 0.2, 5, { color: 0x3a3a48, at: [0, 1.2, 0] });

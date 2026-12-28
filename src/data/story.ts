@@ -81,11 +81,13 @@ export const SCENES: Record<string, Step[]> = {
     { t: 'say', who: 'A voice in the wind', text: 'Turn back. I am asking kindly, while I still can.' },
   ],
   keeperMeet: [
+    { t: 'do', what: 'look:boss' },
     { t: 'say', who: 'The Keeper', text: 'Eleven ships. I counted every one from this window. I put out the light so that you would stop coming.' },
     { t: 'say', who: 'The Keeper', text: 'It does not burn oil, swordsman. Did they tell you that, down in Saltmere? It burns whoever tends it.' },
     { t: 'say', who: 'The Keeper', text: 'I had thirty years in me. There is a little left. Enough to throw you back into the sea.' },
   ],
   keeperFall: [
+    { t: 'do', what: 'look:lens' },
     { t: 'say', who: 'Halden Marr', text: 'Good. That was good. I held my sword like that, once.' },
     { t: 'say', who: 'Halden Marr', text: 'The lamp will take you if you let it. It burns bright and it hurts no one but you. The ash stops, the drowned lie down, the ships come home.' },
     { t: 'say', who: 'Halden Marr', text: 'Or break the lens. I never had the courage. No light, ever again. But nobody else climbs this stair to be eaten.' },
@@ -99,6 +101,21 @@ export const SCENES: Record<string, Step[]> = {
       ],
     },
   ],
+  // Coming back to the lens later, or after closing the game in the middle of the ending.
+  lampChoice: [
+    { t: 'do', what: 'look:lens' },
+    { t: 'tell', text: 'The lens turns a little by itself, as if it has noticed you.' },
+    {
+      t: 'choice',
+      ask: 'The great lamp is waiting for an answer.',
+      options: [
+        { label: 'Take his place', note: 'Step into the lamp and burn.', to: 'endLight' },
+        { label: 'Break the lens', note: 'End the light and the watch with it.', to: 'endDark' },
+        { label: 'Step back', note: 'Not yet.', to: 'lampLater' },
+      ],
+    },
+  ],
+  lampLater: [],
   endLight: [
     { t: 'do', what: 'light' },
     { t: 'tell', text: 'You step into the lamp. It is not like fire. It is like being remembered by everyone at once.' },

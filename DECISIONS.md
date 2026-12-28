@@ -16,3 +16,6 @@ Choices made without asking, with the reason for each.
 | 10 | Boss weapons start one level below the best weapon owned | A new weapon is usable at once and earlier forging is not wasted |
 | 11 | Forgetting all skills costs gold per level, at the trainer | Mistakes can be undone, but it is still a decision |
 | 12 | Lamps double as fast travel, checkpoints and flask refills | One object to learn; walking back through cleared areas is optional |
+| 13 | The choice at the great lamp can be put off, and made again after an ending | Nobody loses an ending by closing the game or by curiosity |
+| 14 | The Keeper's last phase darkens the room instead of only speeding him up | The fight changes shape: the warnings and the turning beams become the light you read by |
+| 15 | After an ending the hero wakes in Saltmere and the isles stay open | Finishing the story should not end the save |

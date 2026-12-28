@@ -92,7 +92,7 @@ export class MapView {
     c.height = def.size[1] * PX;
     const g = c.getContext('2d')!;
     const img = g.createImageData(c.width, c.height);
-    const tone = def.kind === 'dungeon' ? [92, 98, 104] : def.theme === 'forest' ? [96, 122, 88] : def.theme === 'dark' ? [96, 96, 122] : [168, 152, 118];
+    const tone = def.kind === 'dungeon' ? [92, 98, 104] : def.theme === 'forest' ? [96, 122, 88] : def.theme === 'lighthouse' ? [96, 96, 122] : [168, 152, 118];
     for (let y = 0; y < c.height; y++) {
       for (let x = 0; x < c.width; x++) {
         const d = base.sample((x + 0.5) / PX, (y + 0.5) / PX);

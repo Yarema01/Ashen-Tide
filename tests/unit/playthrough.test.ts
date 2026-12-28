@@ -13,5 +13,6 @@ it('the game can be played from the beach to the end with one save', () => {
     // Someone who plays well should not hit a wall anywhere.
     expect(r.deaths, `${level} deaths`).toBeLessThanOrEqual(6);
   }
-  expect(p.flags).toContain('captain');
-});
+  expect(p.flags).toEqual(expect.arrayContaining(['captain', 'mother', 'keeper']));
+  // Minutes of play are simulated here, so a busy computer needs more than the default 5 seconds.
+}, 60000);

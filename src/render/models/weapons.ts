@@ -73,6 +73,24 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       b.cone(0.07, 0.3, 4, { color: 0x9aa5a6, at: [0, 0, 1.33], rot: [Math.PI / 2, 0, 0] });
       b.cone(0.035, 0.16, 3, { color: 0x9aa5a6, at: [0.05, 0, 1.18], rot: [-Math.PI / 2, 0, 0.5] });
       return { base: [0, 0, 0.9], tip: [0, 0, 1.45] };
+    case 'lance':
+      b.cyl(0.03, 0.036, 2.3, 6, { color: 0x3a3850, at: [0, 0, 0.35], rot: [Math.PI / 2, 0, 0] });
+      b.cyl(0.13, 0.04, 0.2, 6, { color: 0x6a6690, at: [0, 0, 0.62], rot: [Math.PI / 2, 0, 0] });
+      b.cone(0.085, 0.62, 4, { color: 0x9a92d8, at: [0, 0, 1.78], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.5], glow: 0.6 });
+      return { base: [0, 0, 1.0], tip: [0, 0, 2.05] };
+    case 'shadowsword':
+      b.cyl(0.03, 0.03, 0.24, 5, { color: 0x24222e, rot: [Math.PI / 2, 0, 0] });
+      b.box(0.34, 0.06, 0.07, { color: 0x4a4668, at: [0, 0, 0.14] });
+      b.box(0.1, 0.03, 0.86, { color: 0x6f69a6, at: [0, 0, 0.6], glow: 0.35 });
+      b.cone(0.07, 0.2, 4, { color: 0x6f69a6, at: [0, 0, 1.12], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.3], glow: 0.35 });
+      return { base: [0, 0, 0.2], tip: [0, 0, 1.2] };
+    case 'shadowgreat':
+      b.cyl(0.036, 0.036, 0.5, 6, { color: 0x24222e, at: [0, 0, -0.06], rot: [Math.PI / 2, 0, 0] });
+      b.box(0.6, 0.1, 0.12, { color: 0x4a4668, at: [0, 0, 0.22] });
+      b.box(0.27, 0.045, 1.35, { color: 0x3a3658, at: [0, 0, 0.95], jitter: 0.04 });
+      b.box(0.09, 0.062, 1.25, { color: 0xa58cff, at: [0, 0, 0.9], glow: 1.1 });
+      b.cone(0.19, 0.34, 4, { color: 0x3a3658, at: [0, 0, 1.78], rot: [Math.PI / 2, Math.PI / 4, 0], scale: [1, 1, 0.18] });
+      return { base: [0, 0, 0.35], tip: [0, 0, 1.92] };
     case 'bow':
       for (const s of [-1, 1]) {
         b.box(0.04, 0.05, 0.34, { color: 0x5f4a30, at: [0, -0.03, 0.17 * s], rot: [-0.18 * s, 0, 0] });

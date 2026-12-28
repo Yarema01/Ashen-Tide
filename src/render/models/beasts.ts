@@ -265,3 +265,56 @@ export class Mother extends Creature {
     }
   }
 }
+
+// ---------------------------------------------------------------- wisp
+
+/** A scrap of the great lamp's light, wearing the shape of a cloak. */
+export class Wisp extends Creature {
+  constructor() {
+    super('wisp', (b) => {
+      b.joint('body', null, 0, 1.05, 0);
+      b.cone(0.4, 0.95, 7, { color: 0x4d4672, at: [0, 0.1, 0], shade: 0.35 });
+      b.cone(0.3, 0.7, 6, { color: 0x3b3660, at: [0, 0.18, -0.1], rot: [0.16, 0, 0] });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        b.cone(0.1, 0.42, 4, { color: i % 2 ? 0x4d4672 : 0x3b3660, at: [Math.sin(a) * 0.3, -0.5, Math.cos(a) * 0.3], rot: [Math.PI - Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25], sway: 0.2 });
+      }
+      b.joint('head', 'body', 0, 0.52, 0.02);
+      b.lump(0.24, 1, 0.05, 6, { color: 0x5a5288, scale: [0.95, 1, 0.95], at: [0, 0.04, -0.03] });
+      b.box(0.2, 0.2, 0.12, { color: 0x14121e, at: [0, 0.03, 0.16], jitter: 0 });
+      for (const x of [-0.055, 0.055]) b.ico(0.035, 0, { color: 0xffe6a8, at: [x, 0.05, 0.23], glow: 4 });
+      b.cone(0.1, 0.26, 5, { color: 0x5a5288, at: [0, 0.24, -0.1], rot: [-0.7, 0, 0] });
+      b.joint('lamp', 'body', 0, -0.02, 0.36);
+      b.oct(0.15, { color: 0xc4a8ff, glow: 2.6, scale: [0.8, 1.3, 0.8] });
+      b.torus(0.17, 0.018, 8, { color: 0xb08a4a, rot: [Math.PI / 2, 0, 0] });
+      b.cone(0.09, 0.1, 5, { color: 0xb08a4a, at: [0, 0.24, 0] });
+      for (const [n, sd] of SIDES) {
+        b.joint(`arm${n}`, 'body', 0.27 * sd, 0.24, 0.05);
+        b.box(0.1, 0.12, 0.4, { color: 0x4d4672, at: [0, 0, 0.18], taper: [1.3, 1] });
+        b.box(0.05, 0.05, 0.16, { color: 0xc4a8ff, at: [0, 0, 0.42], glow: 1.4 });
+      }
+      b.joint('ring', 'body', 0, 0, 0);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2;
+        b.oct(0.07, { color: 0xffd98a, at: [Math.sin(a) * 0.72, Math.sin(a * 2) * 0.12, Math.cos(a) * 0.72], glow: 2, scale: [0.5, 1.4, 0.5] });
+      }
+    }, 1.75, 1);
+  }
+
+  protected pose(dt: number, s: ActorState): void {
+    const d = drive(s);
+    const wind = Math.max(0, -d);
+    const hit = Math.max(0, d);
+    const dead = s.clip === 'dead' ? clamp01(s.time / 0.5) : 0;
+    const burst = s.anim === 'burst' ? 1 : 0;
+    const rise = s.clip === 'spawn' ? -1.4 * (1 - ease.outCubic(clamp01(s.time / 0.6))) : 0;
+    this.cycle += dt * (1.4 + wind * 9 + hit * 5);
+    this.shift('body', 0, Math.sin(this.clock * 2.2) * 0.09 + wind * 0.16 - hit * 0.1 - dead * 0.95 + rise, 0, dt, 12);
+    this.turn('body', 0.12 * clamp01(s.speed) * Math.cos(s.dir) - wind * 0.25 + hit * 0.3 - s.hurt * 0.4 + dead * 0.6, 0, Math.sin(this.clock * 1.7) * 0.06 + (s.clip === 'stagger' ? Math.sin(this.clock * 14) * 0.25 : 0), dt, 14);
+    this.turn('head', -wind * 0.3, Math.sin(this.clock * 0.9) * 0.2, 0, dt, 10);
+    this.turn('lamp', 0, this.clock * 1.5, 0, dt, 40);
+    this.shift('lamp', 0, wind * 0.34 * (1 - burst), hit * 0.22 * (1 - burst), dt, 16);
+    for (const [n, sd] of SIDES) this.turn(`arm${n}`, -wind * 1.2 - hit * 0.2 + 0.25, sd * (burst ? hit * 1.3 : -0.35), 0, dt, 18);
+    this.turn('ring', 0, this.cycle, 0, dt, 60);
+  }
+}

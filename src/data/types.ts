@@ -72,7 +72,7 @@ export type Spawn =
   | {
       t: 'hazard';
       id: string;
-      pattern: 'self' | 'ahead' | 'target' | 'ring' | 'line' | 'scatter' | 'fan';
+      pattern: 'self' | 'ahead' | 'target' | 'ring' | 'line' | 'scatter' | 'fan' | 'centre';
       count?: number;
       radius?: number;
       delay?: number;
@@ -121,6 +121,8 @@ export interface BossPhase {
   speed?: number;
   /** Walking speed in this phase, when it differs from the usual one. 0 stands still. */
   walk?: number;
+  /** The room goes dark except for what burns. */
+  dark?: boolean;
   /** Move played once when the phase starts. */
   opener?: string;
   line?: string;
@@ -394,7 +396,7 @@ export interface LevelDef {
     requires?: string;
     blocked?: string;
   }[];
-  triggers: { id: string; area: Shape; once: boolean; toast?: string; tutorial?: string; scene?: string }[];
+  triggers: { id: string; area: Shape; once: boolean; toast?: string; tutorial?: string; scene?: string; /** Does nothing until this flag is set. */ requires?: string }[];
   encounters: EncounterDef[];
   boss?: { type: string; x: number; z: number; arena: Shape; doors: string[]; flag: string };
   music: string;

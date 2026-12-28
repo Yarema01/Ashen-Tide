@@ -1,4 +1,4 @@
-import { Mother, Thornling, Wolf } from './beasts';
+import { Mother, Thornling, Wisp, Wolf } from './beasts';
 import { Crab, Dummy } from './creatures';
 import { humanoid, type HumanoidSpec } from './humanoid';
 import type { ActorModel, Gear, ModelProvider } from './provider';
@@ -48,6 +48,45 @@ const HUMANOIDS: Record<string, HumanoidSpec> = {
       for (let i = 0; i < 4; i++) b.lump(0.11, 0, 0.1, i, { color: i % 2 ? 0x57c9b0 : 0x6b8a3c, at: [(i - 1.5) * 0.18, 0.5, -0.3], scale: [1, 0.45, 1], glow: i % 2 ? 0.9 : 0 });
     },
   },
+  shade: {
+    scale: 1.06, bulk: 1.12, stance: 'sword', skin: 0x1c1a28, cloth: 0x2c2942, cloth2: 0x1f1d30, plate: 0x484370, trim: 0xb79cff,
+    head: 'knight', eyes: { color: 0xc4b0ff, glow: 3 }, armor: 'heavy', cape: 0x3c2f6e, weaponR: 'shadowsword', shield: 'tower',
+  },
+  lancer: {
+    scale: 1.08, bulk: 0.96, stance: 'spear', skin: 0x1c1a28, cloth: 0x4a2a52, cloth2: 0x221c30, plate: 0x6e4a80, trim: 0xf0a8ff,
+    head: 'knight', eyes: { color: 0xf0b0ff, glow: 3 }, armor: 'medium', coat: true, weaponR: 'lance',
+  },
+  sentinel: {
+    scale: 1.45, bulk: 1.3, stance: 'great', skin: 0x24222e, cloth: 0x2a2838, cloth2: 0x1e1c2a, plate: 0x3e3a56, trim: 0xffb46a,
+    head: 'knight', eyes: { color: 0xffb46a, glow: 3.4 }, armor: 'heavy', cape: 0x2c2848, weaponR: 'shadowgreat',
+    extra: (b) => {
+      for (const [n, sd] of [['L', 1], ['R', -1]] as const) {
+        b.on(`arm${n}`);
+        for (let i = 0; i < 3; i++) b.cone(0.07, 0.3, 4, { color: 0x565278, at: [0.12 * sd, 0.16, -0.1 + i * 0.1], rot: [0, 0, -0.7 * sd] });
+      }
+      // A dead lamp hangs where the heart would be.
+      b.on('spine');
+      b.oct(0.13, { color: 0xffb46a, at: [0, 0.32, 0.24], glow: 1.8, scale: [0.8, 1.2, 0.5] });
+    },
+  },
+  keeper: {
+    scale: 1.34, bulk: 1.08, stance: 'sword', skin: 0x3a2c26, cloth: 0x6d4a34, cloth2: 0x3b3230, plate: 0x9a8a72, trim: 0xffb84e,
+    head: 'keeper', eyes: { color: 0xffd98a, glow: 4 }, coat: true, armor: 'medium', cape: 0x5a2f28, weaponR: 'keepersword', weaponScale: 1.1,
+    extra: (b) => {
+      // Light shows through where the lamp has burned him.
+      b.on('spine');
+      for (let i = 0; i < 6; i++) b.box(0.03, 0.16 + (i % 3) * 0.06, 0.02, { color: 0xffb04a, at: [(i - 2.5) * 0.07, 0.24 + ((i * 5) % 4) * 0.05, 0.19], rot: [0, 0, (i % 2 ? 1 : -1) * 0.5], glow: 2.4 });
+      for (const [n, sd] of [['L', 1], ['R', -1]] as const) {
+        b.on(`fore${n}`);
+        for (let i = 0; i < 3; i++) b.box(0.02, 0.13, 0.02, { color: 0xffb04a, at: [0.07 * sd, -0.08 - i * 0.08, (i - 1) * 0.04], rot: [0.4 * (i - 1), 0, 0.3], glow: 2.4 });
+      }
+    },
+  },
+  /** The Keeper once the fire has gone out of him. */
+  halden: {
+    scale: 1.12, bulk: 1, stance: 'proud', skin: 0xb79a80, cloth: 0x5c463a, cloth2: 0x3b3230, plate: 0x8a7d6a, trim: 0x9a7a48,
+    head: 'trainer', hair: 0xcfc9bd, coat: true, armor: 'light', cape: 0x4a2f2a,
+  },
   // ---------------------------------------------------------------- Saltmere
   smith: { scale: 1.06, bulk: 1.2, stance: 'proud', skin: 0xb98360, cloth: 0x7a4a34, cloth2: 0x3b3a3c, plate: 0x6d5b49, trim: 0xc98a4a, head: 'smith', armor: 'light' },
   alchemist: { scale: 0.97, bulk: 0.92, stance: 'proud', skin: 0xe3bd9b, cloth: 0x4f6b5e, cloth2: 0x3d4a44, plate: 0x7d8a6a, trim: 0xb9c65a, head: 'alchemist', coat: true },
@@ -81,6 +120,8 @@ export class ProceduralModels implements ModelProvider {
         return new Wolf();
       case 'thornling':
         return new Thornling();
+      case 'wisp':
+        return new Wisp();
       case 'mother':
         return new Mother();
       default:

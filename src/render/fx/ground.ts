@@ -21,6 +21,11 @@ export class GroundFx {
   private readonly geo: THREE.InstancedBufferGeometry;
   readonly material: THREE.ShaderMaterial;
 
+  /** Keeps markings inside a round room, so rings do not run over its walls. */
+  clip(room: { x: number; z: number; r: number } | null): void {
+    this.material.uniforms.uRoom.value.set(room?.x ?? 0, room?.z ?? 0, room?.r ?? 1e6);
+  }
+
   constructor() {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3));
@@ -30,7 +35,7 @@ export class GroundFx {
     ['iA', 'iB', 'iC', 'iD'].forEach((name, i) => g.setAttribute(name, this.attrs[i]));
     this.geo = g;
     this.material = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uRoom: { value: new THREE.Vector3(0, 0, 1e6) } },
       vertexShader: /* glsl */ `
         attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute vec2 iD;
         varying vec2 vP; varying vec4 vB; varying vec4 vC; varying float vDir; varying vec2 vW;
@@ -42,7 +47,7 @@ export class GroundFx {
           gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
         }`,
       fragmentShader: /* glsl */ `
-        uniform float uTime; varying vec2 vP; varying vec4 vB; varying vec4 vC; varying float vDir; varying vec2 vW;
+        uniform float uTime; uniform vec3 uRoom; varying vec2 vP; varying vec4 vB; varying vec4 vC; varying float vDir; varying vec2 vW;
         float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
           return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
@@ -55,6 +60,7 @@ export class GroundFx {
           return clamp(inside * (0.13 + 0.27 * step(fill, 0.0)) * stripes + border * 0.95 * inside + front * inside * 0.5, 0.0, 1.0);
         }
         void main(){
+          if (distance(vW, uRoom.xy) > uRoom.z) discard;
           float k = vB.x + 0.5; float A = vB.y; float B = vB.z; float t = vB.w;
           float r = length(vP); float w = fwidth(r) * 1.4 + 0.004; float a = 0.0; vec3 col = vC.rgb;
           if (k < 1.0) {

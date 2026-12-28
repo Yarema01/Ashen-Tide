@@ -13,7 +13,7 @@ import type { Screen } from '../ui/screens';
 const KIT: Record<number, { level: number; plus: number; armor: string; flags: string[]; flask: number }> = {
   1: { level: 3, plus: 1, armor: 'castaway', flags: ['trig:shore:wake', 'metWarden'], flask: 3 },
   2: { level: 9, plus: 4, armor: 'wardenmail', flags: ['trig:shore:wake', 'metWarden', 'captain', 'sealGiven'], flask: 4 },
-  3: { level: 15, plus: 7, armor: 'wardenmail', flags: ['trig:shore:wake', 'metWarden', 'captain', 'sealGiven', 'mother', 'motherTold'], flask: 5 },
+  3: { level: 15, plus: 7, armor: 'wardenmail', flags: ['trig:shore:wake', 'metWarden', 'captain', 'sealGiven', 'mother', 'motherTold'], flask: 7 },
 };
 
 /** Brings a profile up to the expected strength for a region. Never lowers anything. */

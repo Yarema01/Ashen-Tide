@@ -91,6 +91,14 @@ export function runSpawns(w: World, e: Enemy, spawns: Spawn[]): void {
           }
           break;
         }
+        case 'centre': {
+          // Evenly spread around the middle of the boss room, with a random first direction.
+          const room = w.level.def.boss?.arena;
+          const mid = room?.k === 'c' ? room : { x: e.homeX, z: e.homeZ };
+          const base = w.rng.range(0, Math.PI * 2);
+          for (let i = 0; i < n; i++) spawnHazard(w, s.id, e.id, mid.x, mid.z, { delay: delay + i * gap, angle: base + (i / n) * Math.PI * 2, r: s.radius });
+          break;
+        }
         case 'scatter':
           for (let i = 0; i < n; i++) {
             const a = w.rng.range(0, Math.PI * 2);

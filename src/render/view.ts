@@ -72,7 +72,7 @@ export class GameView {
   private actors = new Map<number, ActorView>();
   private hero: ActorView | null = null;
   private heroKey = '';
-  private npcs: { model: ActorModel; state: ActorState; x: number; z: number }[] = [];
+  private npcs: { model: ActorModel; state: ActorState; x: number; z: number; kneels?: boolean }[] = [];
   private world: World | null = null;
   theme: Theme = THEMES.shore;
   time = 0;
@@ -85,6 +85,8 @@ export class GameView {
   private readonly tt = new THREE.Vector3();
   showBars = true;
   showNumbers = true;
+  /** The lamp's answer: the light coming back, or the lens breaking. */
+  private finale: { kind: 'light' | 'dark'; x: number; z: number; t: number } | null = null;
   /** Story scenes hide combat markings. */
   cinematic = false;
 
@@ -165,9 +167,7 @@ export class GameView {
   /** Compiles shaders before the fade-in so the first fight does not stutter. */
   async warm(): Promise<void> {
     if (!this.world) return;
-    const extra: ActorModel[] = [];
     for (const e of this.world.enemies) {
-      if (extra.length > 8) break;
       if (!this.actors.has(e.id)) this.view(e.id, e.def.model);
     }
     this.sync(0, 1, null);
@@ -175,6 +175,9 @@ export class GameView {
   }
 
   private unload(): void {
+    this.finale = null;
+    if (this.hero) this.hero.model.root.visible = true;
+    this.ambient.points.visible = true;
     for (const a of this.actors.values()) this.drop(a);
     this.actors.clear();
     for (const n of this.npcs) n.model.dispose();
@@ -292,6 +295,12 @@ export class GameView {
     this.syncHero(w, adt, alpha);
     this.syncEnemies(w, edt, dt, alpha);
     for (const n of this.npcs) {
+      if (n.kneels) {
+        n.state.clip = 'rest';
+        n.state.time = 0.35;
+        n.model.update(dt, n.state);
+        continue;
+      }
       n.state.clip = 'idle';
       const d = Math.hypot(this.hero.x - n.x, this.hero.z - n.z);
       if (d < 4.5) n.model.root.rotation.y = lerpAngle(n.model.root.rotation.y, Math.atan2(this.hero.x - n.x, this.hero.z - n.z), 1 - Math.exp(-4 * dt));
@@ -323,6 +332,10 @@ export class GameView {
         lz *= 4 / l;
       }
     }
+    const room = w.level.def.kind === 'dungeon' && (boss || this.finale) ? w.level.def.boss?.arena : null;
+    this.ground.clip(room?.k === 'c' ? room : null);
+    this.lights.dim = this.finale ? (this.finale.kind === 'light' ? -0.7 : 0.25) : boss?.def.boss?.phases[boss.phase]?.dark ? 1 : 0;
+    if (this.finale) this.updateFinale(this.finale, dt);
     const zoom = p.state === 'dead' ? 1.45 : boss ? 0.84 : w.level.def.kind === 'dungeon' ? 1.03 : 1;
     this.rig.update(dt, this.hero.x, this.hero.z, lx, lz, zoom, this.time);
     shared.uFocus.value.set(this.hero.x, 0.95, this.hero.z);
@@ -343,10 +356,58 @@ export class GameView {
     this.bars.end();
 
     const f = this.post.fx;
+    f.white *= Math.exp(-3.5 * dt);
     f.hurt = damp(f.hurt, 0, 4, dt);
     f.death = damp(f.death, p.state === 'dead' ? 1 : 0, 2.2, dt);
     f.tide = damp(f.tide, w.tide.t > 0.1 ? 1 : 0, 9, dt);
     f.low = damp(f.low, p.state !== 'dead' && p.hp < w.stats.maxHp * 0.3 ? 1 : 0, 5, dt);
+  }
+
+  /** Someone kneeling, for story scenes. */
+  addKneeling(id: string, x: number, z: number, facing: number): void {
+    const model = this.models.actor(id);
+    model.root.position.set(x, 0, z);
+    model.root.rotation.y = facing;
+    this.levelGroup?.add(model.root);
+    this.npcs.push({ model, state: restState(), x, z, kneels: true });
+  }
+
+  /** Hides one actor, such as a fallen boss who is about to speak. */
+  hideActor(id: number): void {
+    const v = this.actors.get(id);
+    if (v) v.model.root.scale.setScalar(0.0001);
+  }
+
+  /** Plays the moment the great lamp is lit or broken, around the lens. */
+  playFinale(kind: 'light' | 'dark'): void {
+    const room = this.world?.level.def.boss?.arena;
+    const spot = room?.k === 'c' ? room : this.heroPosition();
+    this.finale = { kind, x: spot.x, z: spot.z, t: 0 };
+    this.ambient.points.visible = false;
+    this.post.fx.white = kind === 'light' ? 0.85 : 0.6;
+    this.rig.shake(kind === 'light' ? 0.4 : 0.9);
+    if (kind === 'light') return;
+    this.levelGroup?.traverse((o) => {
+      if (o.userData.prop === 'brokenLens') o.visible = false;
+    });
+    this.lights.sources = this.lights.sources.filter((s) => Math.hypot(s.x - spot.x, s.z - spot.z) > 1);
+    this.particles.emit(90, { x: spot.x, y: 1.8, z: spot.z, jitter: 0.9, dir: [0, 0.6, 0], spread: 1, speed: [3, 11], life: [0.9, 1.9], size: [0.07, 0.2], gravity: 11, color: 0xdfe8ff, color2: 0x8fa4d8, power: 1.6, shape: 1 });
+    this.lights.flash(spot.x, 2, spot.z, 0xcfdcff, 60, 0.3);
+  }
+
+  private updateFinale(f: NonNullable<GameView['finale']>, dt: number): void {
+    f.t += dt;
+    if (f.kind === 'light') {
+      // They have stepped into the lamp.
+      if (this.hero) this.hero.model.root.visible = false;
+      // Light pours out of the lens and keeps pouring.
+      this.lights.flash(f.x, 3, f.z, 0xffdf9a, 42 + Math.sin(f.t * 3) * 6, 0.2);
+      if (Math.random() < dt * 70) this.particles.emit(1, { x: f.x, y: 0.8, z: f.z, jitter: 0.9, dir: [0, 1, 0], spread: 0.25, speed: [2, 6], life: [0.8, 1.8], size: [0.08, 0.22], gravity: -1, color: 0xfff0c0, color2: 0xffb84a, power: 2.6, additive: true });
+      this.ground.draw('ring', f.x, f.z, 0, 2 + ((f.t * 5) % 14), 1.4, 0, 0xffdf9a, Math.max(0, 1 - ((f.t * 5) % 14) / 14), { power: 1.8 });
+    } else if (f.t < 9 && Math.random() < dt * 26) {
+      // Everyone it ever burned goes out through the window.
+      this.particles.emit(1, { x: f.x, y: 1.4, z: f.z, jitter: 1.1, dir: [-0.5, 1, -0.5], spread: 0.35, speed: [2.5, 5], life: [1.4, 2.8], size: [0.1, 0.2], gravity: -0.6, color: 0xe8efff, color2: 0x9fb4ff, power: 2.2, additive: true });
+    }
   }
 
   render(): void {

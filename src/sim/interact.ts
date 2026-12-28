@@ -201,12 +201,17 @@ export class Interactions {
   private updateTriggers(): void {
     const { w } = this;
     for (const t of w.level.def.triggers) {
-      if (this.triggersDone.has(t.id)) continue;
+      if (this.triggersDone.has(t.id)) {
+        // A repeatable scene can start again once the player has walked away from it.
+        if (!t.once && t.scene && !insideShape(t.area, w.player.x, w.player.z)) this.triggersDone.delete(t.id);
+        continue;
+      }
       const key = w.key('trig', t.id);
       if (t.once && hasFlag(w.profile, key)) {
         this.triggersDone.add(t.id);
         continue;
       }
+      if (t.requires && !hasFlag(w.profile, t.requires)) continue;
       if (!insideShape(t.area, w.player.x, w.player.z)) continue;
       this.triggersDone.add(t.id);
       if (t.once) setFlag(w.profile, key);

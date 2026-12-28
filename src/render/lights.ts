@@ -17,6 +17,10 @@ export class Lights {
   private flashT = 0;
   private flashPower = 0;
   private lamps = 1;
+  private base = { hemi: 1, sun: 1, carry: 0 };
+  /** 0 = the usual light, 1 = only lamps, embers and what the player carries. */
+  dim = 0;
+  private dimNow = 0;
   sources: LightSource[] = [];
 
   constructor() {
@@ -42,6 +46,8 @@ export class Lights {
     this.lamps = t.lamps;
     this.hemi.color.set(t.hemi[0]);
     this.hemi.groundColor.set(t.hemi[1]);
+    this.base = { hemi: t.hemi[2], sun: t.sun.intensity, carry: t.carry.intensity };
+    this.dim = this.dimNow = 0;
     this.hemi.intensity = t.hemi[2];
     this.sun.color.set(t.sun.color);
     this.sun.intensity = t.sun.intensity;
@@ -83,6 +89,12 @@ export class Lights {
     this.sun.target.updateMatrixWorld();
     // High and towards the camera, so it lights the floor around the player rather than their hair.
     this.carry.position.set(x + 1.6, 4.6, z + 1.6);
+
+    this.dimNow = damp(this.dimNow, this.dim, 1.6, dt);
+    const k = this.dimNow;
+    this.hemi.intensity = this.base.hemi * (1 - 0.66 * k);
+    this.sun.intensity = this.base.sun * (1 - 0.8 * k);
+    this.carry.intensity = this.base.carry * (1 + 0.5 * k);
 
     this.flashT -= dt;
     this.flashLight.intensity = damp(this.flashLight.intensity, this.flashT > 0 ? this.flashPower : 0, this.flashT > 0 ? 60 : 14, dt);

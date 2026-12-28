@@ -1,5 +1,6 @@
 import { DEFAULT_BINDINGS, keyName, type Action, type MenuKey } from '../input/input';
 import { DIFFICULTY, type DifficultyName, type QualityName, type Settings } from '../save';
+import { ENDINGS } from '../data/story';
 import type { Game } from '../game';
 import { h } from './dom';
 import type { Screen } from './screens';
@@ -142,6 +143,21 @@ export function settingsScreen(g: Game): Screen {
     h('button.btn.solid', { onclick: () => g.screens.pop() }, 'Done'))));
   s0.closed = () => { g.input.capture = null; };
   return s0;
+}
+
+/** The last page: which ending it was, how the voyage went, and where to go from here. */
+export function creditsScreen(g: Game, kind: 'light' | 'dark', walk: () => void, title: () => void): Screen {
+  const e = ENDINGS[kind];
+  const st = g.profile.stats;
+  const line = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+  return {
+    escape: false,
+    el: h('div.screen.ending', { class: kind }, h('div.box',
+      h('p.kicker', 'Ashen Tide'), h('h1', e.title), h('p.tag', e.line),
+      h('p.tally', `Level ${g.profile.level}. ${formatTime(st.time)} at sea and on foot. ${line(st.kills, 'foe', 'foes')} laid to rest, ${line(st.parries, 'blow', 'blows')} parried, ${line(st.deaths, 'death', 'deaths')}.`),
+      h('div.list', ...buttons([['Walk the isles', walk, { first: true }], ['Return to title', title]])),
+      h('p.foot', 'There is another answer. The lens will be waiting at the top of the stair.'))),
+  };
 }
 
 export function noteScreen(g: Game, title: string, text: string): Screen {

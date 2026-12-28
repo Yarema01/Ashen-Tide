@@ -31,7 +31,7 @@ const STATUS_COLOR: Record<string, number> = { bleed: 0xe0404a, burn: 0xff8a3a, 
 const SPILL: Record<string, number> = {
   crab: 0xe2a67c, sailor: 0x7fd0c4, harpooner: 0x7fd0c4, bosun: 0x7fd0c4, captain: 0x6fe0d0,
   wolf: 0x9a2f33, archer: 0xa5c04a, thornling: 0xa5c04a, brute: 0xa5c04a, mother: 0xc0d85a,
-  shade: 0x8a78e0, lancer: 0x8a78e0, wisp: 0xc9b4ff, keeper: 0xffc46a, dummy: 0xd9bd7c,
+  shade: 0x8a78e0, lancer: 0x8a78e0, wisp: 0xc9b4ff, sentinel: 0xffb46a, keeper: 0xffc46a, dummy: 0xd9bd7c,
 };
 
 /** Turns sim events into particles, light, camera movement and numbers. */
@@ -354,8 +354,6 @@ export class Effects {
 
   update(dt: number, w: World): void {
     const g = this.v.ground;
-    const fx = this.v.post.fx;
-    fx.white *= Math.exp(-3.5 * dt);
     const hero = this.v.heroPosition();
     this.marks = this.marks.filter((m) => {
       m.t += dt;

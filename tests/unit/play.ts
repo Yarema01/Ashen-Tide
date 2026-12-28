@@ -12,6 +12,9 @@ export const ROUTE: [level: string, at: string, exit: string][] = [
   ['village', 'shore', 'toForest'],
   ['forest', 'start', 'toHollow'],
   ['hollow', 'start', 'home'],
+  ['forest', 'hollow', 'toLighthouse'],
+  ['lighthouse', 'start', 'toStair'],
+  ['stair', 'start', 'home'],
 ];
 
 export interface Run {

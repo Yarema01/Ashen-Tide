@@ -306,6 +306,7 @@ export function buildScenery(level: LevelStatic): { group: THREE.Group; lights: 
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     mesh.matrixAutoUpdate = false;
+    mesh.userData.prop = type;
     group.add(mesh);
   }
   return { group, lights, emitters };
