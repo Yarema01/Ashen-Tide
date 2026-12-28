@@ -133,3 +133,17 @@ Object.assign(CLIPS, {
 } satisfies Record<string, Clip>);
 /** Enemy move names that share a swing with the hero. */
 Object.assign(CLIPS, { chop: CLIPS.overhead, swipeR: CLIPS.slashR, swipeL: CLIPS.slashL, slam: CLIPS.greatSlam });
+
+/**
+ * The blade starts moving just before the hit counts, so the hit pause freezes it on the target and
+ * not above it. Downward blows ('in') are nearly finished by then, wide cuts are part way through.
+ */
+export function swingTime(anim: string, phase: 'windup' | 'active' | 'recovery', t: number, windup: number, active: number): { phase: 'windup' | 'active' | 'recovery'; t: number } {
+  const clip = CLIPS[anim];
+  if (!clip || anim === 'twinFlurry' || phase === 'recovery') return { phase, t: t / (phase === 'windup' ? windup : phase === 'active' ? active : 1) };
+  const chop = clip.snap === 'in';
+  const lead = Math.min(windup * 0.5, chop ? 0.1 : 0.055);
+  const whole = chop ? lead + 0.012 : lead + active;
+  if (phase === 'windup') return t < windup - lead ? { phase, t: t / (windup - lead) } : { phase: 'active', t: (t - windup + lead) / whole };
+  return { phase, t: (t + lead) / whole };
+}

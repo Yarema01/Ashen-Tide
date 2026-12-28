@@ -34,6 +34,8 @@ test('forging, skills and runes made in the menus survive a reload', async ({ pa
   await page.keyboard.press('KeyI');
   await page.getByRole('button', { name: /Empty slot/ }).click();
   await page.getByRole('button', { name: /Ember Rune I x1/ }).click();
+  // The blade glows in the colour of its rune right away.
+  expect(JSON.parse(await page.evaluate(() => window.ashen.view.heroLook)).glow).toBe(0xff7a2e);
   await page.keyboard.press('KeyE');
   await page.getByRole('button', { name: 'Water Dash' }).click();
   await page.getByRole('button', { name: 'Learn', exact: true }).click();

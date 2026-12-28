@@ -36,7 +36,7 @@ export const MOVESETS: Record<WeaponKind, Moveset> = {
       { id: 'gs2', anim: 'greatL', windup: 0.27, active: 0.13, recovery: 0.42, chain: 0.18, dmg: 1.12, poise: 28, guard: 36, stamina: 15, shape: { t: 'arc', range: 3.1, angle: 150 }, lunge: 1.1, knock: 7, hitstop: 0.09, shake: 0.32, proc: 1.4, superArmor: true },
     ],
     finisher: { id: 'gs3', anim: 'greatSpin', windup: 0.34, active: 0.22, recovery: 0.5, chain: 0.24, dmg: 1.7, poise: 44, guard: 55, stamina: 22, shape: { t: 'circle', r: 3.4 }, lunge: 1.2, knock: 10, hitstop: 0.12, shake: 0.48, proc: 2, superArmor: true },
-    heavy: { id: 'gsH', anim: 'greatSlam', windup: 0.34, active: 0.1, recovery: 0.52, chain: 0.26, dmg: 1.45, poise: 38, guard: 60, stamina: 24, shape: { t: 'circle', r: 2.1, ahead: 1.9 }, lunge: 1.1, knock: 7, hitstop: 0.11, shake: 0.46, proc: 1.8, superArmor: true },
+    heavy: { id: 'gsH', anim: 'greatSlam', windup: 0.34, active: 0.1, recovery: 0.52, chain: 0.26, dmg: 1.45, poise: 38, guard: 44, stamina: 24, shape: { t: 'circle', r: 2.1, ahead: 1.9 }, lunge: 1.1, knock: 7, hitstop: 0.11, shake: 0.46, proc: 1.8, superArmor: true },
     charged: { id: 'gsC', anim: 'greatSlam', windup: 0.16, active: 0.1, recovery: 0.6, chain: 0.32, dmg: 3.1, poise: 90, guard: 999, breaksShield: true, stamina: 34, shape: { t: 'circle', r: 3.2, ahead: 2.1 }, lunge: 1.8, knock: 13, hitstop: 0.17, shake: 0.85, proc: 3, superArmor: true },
     chargeTime: 0.75,
     counter: { id: 'gsR', anim: 'greatR', windup: 0.14, active: 0.13, recovery: 0.42, chain: 0.2, dmg: 2.3, poise: 70, guard: 90, stamina: 0, shape: { t: 'arc', range: 3.4, angle: 170 }, lunge: 2.2, knock: 11, hitstop: 0.16, shake: 0.62, proc: 2, superArmor: true },

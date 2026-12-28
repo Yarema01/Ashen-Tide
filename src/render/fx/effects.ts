@@ -61,8 +61,8 @@ export class Effects {
         const s = p.attack?.def.shape;
         const col = this.slashColor(w);
         if (p.state === 'skill') this.mark({ kind: 'slash', x: p.x, z: p.z, angle: Math.random() * 6.28, a: 2.9, b: 3, life: 0.24, color: col, alpha: 0.6, power: 1.05, y: 0.9, dir: 1, follow: true });
-        else if (s?.t === 'arc') this.mark({ kind: 'slash', x: p.x, z: p.z, angle: p.facing, a: s.range + 0.15, b: (s.angle * Math.PI) / 360 + 0.25, life: 0.2, color: col, alpha: e.heavy ? 0.85 : 0.55, power: e.heavy ? 1.15 : 0.95, y: 0.95, dir: /L$|counter/.test(e.anim) ? -1 : 1, follow: true });
-        else if (s?.t === 'circle' && !s.ahead) this.mark({ kind: 'slash', x: p.x, z: p.z, angle: p.facing + Math.PI, a: s.r + 0.1, b: 3.1, life: 0.3, color: col, alpha: 0.75, power: 1.1, y: 0.9, dir: 1, follow: true });
+        else if (s?.t === 'arc') this.mark({ kind: 'slash', x: p.x, z: p.z, angle: p.facing, a: s.range + 0.15, b: (s.angle * Math.PI) / 360 + 0.25, life: 0.2, t: 0.06, color: col, alpha: e.heavy ? 0.85 : 0.55, power: e.heavy ? 1.15 : 0.95, y: 0.95, dir: /L$|counter/.test(e.anim) ? -1 : 1, follow: true });
+        else if (s?.t === 'circle' && !s.ahead) this.mark({ kind: 'slash', x: p.x, z: p.z, angle: p.facing + Math.PI, a: s.r + 0.1, b: 3.1, life: 0.3, t: 0.05, color: col, alpha: 0.75, power: 1.1, y: 0.9, dir: 1, follow: true });
         else if (s?.t === 'line') ps.emit(9, { x: p.x + Math.sin(p.facing) * 1.6, y: 1, z: p.z + Math.cos(p.facing) * 1.6, jitter: 0.25, dir: [Math.sin(p.facing), 0, Math.cos(p.facing)], spread: 0.06, speed: [9, 17], life: [0.1, 0.2], size: [0.03, 0.05], stretch: 0.5, color: col, power: 2, additive: true });
         break;
       }

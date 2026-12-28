@@ -15,7 +15,7 @@ import { Trail } from './fx/trail';
 import { Lights } from './lights';
 import { shared } from './materials';
 import { restState, type ActorModel, type ActorState, type Gear, type ModelProvider } from './models/provider';
-import { CLIPS } from './anim/clips';
+import { CLIPS, swingTime } from './anim/clips';
 import { LevelObjects } from './objects';
 import { Post } from './post';
 import { buildScenery } from './scenery';
@@ -221,6 +221,11 @@ export class GameView {
     return v;
   }
 
+  /** What the hero is seen wearing, as text. */
+  get heroLook(): string {
+    return this.heroKey;
+  }
+
   /** Rebuilds the hero when weapon or armor changes. */
   refreshHero(): void {
     const w = this.world!;
@@ -374,10 +379,11 @@ export class GameView {
         const a = p.attack!;
         s.clip = 'attack';
         s.anim = a.def.anim;
-        s.phase = a.phase;
-        s.t = clamp01(a.t / a.def[a.phase]);
+        const at = swingTime(s.anim, a.phase, a.t, a.def.windup, a.def.active);
+        s.phase = at.phase;
+        s.t = clamp01(a.phase === 'recovery' ? a.t / a.def.recovery : at.t);
         s.sub = a.sub;
-        if (a.phase === 'active' || (a.phase === 'recovery' && a.t < 0.05)) swinging = CLIPS[s.anim]?.trail ?? 0;
+        if (s.phase === 'active' || (a.phase === 'recovery' && a.t < 0.05)) swinging = CLIPS[s.anim]?.trail ?? 0;
         break;
       }
       case 'charge':
@@ -523,8 +529,9 @@ export class GameView {
           s.phase = 'recovery';
           s.t = clamp01(e.bt / (b.gap ?? 1)) * 0.4;
         } else {
-          s.phase = e.beatPhase;
-          s.t = clamp01(e.bt / b[e.beatPhase]);
+          const at = swingTime(s.anim, e.beatPhase, e.bt, b.windup, b.active);
+          s.phase = at.phase;
+          s.t = clamp01(at.t);
         }
         break;
       }

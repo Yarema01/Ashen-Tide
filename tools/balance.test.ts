@@ -1,7 +1,10 @@
 import { writeSync } from 'node:fs';
 import { it } from 'vitest';
 import { AVERAGE, GOOD } from '../src/debug/bot';
+import { shop } from '../src/debug/shopping';
+import type { WeaponKind } from '../src/data/types';
 import { newProfile } from '../src/sim/profile';
+import { gainWeapon } from '../src/sim/trade';
 import { playLevel, ROUTE, type Run } from '../tests/unit/play';
 
 /**
@@ -19,6 +22,12 @@ it('plays through', () => {
   for (const seed of seeds) {
     const p = newProfile();
     const t = performance.now();
+    const kind = (env.WEAPON ?? 'longsword') as WeaponKind;
+    // Start with the weapon in hand, so weapons can be compared over the same ground.
+    if (kind !== 'longsword') {
+      gainWeapon(p, kind === 'twin' ? 'twinblades' : 'greatsword');
+      p.equipped = [1, 0];
+    }
     for (const [id, at, exit] of ROUTE) {
       const r: Run = playLevel(p, id, at, exit, {
         skill, seed, limit: 25, maxDeaths: 15,
@@ -35,8 +44,10 @@ it('plays through', () => {
       s.level += p.level;
       if (env.KILLERS && r.deaths) say(`seed ${seed} ${id} killers ${JSON.stringify(r.killers)}`);
       if (r.end !== exit) break;
+      if (env.SHOP !== '0') shop(p, kind);
+      if (env.VERBOSE) say(`seed ${seed} after ${id}: ${p.weapons.map((w) => `${w.id}+${w.level}[${w.runes.join()}]`).join(' ')} ${p.armor} flask ${p.flask.max}/${p.flask.potency} gold ${p.gold} ${JSON.stringify(p.materials)}`);
     }
     if (env.VERBOSE) say(`seed ${seed}: gold ${p.gold} mats ${JSON.stringify(p.materials)} runes ${JSON.stringify(p.runes)} parries ${p.stats.parries} in ${Math.round(performance.now() - t)} ms`);
   }
-  for (const [id, s] of Object.entries(total)) say(`${(env.SKILL ?? 'average').padEnd(8)}${id.padEnd(10)} n=${s.n} ${(s.min / s.n).toFixed(1)} min  level ${(s.level / s.n).toFixed(1)}  deaths ${(s.deaths / s.n).toFixed(1)} (boss ${(s.bossDeaths / s.n).toFixed(1)})  boss fight ${(s.boss / s.n).toFixed(0)} s  damage taken ${Math.round(s.hurt / s.n)}`);
+  for (const [id, s] of Object.entries(total)) say(`${(env.SKILL ?? 'average').padEnd(8)}${(env.WEAPON ?? 'longsword').padEnd(10)}${id.padEnd(10)} n=${s.n} ${(s.min / s.n).toFixed(1)} min  level ${(s.level / s.n).toFixed(1)}  deaths ${(s.deaths / s.n).toFixed(1)} (boss ${(s.bossDeaths / s.n).toFixed(1)})  boss fight ${(s.boss / s.n).toFixed(0)} s  damage taken ${Math.round(s.hurt / s.n)}`);
 });

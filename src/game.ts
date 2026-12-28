@@ -492,7 +492,10 @@ export class Game {
 
   /** Applies profile changes made in a menu to the running world and saves them. */
   refresh(): void {
-    this.world?.refreshStats();
+    if (this.world) {
+      this.world.refreshStats();
+      this.view.refreshHero();
+    }
     this.save();
   }
 
