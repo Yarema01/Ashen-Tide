@@ -3,13 +3,14 @@ import type { HitShape, PuzzleDef } from '../data/types';
 import { dist } from '../core/math';
 import { addStatus, shapeHits, strikeEnemy, strikePlayer } from './combat';
 import { insideShape } from './field';
+import { Fishing } from './fishing';
 import type { PlayerInput } from './input';
 import { hasFlag, setFlag } from './profile';
 import { isPlaced } from './quests';
 import type { World } from './world';
 
 export interface Prompt {
-  kind: 'door' | 'chest' | 'lamp' | 'note' | 'npc' | 'bell' | 'pod' | 'mirror';
+  kind: 'door' | 'chest' | 'lamp' | 'note' | 'npc' | 'bell' | 'pod' | 'mirror' | 'fish';
   id: string;
   text: string;
   x: number;
@@ -43,10 +44,12 @@ export class Interactions {
   private readonly triggersDone = new Set<string>();
   private exitWait = 0;
   private nudge = 0;
+  readonly fishing: Fishing;
 
   constructor(private readonly w: World) {
     const def = w.level.def;
     const p = w.profile;
+    this.fishing = new Fishing(w);
     for (const c of def.chests) if (hasFlag(p, w.key('chest', c.id))) this.opened.add(c.id);
     this.traps = def.traps.map(() => ({ mode: 'safe', hitT: 0 }));
     this.puzzles = def.puzzles.map((d) => {
@@ -85,6 +88,7 @@ export class Interactions {
     for (const door of w.level.doors) door.swing = Math.max(0, Math.min(1, door.swing + (door.open ? dt : -dt) * 2.6));
     this.updateTraps(edt);
     if (p.state === 'dead' || w.over) {
+      this.fishing.line = null;
       w.prompt = null;
       return;
     }
@@ -92,6 +96,7 @@ export class Interactions {
     this.updateKeys();
     this.updateTriggers();
     this.updateExits(dt);
+    this.fishing.update(dt);
     w.prompt = this.findPrompt();
     if (inp.interact && w.prompt && (p.state === 'free' || p.state === 'block')) this.use(w.prompt);
   }
@@ -128,6 +133,8 @@ export class Interactions {
       else if (s.def.t === 'pods') for (const b of s.def.pods) offer('pod', b.id, b.x, b.z, 'Touch');
       else for (const m of s.def.mirrors) offer('mirror', m.id, m.x, m.z, 'Turn');
     }
+    const line = this.fishing.line;
+    for (const f of def.fishing ?? []) offer('fish', 'fish', f.x, f.z, !line ? 'Fish' : line.bite ? 'Pull!' : 'Wait for a bite…', line ? 2 : 0);
     return best;
   }
 
@@ -153,6 +160,9 @@ export class Interactions {
         break;
       case 'npc':
         w.emit({ e: 'talk', npc: prompt.id });
+        break;
+      case 'fish':
+        this.fishing.press();
         break;
       case 'door': {
         const door = w.level.door(prompt.id)!;

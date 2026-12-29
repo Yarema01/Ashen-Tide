@@ -84,6 +84,20 @@ and its Icehold, and to Vael, the Sunken City. These places are extra: the story
 The people of Saltmere have eight side quests, and the people of Gullrock, across the ferry, have six more. A **!** over someone means they have work for you, a **?** means they are
 waiting for what you found. The journal keeps track, and purple dots on the map show where to look.
 
+## Fishing
+
+Stand by the little jetty south of the harbour in Saltmere and press **F**. When the fish bites, press **F** again quickly.
+Each catch pays gold. The numbers and fish are in `src/data/fishing.ts`.
+
+## Armour dyes
+
+Open the pack, pick an armour and choose a dye below it. A dye is paid for once. Colours and prices are in `src/data/dyes.ts`.
+
+## Secret bosses
+
+Two optional, hard fights are hidden off the main path, one on Driftwood Shore and one in Whisper Forest. Each gives its own weapon.
+Their health and damage are at the top of `src/data/enemies/secret.ts`.
+
 ## Bestiary and achievements
 
 Both are tabs in the pack. The bestiary writes down every enemy you put to rest; after five of a kind (one for a boss) it also tells

@@ -1,3 +1,4 @@
+import { DYES } from '../data/dyes';
 import * as THREE from 'three';
 import { BALANCE } from '../data/balance';
 import { RUNES } from '../data/items';
@@ -285,10 +286,11 @@ export class GameView {
     const w = this.world!;
     const { item, weapon, armor } = w.stats;
     const rune = item.runes.find((r) => r);
+    const dye = w.profile.dye ? DYES[w.profile.dye].colors : {};
     const gear: Gear = {
       weapon: weapon.id, kind: weapon.kind, level: item.level >= 7 ? 7 : 0,
       glow: rune ? { fire: 0xff7a2e, frost: 0x7fd4ff, poison: 0x9ee040, lightning: 0xc6a0ff }[RUNES[rune].element] : null,
-      armor: { weight: armor.weight, ...armor.colors },
+      armor: { weight: armor.weight, ...armor.colors, ...dye },
     };
     const key = JSON.stringify(gear);
     if (key === this.heroKey && this.hero) return;

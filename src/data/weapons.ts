@@ -85,6 +85,8 @@ export const WEAPONS: Record<string, WeaponDef> = {
   hollownote: { id: 'hollownote', name: 'Hollow Note', kind: 'longsword', desc: 'It hums when nobody is near. Forged around the voice of a drowned queen.', damage: 34, crit: 0.1, runeSlots: 2, perk: { id: 'lifeTide', text: 'Putting an enemy to rest heals 5% of your health.' } },
   petrels: { id: 'petrels', name: 'Storm Petrels', kind: 'twin', desc: 'Two blades that never sit quite still in the hand.', damage: 32, crit: 0.13, runeSlots: 2, perk: { id: 'stormStep', text: 'Dodging at the last moment calls lightning on whoever is near.' } },
   maelstrom: { id: 'maelstrom', name: 'Maelstrom', kind: 'great', desc: 'An anchor that remembers going down.', damage: 60, crit: 0.06, runeSlots: 2, perk: { id: 'maelstrom', text: 'Charged slams drag everyone nearby into the blow.' } },
+  wreckfang: { id: 'wreckfang', name: 'Wreckfang', kind: 'longsword', desc: 'Red Osk cut a hundred mooring lines with it.', damage: 30, crit: 0.14, runeSlots: 2, perk: { id: 'bleedEdge', text: 'Every critical hit adds a bleed stack.' } },
+  palespear: { id: 'palespear', name: 'Pale Spear', kind: 'spear', desc: 'So light that it seems to lead the hand.', damage: 38, crit: 0.14, runeSlots: 2, perk: { id: 'lifeTide', text: 'Putting an enemy to rest heals 5% of your health.' } },
   icebreaker: { id: 'icebreaker', name: 'Icebreaker', kind: 'harpoon', desc: 'Yrsa threw it for forty winters and never once missed.', damage: 36, crit: 0.09, runeSlots: 2, perk: { id: 'rimeThrow', text: 'Throwing it chills everyone it passes through.' } },
 };
 

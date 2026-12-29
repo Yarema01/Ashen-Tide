@@ -180,6 +180,14 @@ const HUMANOIDS: Record<string, HumanoidSpec> = {
       }
     },
   },
+  wrecker: {
+    scale: 1.55, bulk: 1.25, stance: 'proud', skin: 0xb98360, cloth: 0x6e1f22, cloth2: 0x2a2226, plate: 0x59636b, trim: 0xe8a13c,
+    head: 'captain', eyes: { color: 0xff6a3c, glow: 3.4 }, coat: true, armor: 'medium', cape: 0x3a1416, weaponR: 'cutlass', weaponL: 'pistol', weaponScale: 1.25,
+  },
+  huntress: {
+    scale: 1.35, bulk: 0.95, stance: 'spear', skin: 0xdcd8cc, cloth: 0xc9d4bd, cloth2: 0x4f5e45, plate: 0x8f9c80, trim: 0xe8e2c0,
+    head: 'trainer', hair: 0xf4f1e0, eyes: { color: 0xc8ff8a, glow: 3.6 }, coat: true, armor: 'light', cape: 0x6f8060, weaponR: 'palespear', weaponScale: 1.2,
+  },
   captain: {
     scale: 1.5, bulk: 1.12, stance: 'proud', skin: 0x7fb0a6, cloth: 0x2a3f55, cloth2: 0x2a2a30, plate: 0xb7923f, trim: 0xd9b04c,
     head: 'captain', eyes: { color: 0x8dfff0, glow: 3.2 }, coat: true, armor: 'light', cape: 0x22384a, weaponR: 'cutlass', weaponL: 'pistol', weaponScale: 1.15,

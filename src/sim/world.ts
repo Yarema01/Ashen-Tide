@@ -534,6 +534,7 @@ export class World {
       setFlag(this.profile, def.flag);
       this.sealDoors(def.doors, true);
       this.interactions.syncFlags();
+      if (def.reward) this.dropLoot(e.x, e.z, def.reward);
     }
     this.emit({ e: 'bossDown', id: e.id, type: e.def.id, x: e.x, z: e.z });
   }

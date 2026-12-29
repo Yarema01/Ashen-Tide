@@ -8,7 +8,9 @@ interface Track {
   pad: { type: OscillatorType; cutoff: number; v: number };
   /** Melody pattern in eighths: scale degrees or null for rest. One line per bar, chosen in order. */
   lead: (number | null)[][];
-  leadVoice: 'pluck' | 'bell' | 'flute';
+  leadVoice: 'pluck' | 'bell' | 'flute' | 'organ' | 'horn' | 'harp' | 'reed' | 'chime' | 'choir';
+  /** The drum pattern in a fight. The usual one when left out. */
+  beat?: 'march' | 'tribal' | 'clank' | 'gallop' | 'slow';
   leadV: number;
   bass: (number | null)[];
   /** 0 = always calm, 1 = always full drums. */
@@ -22,7 +24,7 @@ const PHRYGIAN = [0, 1, 3, 5, 7, 8, 10];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const _ = null;
 
-const TRACKS: Record<string, Track> = {
+export const TRACKS: Record<string, Track> = {
   title: {
     bpm: 60, root: 45, scale: MINOR, chords: [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]],
     pad: { type: 'sawtooth', cutoff: 620, v: 0.1 }, lead: [[4, _, _, 7, _, 6, 4, _], [_, _, 5, _, _, 4, 2, _], [3, _, _, 5, _, 7, _, _], [6, _, 4, _, _, _, _, _]],
@@ -36,7 +38,7 @@ const TRACKS: Record<string, Track> = {
   galleon: {
     bpm: 72, root: 40, scale: PHRYGIAN, chords: [[0, 2, 4], [0, 2, 4], [1, 3, 5], [0, 2, 4]],
     pad: { type: 'sawtooth', cutoff: 380, v: 0.09 }, lead: [[7, _, _, _, _, 8, _, _], [_, _, 4, _, _, _, _, _], [_, 5, _, _, 8, _, _, _], [_, _, _, _, 2, _, _, _]],
-    leadVoice: 'bell', leadV: 0.09, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'cave',
+    leadVoice: 'organ', beat: 'march', leadV: 0.09, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'cave',
   },
   village: {
     bpm: 92, root: 50, scale: MAJOR, chords: [[0, 2, 4], [5, 7, 9], [3, 5, 7], [4, 6, 8]],
@@ -46,42 +48,42 @@ const TRACKS: Record<string, Track> = {
   forest: {
     bpm: 78, root: 43, scale: MINOR, chords: [[0, 2, 4], [3, 5, 7], [5, 7, 9], [1, 3, 5]],
     pad: { type: 'sawtooth', cutoff: 480, v: 0.075 }, lead: [[_, _, 9, _, 7, _, _, _], [8, _, _, 7, _, 5, _, _], [_, 4, _, _, 7, _, 9, _], [_, _, 6, _, _, 4, _, _]],
-    leadVoice: 'flute', leadV: 0.075, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'night',
+    leadVoice: 'reed', beat: 'tribal', leadV: 0.075, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'night',
   },
   hollow: {
     bpm: 66, root: 38, scale: PHRYGIAN, chords: [[0, 2, 4], [5, 7, 9], [1, 3, 5], [0, 2, 4]],
     pad: { type: 'sawtooth', cutoff: 360, v: 0.095 }, lead: [[_, _, _, 9, _, _, 8, _], [_, _, 7, _, _, _, _, _], [5, _, _, _, 8, _, _, _], [_, _, _, _, _, 4, _, _]],
-    leadVoice: 'bell', leadV: 0.085, bass: [0, _, _, 1, _, _, 0, _], floor: 0, ambience: 'cave',
+    leadVoice: 'horn', beat: 'tribal', leadV: 0.085, bass: [0, _, _, 1, _, _, 0, _], floor: 0, ambience: 'cave',
   },
   lighthouse: {
     bpm: 70, root: 41, scale: MINOR, chords: [[0, 2, 4], [5, 7, 9], [2, 4, 6], [4, 6, 8]],
     pad: { type: 'sawtooth', cutoff: 520, v: 0.09 }, lead: [[7, _, _, _, 6, _, 4, _], [_, _, 5, _, _, _, 7, _], [9, _, _, 8, _, _, 6, _], [_, 4, _, _, _, _, _, _]],
-    leadVoice: 'bell', leadV: 0.11, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'wind',
+    leadVoice: 'bell', beat: 'clank', leadV: 0.11, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'wind',
   },
   stair: {
     bpm: 76, root: 38, scale: MINOR, chords: [[0, 2, 4], [0, 3, 5], [5, 7, 9], [4, 6, 8]],
     pad: { type: 'sawtooth', cutoff: 420, v: 0.09 }, lead: [[0, 4, 7, 9, 7, 4, _, _], [0, 5, 7, 10, 7, 5, _, _], [5, 7, 9, 12, 9, 7, _, _], [4, 6, 8, 11, 8, 6, _, _]],
-    leadVoice: 'pluck', leadV: 0.075, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
+    leadVoice: 'harp', beat: 'gallop', leadV: 0.075, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
   },
   gullrock: {
     bpm: 88, root: 48, scale: DORIAN, chords: [[0, 2, 4], [3, 5, 7], [6, 8, 10], [0, 2, 4]],
     pad: { type: 'triangle', cutoff: 1000, v: 0.1 }, lead: [[7, _, 9, 7, _, 4, _, _], [5, _, 7, _, 9, _, _, _], [8, _, 6, _, 4, _, 6, _], [4, _, 2, _, 0, _, _, _]],
-    leadVoice: 'flute', leadV: 0.08, bass: [0, _, _, 4, _, _, 2, _], floor: 0, ambience: 'sea',
+    leadVoice: 'reed', beat: 'march', leadV: 0.08, bass: [0, _, _, 4, _, _, 2, _], floor: 0, ambience: 'sea',
   },
   reach: {
     bpm: 64, root: 43, scale: DORIAN, chords: [[0, 2, 4], [4, 6, 8], [3, 5, 7], [0, 4, 7]],
     pad: { type: 'sawtooth', cutoff: 640, v: 0.08 }, lead: [[11, _, _, _, 9, _, _, _], [_, _, 8, _, _, _, 11, _], [10, _, _, 7, _, _, _, _], [_, _, _, _, 9, _, 7, _]],
-    leadVoice: 'bell', leadV: 0.1, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
+    leadVoice: 'chime', beat: 'slow', leadV: 0.1, bass: [0, _, _, _, _, _, 0, _], floor: 0, ambience: 'wind',
   },
   icehold: {
     bpm: 68, root: 39, scale: MINOR, chords: [[0, 2, 4], [5, 7, 9], [0, 3, 5], [4, 6, 8]],
     pad: { type: 'sawtooth', cutoff: 400, v: 0.09 }, lead: [[_, _, 11, _, _, _, 9, _], [_, _, _, _, 12, _, _, _], [7, _, _, 10, _, _, _, _], [_, _, 8, _, _, _, 6, _]],
-    leadVoice: 'bell', leadV: 0.09, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'cave',
+    leadVoice: 'chime', beat: 'clank', leadV: 0.09, bass: [0, _, _, _, 0, _, _, _], floor: 0, ambience: 'cave',
   },
   vael: {
     bpm: 72, root: 42, scale: MINOR, chords: [[0, 2, 4, 6], [3, 5, 7], [5, 7, 9], [4, 6, 8]],
     pad: { type: 'triangle', cutoff: 820, v: 0.13 }, lead: [[7, _, 8, _, 9, _, _, _], [11, _, 9, _, 7, _, _, _], [12, _, 11, _, 9, _, 7, _], [8, _, _, _, 6, _, _, _]],
-    leadVoice: 'flute', leadV: 0.085, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'cave',
+    leadVoice: 'choir', beat: 'slow', leadV: 0.085, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'cave',
   },
   boss: {
     bpm: 132, root: 40, scale: PHRYGIAN, chords: [[0, 2, 4], [1, 3, 5], [0, 2, 4], [5, 7, 9]],
@@ -93,12 +95,31 @@ const TRACKS: Record<string, Track> = {
     pad: { type: 'sawtooth', cutoff: 900, v: 0.085 }, lead: [[7, _, 4, 7, 9, _, 8, 7], [9, _, 7, _, 5, 7, _, _], [10, _, 9, 7, _, 5, 7, _], [8, _, 6, _, 4, _, 6, 8]],
     leadVoice: 'bell', leadV: 0.14, bass: [0, 0, _, 0, _, 0, 0, _], floor: 1, ambience: 'wind',
   },
+  pit: {
+    bpm: 108, root: 43, scale: PHRYGIAN, chords: [[0, 2, 4], [1, 3, 5], [3, 5, 7], [0, 2, 4]],
+    pad: { type: 'sawtooth', cutoff: 700, v: 0.07 }, lead: [[0, _, 4, _, 5, 4, _, _], [1, _, 5, _, 7, _, _, _], [3, 3, _, 7, _, 5, _, _], [4, _, 1, _, 0, _, _, _]],
+    leadVoice: 'horn', beat: 'tribal', leadV: 0.1, bass: [0, _, 0, _, 0, _, _, 1], floor: 0.6, ambience: 'wind',
+  },
   ending: {
     bpm: 58, root: 45, scale: MAJOR, chords: [[0, 2, 4], [4, 6, 8], [5, 7, 9], [3, 5, 7]],
     pad: { type: 'triangle', cutoff: 1300, v: 0.12 }, lead: [[7, _, 9, _, 11, _, _, _], [10, _, 8, _, 6, _, _, _], [9, _, 7, _, 5, _, 4, _], [5, _, 7, _, _, _, _, _]],
     leadVoice: 'bell', leadV: 0.13, bass: [0, _, _, _, 4, _, _, _], floor: 0, ambience: 'sea',
   },
 };
+
+/** A boss theme is the usual fight music with its own key, speed, tune, instrument and beat. */
+function fight(change: Partial<Track>): Track {
+  return { ...TRACKS.boss, ...change };
+}
+
+Object.assign(TRACKS, {
+  captain: fight({ bpm: 116, root: 40, beat: 'march', leadVoice: 'organ', leadV: 0.085, lead: [[0, _, 4, _, 7, _, 8, 7], [5, _, _, 4, _, 1, _, _], [0, _, 4, _, 7, _, 11, _], [9, _, 8, _, 7, _, _, _]] }),
+  mother: fight({ bpm: 108, root: 38, scale: MINOR, beat: 'tribal', leadVoice: 'horn', leadV: 0.11, ambience: 'night', lead: [[0, _, _, 2, _, _, 3, _], [5, _, _, _, 3, _, 2, _], [7, _, _, 8, _, _, 7, _], [5, _, 3, _, 2, _, _, _]] }),
+  yrsa: fight({ bpm: 144, root: 39, scale: MINOR, beat: 'gallop', leadVoice: 'chime', leadV: 0.1, ambience: 'wind', lead: [[11, _, 9, _, 7, _, 9, _], [12, _, _, 11, _, 9, _, _], [14, _, 12, _, 11, _, 9, 11], [7, _, _, _, 9, _, _, _]] }),
+  ilvane: fight({ bpm: 100, root: 42, scale: MINOR, beat: 'slow', leadVoice: 'choir', leadV: 0.12, ambience: 'cave', chords: [[0, 2, 4, 6], [3, 5, 7], [5, 7, 9], [4, 6, 8]], lead: [[7, _, _, _, 9, _, 11, _], [12, _, _, _, 11, _, 9, _], [14, _, _, 12, _, _, 11, _], [9, _, 8, _, 7, _, _, _]] }),
+  wrecker: fight({ bpm: 150, root: 43, scale: DORIAN, beat: 'march', leadVoice: 'reed', leadV: 0.09, ambience: 'sea', lead: [[7, 9, 11, _, 9, 7, 4, _], [6, 8, 10, _, 8, 6, 3, _], [7, 9, 11, 12, 11, 9, 7, _], [6, _, 4, _, 0, _, 4, _]] }),
+  huntress: fight({ bpm: 138, root: 45, scale: DORIAN, beat: 'gallop', leadVoice: 'harp', leadV: 0.11, ambience: 'night', lead: [[0, 4, 7, 4, 9, 7, 4, _], [3, 7, 10, 7, 9, 7, 3, _], [0, 4, 7, 11, 9, 7, 4, _], [6, _, 8, _, 7, _, _, _]] }),
+});
 
 /** Small generative sequencer. A calm layer always plays; drums and bass fade in with danger. */
 export class Music {
@@ -281,6 +302,27 @@ export class Music {
     } else if (k.leadVoice === 'flute') {
       osc('sine', 1, 1, 0.07, e * 2.6, 14);
       osc('triangle', 2, 0.16, 0.07, e * 2, 14);
+    } else if (k.leadVoice === 'organ') {
+      osc('square', 1, 0.3, 0.03, e * 2);
+      osc('sine', 2, 0.5, 0.03, e * 2);
+      osc('sine', 0.5, 0.6, 0.03, e * 2.4);
+    } else if (k.leadVoice === 'horn') {
+      osc('sawtooth', 0.5, 0.45, 0.12, e * 3, 8);
+      osc('triangle', 0.5, 0.8, 0.09, e * 3, 8);
+    } else if (k.leadVoice === 'harp') {
+      osc('sine', 1, 1, 0.002, 0.9);
+      osc('triangle', 2, 0.35, 0.002, 0.35);
+    } else if (k.leadVoice === 'reed') {
+      // Two voices a little out of tune, like a squeezebox.
+      osc('square', 1, 0.2, 0.04, e * 2.2);
+      osc('square', 1.007, 0.2, 0.04, e * 2.2);
+    } else if (k.leadVoice === 'chime') {
+      osc('sine', 2, 0.8, 0.002, 2.2);
+      osc('sine', 3.01, 0.35, 0.002, 1.4);
+    } else if (k.leadVoice === 'choir') {
+      osc('sine', 1, 0.8, 0.22, e * 4, 22);
+      osc('sine', 1.005, 0.6, 0.28, e * 4, 18);
+      osc('triangle', 0.5, 0.4, 0.3, e * 4, 12);
     } else {
       osc('triangle', 1, 1, 0.004, 0.5);
       osc('square', 1, 0.12, 0.003, 0.16);
@@ -327,9 +369,32 @@ export class Music {
       s.start(at, Math.random());
       s.stop(at + d + 0.02);
     };
-    if (i === 0 || i === 3 || (i === 6 && bar % 2)) kick(t, 0.5);
-    if (i === 2 || i === 6) hiss(t, 1500, 0.13, 0.32);
-    hiss(t, 7500, 0.03, i % 2 ? 0.07 : 0.12);
+    if (k.beat === 'march') {
+      // Kick on the beat and a rattling snare.
+      if (i === 0 || i === 4) kick(t, 0.5);
+      if (i === 2 || i === 6) hiss(t, 1800, 0.11, 0.34);
+      if (i === 7) for (let j = 0; j < 2; j++) hiss(t + (j * e) / 2, 1800, 0.05, 0.18);
+    } else if (k.beat === 'tribal') {
+      // Drums only, no cymbals.
+      if (i === 0 || i === 3 || i === 4) kick(t, 0.55);
+      if (i === 2 || i === 5 || i === 7) hiss(t, 320, 0.2, 0.55);
+    } else if (k.beat === 'clank') {
+      if (i === 0 || (i === 5 && bar % 2)) kick(t, 0.5);
+      if (i === 4) hiss(t, 3400, 0.3, 0.3);
+      if (i % 2 === 0) hiss(t, 9000, 0.02, 0.1);
+    } else if (k.beat === 'gallop') {
+      if (i % 4 === 0 || i % 4 === 3) kick(t, 0.45);
+      if (i === 2 || i === 6) hiss(t, 1500, 0.1, 0.3);
+      hiss(t, 7500, 0.02, 0.09);
+      hiss(t + e / 2, 7500, 0.02, 0.05);
+    } else if (k.beat === 'slow') {
+      if (i === 0) kick(t, 0.6);
+      if (i === 4) hiss(t, 900, 0.35, 0.3);
+    } else {
+      if (i === 0 || i === 3 || (i === 6 && bar % 2)) kick(t, 0.5);
+      if (i === 2 || i === 6) hiss(t, 1500, 0.13, 0.32);
+      hiss(t, 7500, 0.03, i % 2 ? 0.07 : 0.12);
+    }
     if (k.floor && i === 7 && bar % 4 === 3) for (let j = 0; j < 3; j++) kick(t + (j * e) / 3, 0.32);
   }
 }

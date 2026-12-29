@@ -30,6 +30,7 @@ function places(def: LevelDef): { name: string; x: number; z: number; reach: num
     list.forEach((o, i) => out.push({ name: `${kind} ${o.id ?? o.type ?? i}`, x: o.x, z: o.z, reach }));
   add('spawn', Object.entries(def.spawns).map(([id, s]) => ({ id, ...s })), 0.2);
   add('lamp', def.lamps, 1.5);
+  add('fishing', def.fishing ?? [], 0.8);
   add('chest', def.chests, 1.5);
   add('key', def.keys, 0.6);
   add('note', def.notes, 1.5);

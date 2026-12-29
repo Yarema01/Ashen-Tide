@@ -43,8 +43,9 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       return { base: [0, 0, 1.05], tip: [0, 0, 1.8] };
     }
     case 'pike':
+    case 'palespear':
     case 'marlin': {
-      const marlin = id === 'marlin';
+      const marlin = id === 'marlin' || id === 'palespear';
       b.cyl(0.024, 0.028, 2.0, 6, { color: marlin ? 0x2f4a5e : 0x8a6a45, at: [0, 0, 0.35], rot: [Math.PI / 2, 0, 0] });
       for (const z of [-0.12, 0.2]) b.cyl(0.036, 0.036, 0.1, 6, { color: LEATHER, at: [0, 0, z], rot: [Math.PI / 2, 0, 0] });
       b.ico(0.05, 0, { color: BRASS, at: [0, 0, -0.68] });
@@ -78,6 +79,7 @@ export function addWeapon(b: RigBuilder, id: string, look: WeaponLook = { glow: 
       b.torus(0.17, 0.02, 10, { color: 0x6fe3dc, at: [0, 0, 1.05], rot: [Math.PI / 2, 0, 0], glow: 1.6 });
       b.torus(0.13, 0.016, 10, { color: 0x6fe3dc, at: [0, 0, 0.7], rot: [Math.PI / 2, 0, 0], glow: 1.2 });
       return { base: [0, 0, 0.5], tip: [0, 0, 1.7] };
+    case 'wreckfang':
     case 'cutlass':
       b.cyl(0.03, 0.03, 0.24, 6, { color: LEATHER, rot: [Math.PI / 2, 0, 0] });
       b.torus(0.12, 0.022, 7, { color: BRASS, at: [0, -0.05, 0.02], rot: [0, Math.PI / 2, 0] }, Math.PI);

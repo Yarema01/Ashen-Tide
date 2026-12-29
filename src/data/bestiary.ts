@@ -8,6 +8,8 @@ export const BESTIARY: Record<string, { text: string }> = {
   sailor: { text: 'They still keep the watch. Nobody told them that the ship went down, and nobody has the heart to.' },
   harpooner: { text: 'The best eyes of the crew. The sea took everything else and left those. Get close, where a long throw is no use.' },
   bosun: { text: 'Carries a hatch cover for a shield, because it was the last thing he was told to hold. Go round it, or break it.' },
+  wrecker: { text: 'He hung lanterns on the rocks and called ships in. The sea let him keep everything he took, and never let him leave.' },
+  huntress: { text: 'She hunted the wood until it began to repeat her. She stopped speaking, and then she stopped going home.' },
   captain: { text: 'Merrow stayed on deck until the water reached his hat. He gives the same orders every night, and every night the crew obeys.' },
   wolf: { text: 'They hunt in circles and wait for your back. The whisper you hear is the others, telling each other where you are.' },
   archer: { text: 'Hunters who sat down to rest and never stood up. The wood stands up for them now, and draws the bow.' },

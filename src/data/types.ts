@@ -432,8 +432,10 @@ export interface LevelDef {
   }[];
   triggers: { id: string; area: Shape; once: boolean; toast?: string; tutorial?: string; scene?: string; /** Does nothing until this flag is set. */ requires?: string }[];
   encounters: EncounterDef[];
-  boss?: { type: string; x: number; z: number; arena: Shape; doors: string[]; flag: string };
+  boss?: { type: string; x: number; z: number; arena: Shape; doors: string[]; flag: string; /** Handed over when the boss falls, on top of what it drops. */ reward?: Loot };
   music: string;
+  /** Places at the water where a line can be cast. */
+  fishing?: { x: number; z: number }[];
 }
 
 // ---------------------------------------------------------------- companions

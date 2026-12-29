@@ -11,7 +11,7 @@ const around = (n: number, r: number, type: string, from = 0, s = 1): LevelDef['
 export const PIT: LevelDef = {
   ...BLANK,
   id: 'pit', name: 'Brannagh’s Pit', subtitle: 'Clean sand, fair purses', kind: 'arena', theme: 'shore', region: 3,
-  size: [60, 60], seed: 163, rough: 0.5, music: 'icehold',
+  size: [60, 60], seed: 163, rough: 0.5, music: 'pit',
   walk: [disc(30, 30, 16.5)],
   edge: 'cliff',
   spawns: { start: { x: 36, z: 36, facing: FRONT + Math.PI } },

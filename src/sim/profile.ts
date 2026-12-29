@@ -31,6 +31,9 @@ export interface Profile {
   hand: 0 | 1;
   armors: string[];
   armor: string;
+  /** Dyes that were bought, and the one on the armour. */
+  dyes: string[];
+  dye: string | null;
   materials: Record<string, number>;
   items: Record<string, number>;
   tonic: string | null;
@@ -80,6 +83,8 @@ export function newProfile(): Profile {
     hand: 0,
     armors: ['castaway'],
     armor: 'castaway',
+    dyes: [],
+    dye: null,
     materials: {},
     items: {},
     tonic: null,

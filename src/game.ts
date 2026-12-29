@@ -1,5 +1,6 @@
 import { desktop } from './desktop';
 import { AudioEngine } from './audio/audio';
+import { TRACKS } from './audio/music';
 import { BALANCE } from './data/balance';
 import { LEVELS } from './data/levels';
 import { QUEST_SCENES, QUESTS } from './data/quests';
@@ -455,6 +456,15 @@ export class Game {
         this.saveSoon();
         break;
       }
+      case 'fish':
+        if (e.state === 'bite') hud.toast('A bite! Pull now!', 1);
+        else if (e.state === 'early') hud.toast('Too soon. The fish is gone.', 2);
+        else if (e.state === 'late') hud.toast('Too slow. It got away.', 2);
+        else if (e.state === 'caught') {
+          hud.toast(tr('You caught a {name}: +{n} gold', { name: tr(e.name), n: e.gold }), 3);
+          this.saveSoon();
+        }
+        break;
       case 'talk':
         void this.talk(e.npc);
         break;
@@ -474,7 +484,7 @@ export class Game {
         break;
       case 'bossStart': {
         const b = w.boss!.enemy.def.boss!;
-        this.audio.track(e.type === 'keeper' ? 'keeper' : 'boss');
+        this.audio.track(e.type in TRACKS ? e.type : 'boss');
         if (b.intro) hud.toast(b.intro, 4.5);
         break;
       }

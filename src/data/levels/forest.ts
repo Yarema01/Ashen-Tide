@@ -8,6 +8,8 @@ export const FOREST: LevelDef = {
   walk: [
     // From the gate of Saltmere to the first clearing
     disc(118, 116, 7.5), path(4, [118, 116], [106, 108], [98, 98]), disc(92, 92, 9.5),
+    // A hidden glade where the Pale Huntress waits
+    path(2.2, [98, 89], [107, 83], [114, 77]), disc(119, 72, 11),
     // West: the hunters' camp
     path(3.6, [92, 92], [78, 98], [66, 104]), disc(58, 107, 8.5),
     // The ring of stones
@@ -29,6 +31,7 @@ export const FOREST: LevelDef = {
     hollow: { x: 25, z: 23, facing: 0.8 },
     lighthouse: { x: 24, z: 66, facing: 2.2 },
   },
+  boss: { type: 'huntress', x: 121, z: 70, arena: disc(119, 72, 10.5), doors: [], flag: 'huntress', reward: { t: 'weapon', id: 'palespear' } },
   lamps: [
     { id: 'stones', name: 'Whispering Stones', x: 71, z: 65 },
     { id: 'mouth', name: 'Mouth of the Hollow', x: 28.4, z: 17 },
@@ -75,6 +78,7 @@ export const FOREST: LevelDef = {
     { id: 'hunter', x: 90, z: 26.6, title: 'A hunter’s last page', text: 'The archers used to be ours. Bram, and the Tully sisters. They sat down under the big oak to rest, that is all. They only sat down to rest.' },
   ],
   triggers: [
+    { id: 'glade', area: disc(105, 84, 3), once: true, toast: 'The wood has gone silent. Something up this path is very strong.' },
     { id: 'gate', area: disc(112, 112, 6), once: true, toast: 'The wind says your name, in your own voice.' },
     { id: 'brute', area: disc(54, 44, 5), once: true, toast: 'That is not a tree.' },
     { id: 'thorns', area: disc(39, 50, 4), once: true, toast: 'Thorns as thick as masts, grown across the lighthouse road. They are breathing.' },
@@ -82,6 +86,7 @@ export const FOREST: LevelDef = {
   ],
   props: [
     { type: 'torch', x: 113.6, z: 119.8 }, { type: 'torch', x: 121.6, z: 112 }, { type: 'signpost', x: 112.6, z: 110, rot: 0.7 }, { type: 'fence', x: 109, z: 114, rot: 0.7 },
+    { type: 'torch', x: 102, z: 83 }, { type: 'bones', x: 122, z: 67 }, { type: 'standing', x: 126, z: 73, rot: -1.6 },
     { type: 'stump', x: 96.4, z: 88 }, { type: 'oak', x: 92.6, z: 91, rot: 0.6, s: 1.15 }, { type: 'mushrooms', x: 90.8, z: 92.8 }, { type: 'mushrooms', x: 94.6, z: 90 },
     { type: 'tent', x: 57.6, z: 100.8, rot: 0.3 }, { type: 'tent', x: 64.4, z: 107.6, rot: -0.9 }, { type: 'lantern', x: 58.4, z: 105 }, { type: 'crates', x: 51.4, z: 105, rot: 0.9 }, { type: 'barrel', x: 53, z: 107 }, { type: 'fence', x: 60, z: 114.2, rot: 0.1 },
     { type: 'standing', x: 74, z: 54.2, rot: 0 }, { type: 'standing', x: 80.6, z: 57, rot: -0.8 }, { type: 'standing', x: 82, z: 64.4, rot: -1.7 }, { type: 'standing', x: 72, z: 71.2, rot: 2.9 }, { type: 'standing', x: 66.8, z: 67.6, rot: 2.4 }, { type: 'standing', x: 66.6, z: 58.6, rot: 0.9 },

@@ -29,7 +29,7 @@ interface Mark {
 const STATUS_COLOR: Record<string, number> = { bleed: 0xe0404a, burn: 0xff8a3a, chill: 0x9fdcff, poison: 0xa6e04a, lightning: 0xc9a4ff };
 /** What enemies spill when struck. */
 const SPILL: Record<string, number> = {
-  crab: 0xe2a67c, sailor: 0x7fd0c4, harpooner: 0x7fd0c4, bosun: 0x7fd0c4, captain: 0x6fe0d0,
+  crab: 0xe2a67c, sailor: 0x7fd0c4, harpooner: 0x7fd0c4, bosun: 0x7fd0c4, captain: 0x6fe0d0, wrecker: 0xff7a3c, huntress: 0xc8ff8a,
   wolf: 0x9a2f33, archer: 0xa5c04a, thornling: 0xa5c04a, brute: 0xa5c04a, mother: 0xc0d85a,
   shade: 0x8a78e0, lancer: 0x8a78e0, wisp: 0xc9b4ff, sentinel: 0xffb46a, keeper: 0xffc46a,
   rimecrab: 0xbfe8fa, whaleman: 0xbfe8fa, icehound: 0xbfe8fa, wight: 0xbfe8fa, yrsa: 0xc9f0ff,

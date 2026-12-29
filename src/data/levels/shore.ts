@@ -20,6 +20,8 @@ export const SHORE: LevelDef = {
     disc(83, 21, 6),
     path(5, [99, 43], [112, 34], [122, 26]),
     disc(127, 23, 11.5),
+    // A hidden cove where the Wrecker King waits
+    path(2.2, [91, 95], [101, 103], [110, 108]), disc(114, 111, 11),
   ],
   edge: 'sea',
   edges: [
@@ -33,6 +35,7 @@ export const SHORE: LevelDef = {
     village: { x: 56, z: 42, facing: 0.6 },
     galleon: { x: 126, z: 27, facing: 0.2 },
   },
+  boss: { type: 'wrecker', x: 116, z: 113, arena: disc(114, 111, 10.5), doors: [], flag: 'wrecker', reward: { t: 'weapon', id: 'wreckfang' } },
   lamps: [
     { id: 'beach', name: 'Wreckers’ Beach', x: 66, z: 61 },
     { id: 'hulk', name: 'The Hulk', x: 121, z: 31 },
@@ -74,6 +77,7 @@ export const SHORE: LevelDef = {
     { id: 'tide', x: 103, z: 47, title: 'A page from a logbook', text: 'Third week aground. The Captain will not let us leave her. He keeps the Tide Seal around his neck and says the sea will come back for the ship.\n\nHe rings the bells himself now. The moon first, he says, then the wave that follows it, then the anchor that holds. He says it until it does not sound like words.' },
   ],
   triggers: [
+    { id: 'cove', area: disc(99, 101, 3), once: true, toast: 'A false lantern is burning down there. Whoever lit it is very strong.' },
     { id: 'wake', area: disc(25, 104, 3), once: true },
     { id: 'attack', area: disc(35, 93, 5.5), once: true, tutorial: 'attack' },
     { id: 'dodge', area: disc(42, 86, 5), once: true, tutorial: 'dodge' },
@@ -99,6 +103,7 @@ export const SHORE: LevelDef = {
     { type: 'ribs', x: 85, z: 88, rot: 2.2, s: 1.3 }, { type: 'bones', x: 88, z: 97, rot: 1 }, { type: 'rowboat', x: 95, z: 92, rot: 0.3 }, { type: 'mast', x: 83, z: 97, rot: 2 },
     { type: 'crate', x: 94, z: 38 }, { type: 'barrels', x: 104, z: 40 }, { type: 'rowboat', x: 105.5, z: 44.5, rot: 2.5 },
     { type: 'deadtree', x: 79.5, z: 23.5, s: 0.9 }, { type: 'bones', x: 86, z: 23 },
+    { type: 'lantern', x: 98, z: 98.6 }, { type: 'lantern', x: 119, z: 118 }, { type: 'hull', x: 123, z: 115, rot: 2.2 }, { type: 'barrels', x: 108, z: 117 },
     { type: 'cannon', x: 116.5, z: 28, rot: 0.9 }, { type: 'crates', x: 125, z: 14.8, rot: 0.2 }, { type: 'barrels', x: 137, z: 24 },
     { type: 'hull', x: 134.5, z: 15, rot: 0.7, s: 1.25 }, { type: 'hull', x: 123, z: 12.5, rot: -0.25, s: 1.2 },
     { type: 'mast', x: 137, z: 17, rot: 2.3, s: 1.3 }, { type: 'lantern', x: 127.6, z: 17.2 }, { type: 'lantern', x: 133, z: 21.4 },

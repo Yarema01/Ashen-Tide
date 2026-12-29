@@ -1,5 +1,6 @@
 import { BALANCE } from './data/balance';
 import { DEEDS } from './data/deeds';
+import { DYES } from './data/dyes';
 import { ENEMIES } from './data/enemies';
 import { PETS } from './data/pets';
 import { ARMOR_FORGE, TEMPERS } from './data/shops';
@@ -121,6 +122,8 @@ export function parseProfile(text: string | null): Profile | null {
   if (armors.length) p.armors = armors;
   p.armor = typeof raw.armor === 'string' && p.armors.includes(raw.armor) ? raw.armor : p.armors[0];
   if (isObj(raw.flask)) p.flask = { max: num(raw.flask.max, 3, 1, 8), charges: num(raw.flask.charges, 3, 0, 8), potency: num(raw.flask.potency, 0, 0, 5) };
+  p.dyes = strings(raw.dyes).filter((d) => d in DYES);
+  p.dye = typeof raw.dye === 'string' && p.dyes.includes(raw.dye) ? raw.dye : null;
   p.keys = strings(raw.keys);
   p.flags = strings(raw.flags);
   p.lamps = strings(raw.lamps);

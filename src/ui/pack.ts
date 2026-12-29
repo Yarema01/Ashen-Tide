@@ -1,5 +1,6 @@
 import { BESTIARY, STUDY } from '../data/bestiary';
 import { DEEDS } from '../data/deeds';
+import { DYES } from '../data/dyes';
 import { ENEMIES } from '../data/enemies';
 import { ARMORS, ITEMS, MATERIALS, RUNES } from '../data/items';
 import { LEVELS } from '../data/levels';
@@ -12,7 +13,7 @@ import { WEAPONS } from '../data/weapons';
 import type { Game } from '../game';
 import { deriveStats, heldWeapon, rank, xpForLevel, type Profile, type WeaponItem } from '../sim/profile';
 import { activeQuests, doneQuests, questProgress } from '../sim/quests';
-import { assignSkill, equipWeapon, learn, setRune, skillBlock, spentIn, wearArmor } from '../sim/trade';
+import { assignSkill, equipWeapon, learn, setRune, skillBlock, spentIn, useDye, wearArmor } from '../sim/trade';
 import { fixed, plural, tr } from '../i18n';
 import { h } from './dom';
 import { runeColor } from './hud';
@@ -132,7 +133,16 @@ function gearTab(g: Game): Tab {
         const { id } = sel;
         const a = ARMORS[id];
         right.append(h('h2', armorName(p, id)), h('p.lore', a.desc), armorStats(g, id),
-          h('div.actions', h('button.btn.solid', { 'data-id': 'wear', disabled: p.armor === id, onclick: () => { wearArmor(p, id); changed(redraw); } }, p.armor === id ? 'Worn' : 'Wear')));
+          h('div.actions', h('button.btn.solid', { 'data-id': 'wear', disabled: p.armor === id, onclick: () => { wearArmor(p, id); changed(redraw); } }, p.armor === id ? 'Worn' : 'Wear')),
+          h('h3', 'Dye'),
+          h('p.hint', 'Buy a dye once, then change it as often as you like. It colours whatever you wear.'),
+          h('div.actions',
+            h('button.btn.solid', { 'data-id': 'dye-none', disabled: !p.dye, onclick: () => { useDye(p, null); changed(redraw); } }, 'No dye'),
+            Object.values(DYES).map((d) => h('button.btn.solid', {
+              'data-id': `dye-${d.id}`, disabled: p.dye === d.id || (!p.dyes.includes(d.id) && p.gold < d.price),
+              onclick: () => { if (useDye(p, d.id)) changed(redraw); },
+            }, h('span', { style: `display:inline-block;width:.8em;height:.8em;margin-right:.4em;background:#${d.colors.cloth.toString(16).padStart(6, '0')}` }),
+            p.dyes.includes(d.id) ? tr(d.name) : tr('{name}: {n} gold', { name: tr(d.name), n: d.price })))));
       } else if (sel.t === 'tonic' && ITEMS[sel.id]) {
         const { id } = sel;
         right.append(h('h2', ITEMS[id].name), h('p.lore', ITEMS[id].desc), h('p.hint', 'The ready tonic is one key press away in a fight.'),

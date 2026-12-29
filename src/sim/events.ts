@@ -41,6 +41,8 @@ export type GameEvent =
   | { e: 'door'; id: string; x: number; z: number; open: boolean }
   | { e: 'lamp'; id: string; first: boolean; x: number; z: number }
   | { e: 'note'; id: string }
+  | { e: 'fish'; state: 'cast' | 'bite' | 'early' | 'late' }
+  | { e: 'fish'; state: 'caught'; name: string; gold: number }
   | { e: 'talk'; npc: string }
   | { e: 'exit'; id: string; to: string; spawn: string }
   | { e: 'trigger'; id: string; toast?: string; tutorial?: string; scene?: string }

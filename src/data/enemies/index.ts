@@ -3,6 +3,7 @@ import { FOREST_ENEMIES, FOREST_HAZARDS, FOREST_PROJECTILES } from './forest';
 import { TOWER_ENEMIES, TOWER_HAZARDS, TOWER_PROJECTILES } from './tower';
 import { DEEP_ENEMIES, DEEP_HAZARDS, DEEP_PROJECTILES } from './deep';
 import { ICE_ENEMIES, ICE_HAZARDS, ICE_PROJECTILES } from './ice';
+import { SECRET_ENEMIES } from './secret';
 import { SHORE_ENEMIES, SHORE_HAZARDS, SHORE_PROJECTILES } from './shore';
 
 const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((d) => [d.id, d]));
@@ -13,7 +14,7 @@ export const ENEMIES: Record<string, EnemyDef> = byId<EnemyDef>([
     xp: 0, gold: [0, 0], drops: [], sight: 0, leash: 0, ai: 'dummy', hold: [0, 0], pace: [1, 1], moves: [],
   },
   ...SHORE_ENEMIES,
-  ...FOREST_ENEMIES, ...TOWER_ENEMIES, ...ICE_ENEMIES, ...DEEP_ENEMIES,
+  ...FOREST_ENEMIES, ...TOWER_ENEMIES, ...ICE_ENEMIES, ...DEEP_ENEMIES, ...SECRET_ENEMIES,
 ]);
 
 export const PROJECTILES: Record<string, ProjectileDef> = byId<ProjectileDef>([

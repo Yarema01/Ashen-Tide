@@ -4,7 +4,7 @@ import type { GameEvent } from './sim/events';
 import type { World } from './sim/world';
 
 const ALERT: Record<string, [string, number]> = {
-  crab: ['chitter', 1], sailor: ['gurgle', 1], harpooner: ['gurgle', 1.2], bosun: ['gurgle', 0.75], captain: ['roar', 1.1],
+  crab: ['chitter', 1], sailor: ['gurgle', 1], harpooner: ['gurgle', 1.2], bosun: ['gurgle', 0.75], captain: ['roar', 1.1], wrecker: ['roar', 0.9], huntress: ['whisper', 0.8],
   wolf: ['growl', 1.2], archer: ['creak', 1.3], thornling: ['chitter', 0.7], brute: ['creak', 0.6], mother: ['roar', 0.8],
   shade: ['whisper', 0.8], lancer: ['whisper', 1], wisp: ['whisper', 1.6], sentinel: ['roar', 0.7], keeper: ['roar', 1.3],
   rimecrab: ['chitter', 0.8], whaleman: ['gurgle', 0.9], icehound: ['growl', 1.4], wight: ['roar', 0.9], yrsa: ['roar', 1.6],
@@ -78,6 +78,10 @@ export function playEvent(a: AudioEngine, e: GameEvent, w: World): void {
     case 'door': a.play('door', e); break;
     case 'lamp': a.play('lamp'); break;
     case 'note': a.play('page'); break;
+    case 'fish':
+      if (e.state === 'cast' || e.state === 'bite') a.play('splash');
+      else a.play(e.state === 'caught' ? 'gold' : 'wrong');
+      break;
     case 'puzzle':
       if (e.kind === 'solved') a.play('solved');
       else if (e.kind === 'wrong') a.play('wrong');

@@ -18,6 +18,7 @@ export const VILLAGE: LevelDef = {
     ferry: { x: 67, z: 63.6, facing: -2.2 },
     forest: { x: 34.6, z: 18.5, facing: 0.2 },
   },
+  fishing: [{ x: 56, z: 57 }],
   lamps: [{ id: 'square', name: 'Saltmere', x: 47, z: 47 }],
   // The way north stays last: the test bot leaves by the last exit.
   exits: [
@@ -44,6 +45,7 @@ export const VILLAGE: LevelDef = {
     { type: 'well', x: 50.4, z: 51.6 }, { type: 'statue', x: 62.6, z: 38.6, rot: 0.8 },
     { type: 'pillar', x: 30.4, z: 22, rot: 0.2, s: 0.9 }, { type: 'pillar', x: 40, z: 20.4, rot: 0.2, s: 0.9 }, { type: 'torch', x: 31, z: 25.4 }, { type: 'torch', x: 40.4, z: 24 }, { type: 'torch', x: 22.6, z: 58 }, { type: 'torch', x: 27.6, z: 63 },
     { type: 'nets', x: 60, z: 55.8, rot: 0.9 }, { type: 'nets', x: 54.6, z: 56, rot: 0.2 }, { type: 'barrels', x: 47.8, z: 29.6 }, { type: 'crates', x: 21.6, z: 38.4, rot: 0.8 }, { type: 'barrel', x: 31.4, z: 31 },
+    { type: 'jetty', x: 56, z: 58.6 }, { type: 'barrel', x: 54.4, z: 56.8 },
     { type: 'signpost', x: 37.4, z: 45.4, rot: 0.6 }, { type: 'jetty', x: 70.4, z: 64.4, rot: 0.8 }, { type: 'jetty', x: 73.4, z: 67.4, rot: 0.8 }, { type: 'rowboat', x: 75.8, z: 63.6, rot: 0.8 },
     { type: 'fence', x: 35, z: 57.6, rot: 0.8 }, { type: 'fence', x: 33.4, z: 59.4, rot: 0.8 }, { type: 'lantern', x: 64.8, z: 55 }, { type: 'lantern', x: 38, z: 29.6 },
   ],

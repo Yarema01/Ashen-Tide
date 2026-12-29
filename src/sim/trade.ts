@@ -1,3 +1,4 @@
+import { DYES } from '../data/dyes';
 import { tr } from '../i18n';
 import { BALANCE } from '../data/balance';
 import { ARMORS, ITEMS, RUNES } from '../data/items';
@@ -107,6 +108,17 @@ export function buyArmor(p: Profile, id: string): boolean {
 export function wearArmor(p: Profile, id: string): boolean {
   if (!p.armors.includes(id)) return false;
   p.armor = id;
+  return true;
+}
+
+/** Puts a dye on the armour, buying it first if need be. Null washes the dye out. */
+export function useDye(p: Profile, id: string | null): boolean {
+  if (id && !p.dyes.includes(id)) {
+    const d = DYES[id];
+    if (!d || !pay(p, { gold: d.price, mats: {} })) return false;
+    p.dyes.push(id);
+  }
+  p.dye = id;
   return true;
 }
 
