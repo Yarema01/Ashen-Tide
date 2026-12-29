@@ -59,6 +59,10 @@ interface ActorView {
   z: number;
   bar: number;
   flash: number;
+  /** World angle towards whoever last hit this actor. */
+  blow: number;
+  /** The hero's flinch, fading from 1. */
+  flinch: number;
 }
 
 /** Draws a World. It only reads the sim; nothing here changes the rules. */
@@ -167,7 +171,7 @@ export class GameView {
 
     const stat = { def, base: w.level.base, field: w.level.field, props: w.level.props };
     const g = def.kind === 'dungeon' ? buildIndoor(stat, t) : buildOutdoor(stat, t);
-    const s = buildScenery(stat);
+    const s = buildScenery(stat, t.ground.pattern === 'grass' && def.kind !== 'dungeon');
     g.add(s.group);
     this.emitters = s.emitters;
     this.objects = new LevelObjects(w, this.particles, this.ground);
@@ -260,7 +264,7 @@ export class GameView {
     this.scene.add(model.root);
     const list = Array.from({ length: trails }, () => new Trail());
     list.forEach((t) => this.scene.add(t.mesh));
-    return { model, state: restState(), anim: '', ghost: 1, trails: list, x: 0, z: 0, bar: 0, flash: 0 };
+    return { model, state: restState(), anim: '', ghost: 1, trails: list, x: 0, z: 0, bar: 0, flash: 0, blow: 0, flinch: 0 };
   }
 
   private view(id: number, model: string): ActorView {
@@ -328,6 +332,15 @@ export class GameView {
     if (!w) return;
     for (const e of events) {
       if (e.e === 'swap') this.refreshHero();
+      // dx, dz point the way the blow travels, so the attacker is the other way.
+      if (e.e === 'hit') {
+        const v = this.actors.get(e.id);
+        if (v) v.blow = Math.atan2(-e.dx, -e.dz);
+      }
+      if (e.e === 'playerHit' && this.hero) {
+        this.hero.blow = Math.atan2(-e.dx, -e.dz);
+        this.hero.flinch = 1;
+      }
       this.effects.react(e, w);
     }
   }
@@ -504,7 +517,9 @@ export class GameView {
     s.speed = speed;
     s.dir = speed > 0.1 ? angleDelta(p.facing, Math.atan2(p.vx, p.vz)) : 0;
     s.time = p.t;
-    s.hurt = 0;
+    v.flinch = Math.max(0, v.flinch - dt / 0.28);
+    s.hurt = p.state === 'dead' ? 0 : v.flinch;
+    s.from = angleDelta(p.facing, v.blow);
     s.lift = 0;
     s.sub = 0;
     let swinging: 0 | 1 | 2 | 3 = 0;
@@ -582,7 +597,7 @@ export class GameView {
     if (p.counterT > 0) u.uRim.value.setRGB(1.6, 1.1, 0.4);
     else if (p.shell) u.uRim.value.setRGB(1.3, 1, 0.45);
     else if (w.tide.t > 0) u.uRim.value.setRGB(0.3, 1.1, 1.2);
-    else u.uRim.value.setRGB(0.16, 0.2, 0.24);
+    else u.uRim.value.setRGB(0.3, 0.37, 0.46);
     this.trails(v, swinging, dt);
 
     if (this.aim && !this.cinematic && ['free', 'attack', 'block', 'charge'].includes(p.state)) {
@@ -657,6 +672,7 @@ export class GameView {
     const s = v.state;
     s.time = e.t;
     s.hurt = e.state === 'dead' ? 0 : clamp01(1 - e.hurtT / 0.24);
+    s.from = angleDelta(e.facing, v.blow);
     s.lift = e.lift;
     s.speed = e.gait;
     s.stage = e.phase;

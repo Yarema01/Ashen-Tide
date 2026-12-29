@@ -37,6 +37,7 @@ function buildHumanoid(s: HumanoidSpec, gear?: Gear): { template: RigTemplate; b
   b.box(0.36 * k, 0.22, 0.26 * k, { color: s.cloth2, at: [0, 0.02, 0] });
   b.box(0.4 * k, 0.09, 0.3 * k, { color: 0x4b3727, at: [0, 0.12, 0] });
   b.box(0.1, 0.1, 0.04, { color: s.trim, at: [0, 0.12, 0.16 * k] });
+  b.box(0.11, 0.13, 0.09, { color: 0x6b4c31, at: [0.19 * k, 0.04, 0.07], rot: [0, 0.6, 0.08] });
   if (s.coat) {
     b.box(0.5 * k, 0.5, 0.4 * k, { color: s.cloth, at: [0, -0.18, -0.02], taper: [0.72, 0.72], shade: 0.35 });
     b.box(0.13, 0.46, 0.03, { color: s.cloth2, at: [0, -0.16, 0.19 * k], rot: [-0.1, 0, 0] });
@@ -66,6 +67,7 @@ function buildHumanoid(s: HumanoidSpec, gear?: Gear): { template: RigTemplate; b
 
   for (const [n, sd] of [['L', 1], ['R', -1]] as const) {
     b.joint(`arm${n}`, 'spine', 0.31 * sd * k, 0.42, 0);
+    b.ico(0.095 * k, 1, { color: s.cloth, at: [0, 0, 0], shade: 0.1 });
     b.limb(0.145 * k, 0.32, 0.155 * k, { color: s.cloth, at: [0, 0.05, 0], shade: 0.12 });
     if (s.armor === 'heavy') {
       b.box(0.3 * k, 0.15, 0.32 * k, { color: s.plate, at: [0.04 * sd, 0.07, 0], rot: [0, 0, -0.25 * sd], taper: [0.75, 0.75] });
@@ -77,6 +79,7 @@ function buildHumanoid(s: HumanoidSpec, gear?: Gear): { template: RigTemplate; b
     if (s.armor && s.armor !== 'light') b.box(0.14 * k, 0.15, 0.14 * k, { color: s.plate, at: [0, -0.13, 0] });
     b.joint(`hand${n}`, `fore${n}`, 0, -0.29, 0);
     b.box(0.115 * k, 0.11, 0.115 * k, { color: s.head === 'knight' ? s.plate : s.skin, at: [0, 0, 0] });
+    b.box(0.045, 0.06, 0.05, { color: s.head === 'knight' ? s.plate : s.skin, at: [-0.055 * sd * k, 0.005, 0.045] });
   }
 
   b.joint('head', 'spine', 0, 0.54, 0);
@@ -131,6 +134,12 @@ function buildHead(b: RigBuilder, s: HumanoidSpec): void {
   const hair = s.hair ?? 0x2c2622;
   const face = (): void => {
     b.box(0.26, 0.28, 0.27, { color: s.skin, at: [0, 0.14, 0.01], taper: [1.05, 1.05], shade: 0.2 });
+    b.box(0.045, 0.075, 0.045, { color: s.skin, at: [0, 0.11, 0.155], rot: [-0.25, 0, 0], shade: 0.1 });
+    for (const x of [-1, 1]) {
+      b.box(0.075, 0.022, 0.025, { color: hair, at: [0.065 * x, 0.195, 0.15], rot: [0, 0, -0.12 * x], shade: 0 });
+      b.box(0.035, 0.07, 0.05, { color: s.skin, at: [0.14 * x, 0.14, 0], shade: 0.15 });
+    }
+    b.box(0.08, 0.018, 0.02, { color: 0x8a5648, at: [0, 0.055, 0.147], shade: 0, jitter: 0 });
   };
   const eyes = (y: number, z: number, w = 0.055, gap = 0.065): void => {
     const e = s.eyes ?? { color: 0x1d1a18, glow: 0 };

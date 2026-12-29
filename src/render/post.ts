@@ -3,6 +3,14 @@ import type { Theme } from './themes';
 
 const VERT = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
+// ---------------------------------------------------------------- numbers to tune
+/** How dark the soft shadow is where things touch each other or the ground. */
+const CONTACT = 0.85;
+/** How far that shadow reaches, in metres. */
+const CONTACT_RADIUS = 0.55;
+/** Extra colour strength on top of each place's own. */
+const COLOUR = 1.04;
+
 /** Scene to HDR target, bloom chain, then one grading pass to the screen. */
 export class Post {
   private scene: THREE.WebGLRenderTarget;
@@ -58,17 +66,36 @@ export class Post {
     });
     this.finalMat = new THREE.ShaderMaterial({
       uniforms: {
-        tex: { value: null }, bloom: { value: null }, uBloom: { value: 0.6 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
+        tex: { value: null }, bloom: { value: null }, depth: { value: null }, uAo: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uNearFar: { value: new THREE.Vector2(0.1, 100) }, uProj: { value: 2 }, uBloom: { value: 0.6 }, uTint: { value: new THREE.Vector3(1, 1, 1) },
         uSat: { value: 1 }, uContrast: { value: 1 }, uExposure: { value: 1 }, uVignette: { value: 0.3 }, uTime: { value: 0 },
         uHurt: { value: 0 }, uDeath: { value: 0 }, uTide: { value: 0 }, uFade: { value: 1 }, uWhite: { value: 0 }, uLow: { value: 0 }, uAspect: { value: 1.7 },
       },
       vertexShader: VERT,
       fragmentShader: /* glsl */ `
-        uniform sampler2D tex; uniform sampler2D bloom; uniform float uBloom; uniform vec3 uTint; uniform float uSat; uniform float uContrast;
+        uniform sampler2D tex; uniform sampler2D bloom; uniform sampler2D depth; uniform float uAo; uniform vec2 uTexel; uniform vec2 uNearFar; uniform float uProj; uniform float uBloom; uniform vec3 uTint; uniform float uSat; uniform float uContrast;
         uniform float uExposure; uniform float uVignette; uniform float uTime; uniform float uHurt; uniform float uDeath; uniform float uTide;
         uniform float uFade; uniform float uWhite; uniform float uLow; uniform float uAspect; varying vec2 vUv;
         vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
         float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+        float dist(vec2 uv){ return uNearFar.x * uNearFar.y / (uNearFar.y - texture2D(depth, uv).r * (uNearFar.y - uNearFar.x)); }
+        // Darkens creases. Samples come in opposite pairs, so that flat ground never shades itself.
+        float contact(vec2 uv){
+          float z = dist(uv);
+          float reach = ${CONTACT_RADIUS.toFixed(2)} * uProj * 0.5 / z;
+          // An even pattern of turns: much less grainy than plain random numbers.
+          float turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832;
+          float sum = 0.0;
+          for (int i = 0; i < 14; i++) {
+            float a = turn + float(i) * 2.39996;
+            float r = reach * (0.25 + 0.75 * (float(i) + 0.5) / 14.0);
+            vec2 o = vec2(cos(a) * r * uTexel.x / uTexel.y, sin(a) * r);
+            float z1 = dist(uv + o), z2 = dist(uv - o);
+            float bend = (2.0 / z) - 1.0 / z1 - 1.0 / z2;
+            float near = smoothstep(1.6, 0.6, max(z - z1, z - z2));
+            sum += clamp(-bend * z * z * 0.5 / ${CONTACT_RADIUS.toFixed(2)} - 0.03, 0.0, 1.0) * near;
+          }
+          return clamp(1.0 - sum / 14.0 * 2.0 * ${CONTACT.toFixed(2)}, 0.35, 1.0);
+        }
         void main(){
           vec2 c = vUv - 0.5;
           float edge = dot(c, c) * 2.0;
@@ -76,10 +103,11 @@ export class Post {
           vec3 col = uTide + uHurt > 0.01
             ? vec3(texture2D(tex, vUv + shift).r, texture2D(tex, vUv).g, texture2D(tex, vUv - shift).b)
             : texture2D(tex, vUv).rgb;
+          if (uAo > 0.0) col *= contact(vUv);
           col += texture2D(bloom, vUv).rgb * uBloom;
           col = aces(col * uExposure * 0.92) * uTint;
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-          float sat = uSat * (1.0 - 0.85 * uDeath) * (1.0 - 0.45 * uTide);
+          float sat = uSat * ${COLOUR.toFixed(2)} * (1.0 - 0.85 * uDeath) * (1.0 - 0.45 * uTide);
           col = mix(vec3(l), col, sat);
           col = mix(col, col * vec3(0.78, 1.02, 1.12), uTide * 0.8);
           col = min(pow(max(col, vec3(1e-4)) / 0.2, vec3(uContrast)) * 0.2, vec3(1.0));
@@ -101,7 +129,7 @@ export class Post {
   }
 
   private makeScene(w: number, h: number): THREE.WebGLRenderTarget {
-    return new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    return new THREE.WebGLRenderTarget(w, h, { depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), type: THREE.HalfFloatType, samples: this.samples, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   }
 
   /** Set from the settings: 1 is the picture as it was made. */
@@ -180,6 +208,13 @@ export class Post {
       u.bloom.value = this.up[0].texture;
     } else u.bloom.value = null;
     u.tex.value = this.scene.texture;
+    u.depth.value = this.scene.depthTexture;
+    // Goes off together with bloom on low quality.
+    u.uAo.value = this.bloomOn ? 1 : 0;
+    u.uTexel.value.set(1 / this.width, 1 / this.height);
+    const p = camera as THREE.PerspectiveCamera;
+    u.uNearFar.value.set(p.near, p.far);
+    u.uProj.value = p.projectionMatrix.elements[5];
     u.uTime.value = time % 1000;
     u.uHurt.value = this.fx.hurt;
     u.uDeath.value = this.fx.death;

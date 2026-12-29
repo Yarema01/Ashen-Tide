@@ -30,7 +30,7 @@ export class Air {
           float n = vnoise(p + w + t) * 0.55 + vnoise(p * 2.3 + w * 1.5 - t * 1.6) * 0.3 + vnoise(p * 5.1 + t * 3.0) * 0.15;
           float away = distance(vP.xz, uCenter.xz);
           // Thin around the player, so nothing important is ever hidden.
-          float a = smoothstep(0.4, 0.78, n) * uAmount * smoothstep(1.5, 9.0, away) * smoothstep(29.0, 20.0, away) * smoothstep(0.0, 1.6, inside(vP.xz));
+          float a = smoothstep(0.5, 0.88, n) * uAmount * 0.5 * smoothstep(1.5, 9.0, away) * smoothstep(29.0, 20.0, away) * smoothstep(0.0, 1.6, inside(vP.xz));
           if (a < 0.004) discard;
           gl_FragColor = vec4(uColor, a);
         }`,

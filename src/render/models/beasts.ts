@@ -64,11 +64,14 @@ export class Wolf extends Creature {
     const rise = s.clip === 'spawn' ? -1.1 * (1 - clamp01(s.time / 0.6)) : 0;
     this.shift('body', 0, Math.abs(c) * 0.07 * gallop - wind * 0.17 - dead * 0.42 - stun * 0.1 + rise, wind * -0.14, dt, 22);
     this.turn('body', c * 0.12 * gallop + wind * 0.12 - air * 0.35 + (leap ? hit * 0.2 : 0), 0, dead * 1.45 + stun * Math.sin(this.clock * 11) * 0.06, dt, 20);
-    this.turn('chest', -wind * 0.1 + c * 0.08 * gallop, 0, 0, dt);
+    const calm = s.clip === 'idle' ? 1 : 0;
+    const sniff = calm * Math.max(0, Math.sin(this.clock * 0.55)) ** 4;
+    const look = calm * Math.sin(this.clock * 0.7) * Math.sin(this.clock * 0.23) * 0.6;
+    this.turn('chest', -wind * 0.1 - c * 0.2 * gallop + calm * Math.sin(this.clock * 2.2) * 0.035, look * 0.25, 0, dt);
     const howl = s.clip === 'alert' ? -0.75 : 0;
-    this.turn('head', howl + 0.12 - wind * 0.3 + hit * 0.28 + stun * 0.5 - s.hurt * 0.4 + Math.sin(this.clock * 1.6) * 0.04, stun * Math.sin(this.clock * 8) * 0.3, 0, dt, 26);
+    this.turn('head', howl + 0.12 - wind * 0.3 + hit * 0.28 + stun * 0.5 - s.hurt * 0.4 + Math.sin(this.clock * 1.6) * 0.04 - c * 0.1 * gallop + sniff * (0.6 + Math.sin(this.clock * 14) * 0.05), stun * Math.sin(this.clock * 8) * 0.3 + look, 0, dt, 26);
     this.turn('jaw', wind * 0.75 * (1 - hit) + (s.clip === 'alert' ? 0.5 : 0) + dead * 0.4 + 0.06, 0, 0, dt, 36);
-    this.turn('tail', -0.3 + gallop * 0.35 + wind * 0.4, Math.sin(this.clock * 2.4) * 0.22, 0, dt);
+    this.turn('tail', -0.3 + gallop * 0.35 + wind * 0.4 + Math.cos(this.cycle) * 0.25 * gallop, Math.sin(this.clock * 2.4) * (0.22 + calm * 0.15), 0, dt);
     for (const [n, sd] of SIDES) {
       const amp = moving ? 0.32 + 0.45 * gallop : 0;
       const fp = this.cycle + (sd > 0 ? 0 : gallop > 0.5 ? 0.5 : Math.PI);
@@ -126,6 +129,9 @@ export class Thornling extends Creature {
     const dead = s.clip === 'dead' ? clamp01(s.time / 0.3) : 0;
     const hop = moving ? Math.abs(Math.sin(this.cycle)) * 0.09 : Math.sin(this.clock * 2.6) * 0.015;
     const rise = s.clip === 'spawn' ? -0.9 * (1 - ease.outCubic(clamp01(s.time / 0.6))) : 0;
+    // Squash on the ground, stretch in the air.
+    const stretch = (moving ? (Math.abs(Math.sin(this.cycle)) - 0.55) * 0.4 : Math.sin(this.clock * 2.6) * 0.04) - wind * 0.22 + hit * 0.2 - s.hurt * 0.18;
+    this.rig.bones.body.scale.set(1 - stretch * 0.5, 1 + stretch, 1 - stretch * 0.5);
     this.shift('body', 0, hop - wind * 0.09 - dead * 0.24 + rise, hit * 0.16 - wind * 0.08, dt, 24);
     this.turn('body', -wind * 0.35 + hit * 0.4 - s.hurt * 0.35, 0, Math.sin(this.cycle) * 0.1 * clamp01(moving) + dead * 1.7 + (s.clip === 'stagger' ? Math.sin(this.clock * 13) * 0.2 : 0), dt, 24);
     const open = wind * (spit ? 0.35 : 1.15) + (spit ? hit * 1.2 : 0) + (s.clip === 'alert' ? 0.9 : 0) + 0.1 + Math.sin(this.clock * 3) * 0.05 + dead * 0.8;
@@ -306,12 +312,15 @@ export class Wisp extends Creature {
     const burst = s.anim === 'burst' ? 1 : 0;
     const rise = s.clip === 'spawn' ? -1.4 * (1 - ease.outCubic(clamp01(s.time / 0.6))) : 0;
     this.cycle += dt * (1.4 + wind * 9 + hit * 5);
-    this.shift('body', 0, Math.sin(this.clock * 2.2) * 0.09 + wind * 0.16 - hit * 0.1 - dead * 0.95 + rise, 0, dt, 12);
-    this.turn('body', 0.12 * clamp01(s.speed) * Math.cos(s.dir) - wind * 0.25 + hit * 0.3 - s.hurt * 0.4 + dead * 0.6, 0, Math.sin(this.clock * 1.7) * 0.06 + (s.clip === 'stagger' ? Math.sin(this.clock * 14) * 0.25 : 0), dt, 14);
+    const size = s.clip === 'spawn' ? ease.outBack(clamp01(s.time / 0.6)) : 1 - dead * 0.6;
+    const pulse = Math.sin(this.clock * 4.4) * 0.03 - wind * 0.1 + hit * 0.16;
+    this.rig.bones.body.scale.set(size * (1 + pulse), size * (1 - pulse), size * (1 + pulse));
+    this.shift('body', Math.sin(this.clock * 1.3) * 0.07, Math.sin(this.clock * 2.2) * 0.09 + wind * 0.16 - hit * 0.1 - dead * 0.95 + rise, 0, dt, 12);
+    this.turn('body', 0.12 * clamp01(s.speed) * Math.cos(s.dir) - wind * 0.25 + hit * 0.3 - s.hurt * 0.4 + dead * 0.6, dead * s.time * 9, Math.sin(this.clock * 1.7) * 0.06 + (s.clip === 'stagger' ? Math.sin(this.clock * 14) * 0.25 : 0), dt, 14);
     this.turn('head', -wind * 0.3, Math.sin(this.clock * 0.9) * 0.2, 0, dt, 10);
     this.turn('lamp', 0, this.clock * 1.5, 0, dt, 40);
     this.shift('lamp', 0, wind * 0.34 * (1 - burst), hit * 0.22 * (1 - burst), dt, 16);
-    for (const [n, sd] of SIDES) this.turn(`arm${n}`, -wind * 1.2 - hit * 0.2 + 0.25, sd * (burst ? hit * 1.3 : -0.35), 0, dt, 18);
+    for (const [n, sd] of SIDES) this.turn(`arm${n}`, -wind * 1.2 - hit * 0.2 + 0.25 + Math.sin(this.clock * 2.2 + sd) * 0.18, sd * (burst ? hit * 1.3 : -0.35), 0, dt, 18);
     this.turn('ring', 0, this.cycle, 0, dt, 60);
   }
 }

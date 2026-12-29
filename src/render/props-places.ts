@@ -151,6 +151,13 @@ export const PLACE_PROPS: Record<string, PropModel> = {
       b.lump(1.75, 1, 0.13, v + 2, { color: leaf, at: [0, 4.9, 0], scale: [1, 0.72, 1], shade: 0.55, jitter: 0.14, sway: 0.7 });
       b.lump(1.15, 1, 0.14, v + 5, { color: leaf, at: [1.25, 4.1, 0.4], scale: [1, 0.72, 1], shade: 0.55, jitter: 0.14, sway: 0.7 });
       b.lump(1.1, 1, 0.14, v + 8, { color: leaf, at: [-1.15, 4.2, -0.3], scale: [1, 0.72, 1], shade: 0.55, jitter: 0.14, sway: 0.7 });
+      // Small clumps around the crown break up its outline and catch the light.
+      for (let i = 0; i < 22; i++) {
+        const a = i * 2.4 + v;
+        const up = hash2(i, v, 21);
+        const r = 1.95 - up * up * 1.1;
+        b.lump(0.34 + hash2(i, v, 22) * 0.24, 0, 0.3, i + v * 11, { color: [0x5c8a5a, 0x6c9458, 0x4d8262][v], at: [Math.cos(a) * r, 4.25 + up * 1.85, Math.sin(a) * r * 0.85], rot: [a, a * 2, 0], shade: 0.35, jitter: 0.2, sway: 0.75 });
+      }
     },
   },
   stump: {
@@ -165,9 +172,22 @@ export const PLACE_PROPS: Record<string, PropModel> = {
   fern: {
     variants: 3, mat: { wind: true }, shadow: false,
     build(b, v) {
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * 6.28 + v;
-        b.box(0.17, 0.03, 0.75, { color: [0x4f7f56, 0x5b8a52, 0x477562][v], at: [Math.sin(a) * 0.34, 0.24, Math.cos(a) * 0.34], rot: [-0.5, a, 0], taper: [0.5, 0.8], sway: 0.35 });
+      const colors = [[0x4f8056, 0x6a9c5c], [0x5b8a52, 0x7ba557], [0x477864, 0x5e9672]][v];
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * 6.28 + v + hash2(i, v, 3) * 0.4;
+        const len = 0.55 + hash2(i, v, 5) * 0.35;
+        const rise = 0.3 + (i % 3) * 0.1;
+        // A frond arches up and then droops, with pairs of leaflets along it that get smaller.
+        for (let j = 1; j <= 5; j++) {
+          const k = j / 5;
+          const r = k * len;
+          const y = 0.06 + Math.sin(k * 2.5) * rise;
+          const w = 0.2 * (1 - k * 0.65);
+          for (const sd of [-1, 1]) {
+            b.cone(0.045, w, 3, { color: colors[(i + j) % 2], at: [Math.sin(a) * r + Math.cos(a) * sd * w * 0.45, y, Math.cos(a) * r - Math.sin(a) * sd * w * 0.45], rot: [0, sd > 0 ? a - 0.6 : a + Math.PI + 0.6, -Math.PI / 2], scale: [0.3, 1, 1], sway: 0.35 * k, tex: 'none' });
+          }
+          b.box(0.025, 0.02, len / 5 + 0.04, { color: colors[0], at: [Math.sin(a) * (r - len / 10), y - 0.01, Math.cos(a) * (r - len / 10)], rot: [-Math.cos(k * 2.5) * rise * 1.6, a, 0], sway: 0.35 * k, tex: 'none' });
+        }
       }
     },
   },

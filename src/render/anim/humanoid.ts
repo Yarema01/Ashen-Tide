@@ -18,6 +18,23 @@ const STANCE: Record<Stance, Pose> = {
   proud: { spine: [-0.05, -0.2, 0], head: [0.05, 0.2, 0], armR: [-0.2, -0.1, -0.16], foreR: [-0.4, 0, 0], handR: [1.25, 0, 0], armL: [-0.1, 0, 0.18], foreL: [-0.3, 0, 0] },
 };
 
+// ---------------------------------------------------------------- numbers to tune
+/** How far a swing coils back before it lets go. */
+const COIL = 0.16;
+/** How far the body carries on past the end of a swing. */
+const FOLLOW = 0.22;
+/** How much a running body leans into a turn (radians at most). */
+const BANK = 0.18;
+/** How much the body leans when it speeds up or stops. */
+const LURCH = 0.06;
+/** How much a standing body shifts its weight and looks around. */
+const IDLE_SWAY = 1;
+/** How hard a hit bends the body. */
+const FLINCH = 0.45;
+
+/** Joints of a swing and when each one moves: the body leads, the blade comes last. */
+const SWING = [['spine', 1.45, 0], ['head', 1.45, 0], ['armR', 1.2, 0], ['armL', 1.2, 0], ['foreR', 1.3, 0.18], ['foreL', 1.3, 0.18], ['handR', 1.4, 0.28], ['handL', 1.4, 0.28]] as const;
+
 /** Poses a humanoid rig from an ActorState. All motion is computed; there are no recorded clips. */
 export class HumanoidAnimator {
   private readonly cur: Record<string, Angles> = {};
@@ -25,6 +42,9 @@ export class HumanoidAnimator {
   private cycle = 0;
   private clock = Math.random() * 10;
   private capeLag = 0;
+  private yaw: number | null = null;
+  private turning = 0;
+  private pace = 0;
 
   constructor(
     private readonly rig: Rig,
@@ -63,6 +83,14 @@ export class HumanoidAnimator {
     let roll = 0;
     let sudden = false;
 
+    const yaw = this.rig.root.rotation.y;
+    if (dt > 0) {
+      const spun = this.yaw === null ? 0 : angleDelta(this.yaw, yaw) / dt;
+      this.turning += (spun - this.turning) * (1 - Math.exp(-8 * dt));
+      this.yaw = yaw;
+      this.pace += (s.speed - this.pace) * (1 - Math.exp(-6 * dt));
+    }
+
     const walking = (s.clip === 'move' || s.clip === 'block' || s.clip === 'charge' || s.clip === 'drink') && s.speed > 0.15;
     if (walking) {
       const run = clamp01(s.speed / 5);
@@ -76,12 +104,15 @@ export class HumanoidAnimator {
       target.legR = [c * swing, 0, -0.05 - side * c * 0.35];
       target.shinL = [0.25 + Math.max(0, k) * (0.5 + run * 0.95), 0, 0];
       target.shinR = [0.25 + Math.max(0, -k) * (0.5 + run * 0.95), 0, 0];
-      y = -0.05 + Math.abs(k) * 0.07 * run;
+      y = -0.06 + Math.abs(k) ** 0.7 * 0.09 * run;
       if (s.clip === 'move') {
         const lean = this.stance === 'hunch' ? 0.42 : 0.14 + 0.2 * run;
-        target.spine = [lean * (fwd < -0.3 ? -0.2 : 1), (base.spine?.[1] ?? 0) * 0.4 + c * 0.16, -side * 0.1];
-        target.hips = [0, -c * 0.12, 0];
-        target.head = add(base.head, [-lean * 0.5, 0, 0]);
+        const dip = (1 - Math.abs(k)) * 0.09 * run;
+        target.spine = [lean * (fwd < -0.3 ? -0.2 : 1) + dip, (base.spine?.[1] ?? 0) * 0.4 + c * 0.2, -side * 0.1 - c * 0.04];
+        target.hips = [0, -c * 0.18, c * 0.07];
+        // The head stays on course while the shoulders swing under it.
+        target.head = add(base.head, [-lean * 0.5 - dip * 0.7, -c * 0.14, 0]);
+        target.root = [0, 0, -Math.max(-BANK, Math.min(BANK, this.turning * 0.035)) * run];
         if (this.stance === 'sword' || this.stance === 'proud') {
           target.armR = [0.35 + c * 0.35, -0.2, -0.3];
           target.foreR = [-0.5, 0, 0];
@@ -108,23 +139,65 @@ export class HumanoidAnimator {
       }
     }
 
+    if (s.clip === 'idle' && !walking) {
+      const sway = Math.sin(this.clock * 0.8) * IDLE_SWAY;
+      const look = Math.sin(this.clock * 0.47) * Math.sin(this.clock * 0.19 + 2) * IDLE_SWAY;
+      target.shift = [sway * 0.03, 0, 0];
+      target.hips = [0, sway * 0.05, sway * 0.04];
+      target.spine = add(target.spine, [0, -look * 0.08, -sway * 0.05]);
+      target.head = add(base.head, [-breath * 0.02, look * 0.5, sway * 0.02]);
+      target.foreR = add(base.foreR, [breath * 0.05, 0, 0]);
+      target.foreL = add(base.foreL, [breath * 0.04, 0, 0]);
+      y += breath * 0.008;
+    }
+    if (s.clip === 'idle' || s.clip === 'move') {
+      const lurch = Math.max(-0.16, Math.min(0.22, (s.speed - this.pace) * LURCH));
+      target.spine = add(target.spine, [lurch, 0, 0]);
+    }
+
     switch (s.clip) {
       case 'attack': {
         const clip = CLIPS[s.anim];
         if (!clip) break;
         const turn = (clip.spin ?? 0) * TAU;
+        // Adds some of the swing's own direction: negative coils back, positive follows through.
+        const push = (f: number): void => {
+          for (const [j] of SWING) {
+            const a = clip.wind[j] ?? base[j] ?? ZERO;
+            const b = clip.strike[j] ?? base[j] ?? ZERO;
+            target[j] = add(target[j], [(b[0] - a[0]) * f, (b[1] - a[1]) * f, (b[2] - a[2]) * f]);
+          }
+        };
         if (s.phase === 'windup') {
           mix({}, clip.wind, ease.outCubic(clamp01(s.t * 1.15)));
+          const coil = ease.inOut(clamp01((s.t - 0.5) * 2));
+          push(-COIL * coil);
+          target.shift = add(target.shift, [0, -0.05 * coil, 0]);
           rate = 26;
         } else if (s.phase === 'active') {
           const t = clip.snap === 'in' ? ease.inQuad(s.t) : clip.snap === 'linear' ? s.t : ease.outQuad(s.t);
           if (s.anim === 'twinFlurry') this.flurry(target, clip.strike, s);
-          else mix(clip.wind, clip.strike, clamp01(t * 1.12));
+          else {
+            mix(clip.wind, clip.strike, clamp01(t * 1.12));
+            for (const [j, quick, late] of SWING) {
+              const a = clip.wind[j] ?? base[j] ?? ZERO;
+              const b = clip.strike[j] ?? base[j] ?? ZERO;
+              const u = clamp01(t * quick - late);
+              const f = u * (1 + COIL) - COIL;
+              target[j] = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+            }
+          }
           if (turn) target.root = [0, turn * t, 0];
           sudden = true;
         } else {
-          mix(clip.strike, {}, ease.inOut(clamp01(s.t * 1.1)));
+          mix(clip.strike, {}, ease.inOut(clamp01(s.t * 1.2 - 0.15)));
+          push(FOLLOW * Math.sin(Math.PI * clamp01(s.t / 0.6)));
           rate = 30;
+        }
+        // Elbows only bend one way.
+        for (const j of ['foreR', 'foreL'] as const) {
+          const a = target[j];
+          if (a && a[0] > 0) target[j] = [0, a[1], a[2]];
         }
         y = target.shift?.[1] ?? 0;
         break;
@@ -220,8 +293,9 @@ export class HumanoidAnimator {
         break;
       case 'stagger': {
         const w = Math.sin(s.time * 9) * 0.1;
-        target.spine = [-0.42 + w * 0.6, 0.2, w];
-        target.head = [0.35, 0, w * 2];
+        const from = Math.cos(s.from) >= 0 ? 1 : -1;
+        target.spine = [-0.42 * from + w * 0.6, 0.2, w + Math.sin(s.from) * 0.2];
+        target.head = [0.35 * from, 0, w * 2];
         target.armR = [0.25, 0, -0.65];
         target.foreR = [-0.5, 0, 0];
         target.handR = [1.6, 0, 0];
@@ -261,15 +335,23 @@ export class HumanoidAnimator {
         break;
       }
       case 'dead': {
-        const k = ease.inQuad(clamp01(s.time / 0.5));
-        target.root = [-1.5 * k, 0, 0.12 * k];
-        y = -0.44 * k;
-        target.armR = [-0.5 * k, 0, -1.1 * k];
-        target.armL = [-0.3 * k, 0, 1.2 * k];
-        target.legL = [-0.35 * k, 0, 0.2];
-        target.shinL = [0.6 * k, 0, 0];
-        target.legR = [0.1, 0, -0.2];
-        target.head = [0.2 * k, 0.4 * k, 0];
+        // Knees give first, then the body falls away from the blow and bounces once.
+        const buckle = ease.outQuad(clamp01(s.time / 0.2));
+        const k = ease.inQuad(clamp01((s.time - 0.1) / 0.45));
+        const bounce = Math.sin(Math.PI * clamp01((s.time - 0.55) / 0.22)) * 0.09;
+        const back = Math.cos(s.from) >= 0;
+        const side = Math.sin(s.from) >= 0 ? 1 : -1;
+        const sag = buckle * (1 - k);
+        target.root = [(back ? -1.5 : 1.5) * (k - bounce), 0, 0.16 * side * k];
+        y = -0.44 * k - 0.16 * sag + bounce * 0.5;
+        target.spine = [0.45 * sag, 0.25 * side * k, 0];
+        target.armR = [(back ? -0.5 : -2.4) * k, 0, -1.1 * k - bounce * 3];
+        target.armL = [(back ? -0.3 : -2) * k, 0, 1.2 * k + bounce * 3];
+        target.legL = [-0.7 * sag - 0.35 * k, 0, 0.2];
+        target.shinL = [1.3 * sag + 0.6 * k, 0, 0];
+        target.legR = [-0.5 * sag + 0.1 * k, 0, -0.2];
+        target.shinR = [1.2 * sag + 0.15 * k, 0, 0];
+        target.head = [(back ? 0.2 : -0.35) * k + 0.4 * sag, 0.4 * side * k, 0];
         rate = 40;
         break;
       }
@@ -278,8 +360,12 @@ export class HumanoidAnimator {
     }
 
     if (s.hurt > 0 && s.clip !== 'dead') {
-      target.spine = add(target.spine, [-0.38 * s.hurt, 0.18 * s.hurt, 0]);
-      target.head = add(target.head, [-0.3 * s.hurt, 0, 0.15 * s.hurt]);
+      // Bends away from where the blow came from.
+      const h = FLINCH * s.hurt;
+      const front = Math.cos(s.from) * h;
+      const side = Math.sin(s.from) * h;
+      target.spine = add(target.spine, [-front, side * 0.5, side * 0.7]);
+      target.head = add(target.head, [-front * 0.8, 0, side * 0.6]);
     }
 
     const k = sudden ? 1 : 1 - Math.exp(-(rate / this.weight) * dt);

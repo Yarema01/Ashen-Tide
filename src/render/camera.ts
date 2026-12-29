@@ -3,7 +3,8 @@ import { clamp, damp, noise2 } from '../core/math';
 
 export const CAMERA_YAW = Math.PI / 4;
 const PITCH = (50 * Math.PI) / 180;
-const DISTANCE = 27;
+/** How far the camera sits from the player, in metres. Smaller shows people bigger. */
+const DISTANCE = 23.5;
 
 /** Fixed-angle follow camera. It pans, zooms a little and shakes, but never rotates. */
 export class CameraRig {

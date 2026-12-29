@@ -3,9 +3,21 @@
 A single-player 2.5D action RPG for Windows that also runs in the browser. A swordsman washes ashore on cursed islands where the great
 lighthouse has gone dark. Go and light it.
 
-Everything you see and hear is made by code: no models, textures, sounds or music were downloaded.
+Almost everything you see and hear is made by code: no textures, sounds or music were downloaded.
+
+The one exception is the hero's body and movements, from these free packs by [Kay Lousberg](https://kaylousberg.com), under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/) (free for any use, no credit required):
+
+- [KayKit Character Pack: Adventurers 2.0](https://kaylousberg.itch.io/kaykit-adventurers)
+- [KayKit Character Animations 1.1](https://kaylousberg.itch.io/kaykit-character-animations)
+
+To go back to the hero made from shapes, set `KAYKIT_HERO` to `false` in `src/render/models/kaykit.ts`. To copy the files out
+of the packs again, unpack them into `downloads/` and run `python tools/kaykit.py`.
 
 ## Play
+
+**Just want to play?** Download `Ashen-Tide-windows.zip` from the [latest release](https://github.com/Yarema01/Ashen-Tide/releases/latest),
+extract it and run `Ashen Tide.exe`.
 
 **As a Windows game:** open `release/Ashen Tide-win32-x64/Ashen Tide.exe`. It needs no browser, no internet and nothing
 installed. Keep the whole folder together; to move the game, move the folder. If `release` is missing, make it with

@@ -1,6 +1,7 @@
 import { Mother, Thornling, Wisp, Wolf } from './beasts';
 import { Crab, Dummy } from './creatures';
 import { humanoid, type HumanoidSpec } from './humanoid';
+import { kayKitHero, kayKitReady } from './kaykit';
 import type { ActorModel, Gear, ModelProvider } from './provider';
 
 const HERO: HumanoidSpec = {
@@ -198,6 +199,7 @@ const HUMANOIDS: Record<string, HumanoidSpec> = {
 export class ProceduralModels implements ModelProvider {
   actor(id: string, gear?: Gear): ActorModel {
     if (id === 'hero') {
+      if (kayKitReady()) return kayKitHero(gear);
       if (!gear) return humanoid('hero', { ...HERO, weaponR: 'longsword' });
       const a = gear.armor;
       return humanoid('hero', { ...HERO, armor: a.weight, cloth: a.cloth, plate: a.plate, trim: a.trim, bulk: a.weight === 'heavy' ? 1.12 : 1 }, gear);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hash2 } from '../core/math';
+import { hash2, noise2 } from '../core/math';
 import type { LevelStatic, PlacedProp } from '../sim/level';
 import { Builder, keepGeometry } from './geo';
 import { sceneryMaterial } from './materials';
@@ -12,11 +12,36 @@ export const PROPS: Record<string, PropModel> = {
   grass: {
     variants: 3, mat: { wind: true }, shadow: false,
     build(b, v) {
-      for (let i = 0; i < 6; i++) {
-        const a = i * 1.05 + v;
-        const r = 0.06 + hash2(i, v, 2) * 0.16;
-        const h = 0.24 + hash2(i, v, 4) * 0.3;
-        b.cone(0.035, h, 3, { color: [0x7d8f52, 0x93965a, 0x6c8752][v], at: [Math.cos(a) * r, h / 2, Math.sin(a) * r], rot: [Math.sin(a) * 0.35, a, -Math.cos(a) * 0.35], shade: 0.45, sway: 0.7 });
+      for (let i = 0; i < 14; i++) {
+        const a = i * 2.4 + v;
+        const r = 0.03 + hash2(i, v, 2) * 0.22;
+        const h = 0.2 + hash2(i, v, 4) * 0.34;
+        const lean = 0.2 + r * 1.6;
+        b.cone(0.028, h, 3, { color: [0x9bb35c, 0xb0b466, 0x86ab62][v], at: [Math.cos(a) * r, h * 0.45, Math.sin(a) * r], rot: [Math.sin(a) * lean, 0, -Math.cos(a) * lean], shade: 0.4, sway: 0.7, tex: 'none' });
+      }
+    },
+  },
+  tuft: {
+    variants: 3, mat: { wind: true }, shadow: false,
+    build(b, v) {
+      for (let i = 0; i < 8; i++) {
+        const a = i * 2.4 + v;
+        const r = 0.02 + hash2(i, v, 12) * 0.16;
+        const h = 0.14 + hash2(i, v, 14) * 0.2;
+        b.cone(0.024, h, 3, { color: [0x93a958, 0xa6a95e, 0x7fa35e][v], at: [Math.cos(a) * r, h * 0.45, Math.sin(a) * r], rot: [Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5], shade: 0.4, sway: 0.5, tex: 'none' });
+      }
+    },
+  },
+  flower: {
+    variants: 3, mat: { wind: true }, shadow: false,
+    build(b, v) {
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.2 + v;
+        const x = Math.cos(a) * 0.12;
+        const z = Math.sin(a) * 0.12;
+        const h = 0.2 + hash2(i, v, 15) * 0.14;
+        b.cone(0.018, h, 3, { color: 0x7f9a52, at: [x, h / 2, z], sway: 0.4, tex: 'none' });
+        b.ico(0.05, 0, { color: [0xf2ead0, 0xf0c25a, 0xc9a0e0][v], at: [x, h + 0.01, z], scale: [1, 0.55, 1], sway: 0.4, tex: 'none' });
       }
     },
   },
@@ -70,10 +95,10 @@ export const PROPS: Record<string, PropModel> = {
     build(b, v) {
       const h = 5.2 + v * 0.7;
       b.cyl(0.11, 0.27, h * 0.62, 6, { color: 0x5b4532, at: [0, h * 0.31, 0], shade: 0.4 });
-      for (let i = 0; i < 4; i++) {
-        const k = i / 4;
-        b.cone(1.55 * (1 - k * 0.68), 1.75 - k * 0.45, 7, {
-          color: [0x37584a, 0x3f6350, 0x2f5047][v], at: [0, h * 0.34 + i * h * 0.165, 0], rot: [0.05 * (i % 2 ? 1 : -1), i * 0.7 + v, 0.04], shade: 0.5, jitter: 0.12, sway: 0.25 + k,
+      for (let i = 0; i < 7; i++) {
+        const k = i / 7;
+        b.cone(1.6 * (1 - k * 0.75), 1.35 - k * 0.45, 9, {
+          color: [0x37584a, 0x3f6350, 0x2f5047][v], at: [0, h * 0.33 + i * h * 0.1, 0], rot: [0.07 * (i % 2 ? 1 : -1), i * 0.7 + v, 0.05], shade: 0.6, jitter: 0.18, sway: 0.25 + k,
         });
       }
     },
@@ -92,7 +117,12 @@ export const PROPS: Record<string, PropModel> = {
   bush: {
     variants: 3, mat: { wind: true },
     build(b, v) {
-      for (let i = 0; i < 3; i++) b.lump(0.42 - i * 0.07, 0, 0.18, v * 3 + i, { color: [0x5c7348, 0x66794a, 0x4e6a4b][v], at: [(i - 1) * 0.36, 0.26, (i % 2) * 0.24], shade: 0.5, jitter: 0.12, sway: 0.3 });
+      const leaf = [0x5c7b48, 0x698249, 0x4e734e][v];
+      for (let i = 0; i < 3; i++) b.lump(0.4 - i * 0.06, 1, 0.16, v * 3 + i, { color: leaf, at: [(i - 1) * 0.36, 0.25, (i % 2) * 0.24], shade: 0.55, jitter: 0.14, sway: 0.3 });
+      for (let i = 0; i < 9; i++) {
+        const a = i * 2.4 + v;
+        b.lump(0.15, 0, 0.3, i + v * 7, { color: [0x77975a, 0x849a55, 0x66905f][v], at: [Math.cos(a) * 0.42, 0.34 + hash2(i, v, 6) * 0.22, Math.sin(a) * 0.3], shade: 0.35, jitter: 0.18, sway: 0.4 });
+      }
     },
   },
   driftwood: {
@@ -266,14 +296,39 @@ export interface LightSource extends PropLight {
 }
 
 const CHUNK = 40;
+// ---------------------------------------------------------------- numbers to tune
+/** Share of grassy ground that gets an extra tuft, 0..1. */
+const MEADOW = 0.5;
+/** How often a tuft has a flower, 0..1. */
+const FLOWERS = 0.07;
+/** Metres between the places a tuft can grow. */
+const MEADOW_STEP = 0.9;
+
+/** Loose tufts, thicker in some patches than others. Only for looks: nothing collides with them. */
+function meadow(level: LevelStatic): PlacedProp[] {
+  const out: PlacedProp[] = [];
+  const [w, h] = level.def.size;
+  for (let iz = 0; iz * MEADOW_STEP < h; iz++) {
+    for (let ix = 0; ix * MEADOW_STEP < w; ix++) {
+      const x = (ix + hash2(ix, iz, 41) - 0.5) * MEADOW_STEP;
+      const z = (iz + hash2(ix, iz, 42) - 0.5) * MEADOW_STEP;
+      if (level.base.sample(x, z) < 0.3) continue;
+      const patch = 0.5 + noise2(x * 0.17, z * 0.17, 43);
+      if (hash2(ix, iz, 44) > MEADOW * patch * patch) continue;
+      const type = hash2(ix, iz, 45) < FLOWERS ? 'flower' : 'tuft';
+      out.push({ type, x, z, rot: hash2(ix, iz, 46) * 6.28, s: 0.55 + hash2(ix, iz, 47) * 0.45 } as PlacedProp);
+    }
+  }
+  return out;
+}
 
 /** Groups all scenery into instanced meshes, split into chunks so that off-screen parts are skipped. */
-export function buildScenery(level: LevelStatic): { group: THREE.Group; lights: LightSource[]; emitters: { kind: 'flame' | 'smoke' | 'motes'; x: number; y: number; z: number }[] } {
+export function buildScenery(level: LevelStatic, grassy = false): { group: THREE.Group; lights: LightSource[]; emitters: { kind: 'flame' | 'smoke' | 'motes'; x: number; y: number; z: number }[] } {
   const group = new THREE.Group();
   const lights: LightSource[] = [];
   const emitters: { kind: 'flame' | 'smoke' | 'motes'; x: number; y: number; z: number }[] = [];
   const buckets = new Map<string, PlacedProp[]>();
-  for (const p of level.props) {
+  for (const p of grassy ? [...level.props, ...meadow(level)] : level.props) {
     const model = PROPS[p.type];
     if (!model) throw new Error(`Unknown prop: ${p.type} in ${level.def.id}`);
     const variant = Math.floor(hash2(Math.round(p.x * 10), Math.round(p.z * 10), 4) * (model.variants ?? 1));

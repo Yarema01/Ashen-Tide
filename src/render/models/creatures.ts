@@ -15,6 +15,8 @@ export abstract class Creature implements ActorModel {
   private readonly cur = new Map<string, Angles>();
   private readonly offs = new Map<string, Angles>();
   protected rate = 16;
+  /** How far a hit knocks the whole body over; 0 for models that handle it themselves. */
+  protected flinch = 0.3;
 
   constructor(
     key: string,
@@ -57,6 +59,11 @@ export abstract class Creature implements ActorModel {
   update(dt: number, s: ActorState): void {
     this.clock += dt;
     this.rig.mesh.position.y = s.lift;
+    // Big bodies give less.
+    const h = (s.clip === 'dead' ? 0 : s.hurt * s.hurt) * (this.flinch / Math.max(1, this.height));
+    this.rig.mesh.rotation.set(-Math.cos(s.from) * h, 0, Math.sin(s.from) * h);
+    this.rig.mesh.position.x = -Math.sin(s.from) * h * 0.5;
+    this.rig.mesh.position.z = -Math.cos(s.from) * h * 0.5;
     if (s.clip !== 'frozen') this.pose(dt, s);
   }
 
@@ -74,9 +81,10 @@ export abstract class Creature implements ActorModel {
 /** 0 at rest, -1 fully wound up, 1 at full strike. */
 export function drive(s: ActorState): number {
   if (s.clip !== 'attack') return 0;
-  if (s.phase === 'windup') return -ease.outCubic(s.t);
-  if (s.phase === 'active') return -1 + 2 * ease.outQuad(clamp01(s.t * 1.4));
-  return 1 - ease.inOut(s.t);
+  // One last pull back before the strike, a snap past the target, then a settle.
+  if (s.phase === 'windup') return -ease.outCubic(s.t) - 0.18 * ease.inOut(clamp01((s.t - 0.6) / 0.4));
+  if (s.phase === 'active') return -1.18 + 2.18 * ease.outBack(clamp01(s.t * 1.4));
+  return 1 - ease.inOut(s.t) + 0.15 * Math.sin(Math.PI * clamp01(s.t * 2.2)) * (1 - s.t);
 }
 
 // ---------------------------------------------------------------- training post
@@ -94,6 +102,7 @@ export class Dummy extends Creature {
       b.lump(0.2, 1, 0.05, 1, { color: 0xc3aa74, at: [0, 1.54, 0] });
       b.cone(0.3, 0.2, 8, { color: 0x6d7f6c, at: [0, 1.72, 0] });
     }, 1.9);
+    this.flinch = 0;
   }
   private wobble = 0;
   private speed = 0;
@@ -153,9 +162,13 @@ export class Crab extends Creature {
     const bob = moving ? Math.sin(this.cycle * 2) * 0.03 : Math.sin(this.clock * 2) * 0.012;
     const rise = s.clip === 'spawn' ? -0.8 * (1 - clamp01(s.time / 0.6)) : 0;
     this.shift('body', 0, bob - wind * 0.1 - stun * 0.12 + dead * 0.18 + rise, hit * 0.12, dt, 20);
-    this.turn('body', -wind * 0.28 + hit * 0.22 - s.hurt * 0.3, 0, dead * Math.PI * 0.95 + stun * Math.sin(this.clock * 12) * 0.08, dt, dead ? 12 : 20);
+    const sway = moving ? Math.sin(this.cycle) * 0.09 : Math.sin(this.clock * 1.1) * 0.03;
+    this.turn('body', -wind * 0.28 + hit * 0.22 - s.hurt * 0.3, sway * 0.8, dead * Math.PI * 0.95 + stun * Math.sin(this.clock * 12) * 0.08 + sway * (1 - dead), dt, dead ? 12 : 20);
+    // Now and then an idle crab clacks its claws.
+    const snap = s.clip === 'idle' ? Math.max(0, Math.sin(this.clock * 1.7)) ** 12 * Math.abs(Math.sin(this.clock * 16)) : 0;
+    const twitch = dead * Math.max(0, 1 - (s.time - 0.35) / 1.2) * Math.sin(this.clock * 26) * 0.4;
     const both = rush ? 1 : 0;
-    const open = wind * 0.95 + (s.clip === 'alert' ? 0.7 : 0) + 0.12 + 0.06 * Math.sin(this.clock * 3);
+    const open = wind * 0.95 + (s.clip === 'alert' ? 0.7 : 0) + 0.12 + 0.06 * Math.sin(this.clock * 3) + snap * 0.7;
     this.turn('armR', -wind * 1 + hit * 0.25, -0.15 + wind * -0.6 + hit * 0.85, 0, dt, 30);
     this.turn('armL', (-wind * 1 + hit * 0.25) * both - stun * 0.5, 0.15 + (wind * 0.6 - hit * 0.85) * both, 0, dt, 30);
     this.turn('clawR', 0, 0, 0, dt);
@@ -166,7 +179,7 @@ export class Crab extends Creature {
       for (let i = 0; i < 3; i++) {
         const ph = this.cycle + i * 2.1 + (sd > 0 ? 0 : Math.PI);
         const amp = moving ? 0.35 : 0;
-        this.turn(`leg${n}${i}`, 0, Math.sin(ph) * amp + (1 - i) * -0.35 * sd, (Math.max(0, Math.cos(ph)) * amp * 0.8 + dead * 1.1 + wind * -0.12) * sd, dt, 30);
+        this.turn(`leg${n}${i}`, 0, Math.sin(ph) * amp + (1 - i) * -0.35 * sd + twitch * (i % 2 ? 1 : -1), (Math.max(0, Math.cos(ph)) * amp * 0.8 + dead * 1.1 + wind * -0.12) * sd, dt, 30);
       }
     }
   }

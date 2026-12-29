@@ -1,6 +1,23 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { Builder, keepGeometry } from '../geo';
 import { makeLit, type CharacterUniforms } from '../materials';
+
+// ---------------------------------------------------------------- numbers to tune
+/** How rounded the parts of people and monsters are: 0 is sharp boxes, 0.5 is as round as they go. */
+const ROUND = 0.34;
+
+const rounded = new Map<string, THREE.BufferGeometry>();
+function roundedBox(w: number, h: number, d: number, hang: boolean): THREE.BufferGeometry {
+  const key = `${w},${h},${d},${hang}`;
+  let g = rounded.get(key);
+  if (!g) {
+    g = new RoundedBoxGeometry(w, h, d, 1, Math.min(w, h, d) * ROUND);
+    if (hang) g.translate(0, -h / 2, 0);
+    rounded.set(key, g);
+  }
+  return g;
+}
 
 interface BoneDef {
   name: string;
@@ -21,6 +38,14 @@ export class RigBuilder extends Builder {
     this.defs.push({ name, parent: p, pos: [x, y, z], world: [base[0] + x, base[1] + y, base[2] + z] });
     this.current = this.defs.length - 1;
     return this;
+  }
+
+  override box(w: number, h: number, d: number, o: Parameters<Builder['add']>[1]): this {
+    return this.add(roundedBox(w, h, d, false), o);
+  }
+
+  override limb(w: number, h: number, d: number, o: Parameters<Builder['add']>[1]): this {
+    return this.add(roundedBox(w, h, d, true), o);
   }
 
   /** Selects the joint that following parts belong to. */

@@ -8,6 +8,28 @@ import type { Theme } from './themes';
 
 export const WATER_Y = -0.34;
 const MARGIN = 34;
+// ---------------------------------------------------------------- numbers to tune
+/** Height of one rock ledge on a cliff, in metres. */
+const LEDGE = 1.25;
+/** How strongly cliffs are cut into ledges, 0..1. */
+const LEDGE_SHARP = 0.9;
+/** How far rock faces bulge in and out, in metres. */
+const ROUGH = 0.18;
+
+/** Cuts raised rock into ledges and roughens it. Low ground is left alone, so nothing walkable moves. */
+function carve(p: THREE.Vector3): THREE.Vector3 {
+  const k = smoothstep(0.15, 1.1, p.y);
+  if (k <= 0) return p;
+  const { x, y, z } = p;
+  const lift = noise2(x * 0.25, z * 0.25, 31) * 0.6;
+  const at = (y + lift) / LEDGE;
+  const step = (Math.floor(at) + smoothstep(0.3, 0.75, at - Math.floor(at))) * LEDGE - lift;
+  return new THREE.Vector3(
+    x + noise2(x * 0.9, z * 0.9 + y * 0.6, 32) * ROUGH * k,
+    lerp(y, step, LEDGE_SHARP * k) + noise2(x * 1.7, z * 1.7, 34) * 0.12 * k,
+    z + noise2(x * 0.9 + y * 0.6, z * 0.9, 33) * ROUGH * k,
+  );
+}
 
 class Mesher {
   pos: number[] = [];
@@ -113,6 +135,8 @@ export function buildOutdoor(level: LevelStatic, theme: Theme): THREE.Group {
     const jitter = 1 + (hash2(faces, 3, 8) - 0.5) * 0.1;
     if (n.y < 0.78 && cy > 0.05) {
       color.copy(low).lerp(high, Math.min(1, cy / 5 + noise2(cx * 0.3, cz * 0.3, 6) * 0.2)).multiplyScalar(jitter * 1.05);
+      // Darker and lighter bands of stone, one for each ledge.
+      color.multiplyScalar(0.86 + hash2(Math.floor(cy / LEDGE), 5, 17) * 0.3);
       rock.tri(a, b, c, color);
       return;
     }
@@ -122,6 +146,23 @@ export function buildOutdoor(level: LevelStatic, theme: Theme): THREE.Group {
     else color.lerp(edge, smoothstep(1.6, -0.6, d) * 0.7);
     ground.tri(a, b, c, color.multiplyScalar(jitter));
   };
+  // Faces outside the walkable ground are split in four and carved; the rest stay as they were.
+  const shape = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): void => {
+    const d = far(level.base, (a.x + b.x + c.x) / 3, (a.z + b.z + c.z) / 3);
+    if (d > 1 || d < -22) {
+      face(carve(a), carve(b), carve(c));
+      return;
+    }
+    const mid = (p: THREE.Vector3, q: THREE.Vector3): THREE.Vector3 => carve(p.clone().add(q).multiplyScalar(0.5));
+    const ab2 = mid(a, b);
+    const bc = mid(b, c);
+    const ca = mid(c, a);
+    const [ka, kb, kc] = [carve(a), carve(b), carve(c)];
+    face(ka, ab2, ca);
+    face(ab2, kb, bc);
+    face(ca, bc, kc);
+    face(ab2, bc, ca);
+  };
   for (let iz = 0; iz < nz; iz++) {
     for (let ix = 0; ix < nx; ix++) {
       const i = iz * (nx + 1) + ix;
@@ -130,11 +171,11 @@ export function buildOutdoor(level: LevelStatic, theme: Theme): THREE.Group {
       const c = verts[i + nx + 2];
       const d = verts[i + nx + 1];
       if ((ix + iz) % 2) {
-        face(a, d, b);
-        face(b, d, c);
+        shape(a, d, b);
+        shape(b, d, c);
       } else {
-        face(a, d, c);
-        face(a, c, b);
+        shape(a, d, c);
+        shape(a, c, b);
       }
     }
   }
@@ -289,12 +330,10 @@ function buildWater(level: LevelStatic, theme: Theme): THREE.Mesh {
         float s = -texture2D(field, q / size).r + length(p - q);
         float n = vnoise(p * 0.8 + uTime * 0.15);
         vec3 col = mix(shallow, deep, smoothstep(0.6, 9.0, s + n * 1.5));
-        // Faceted glints: evaluate the wave height on a triangular grid.
-        vec2 g = vec2(p.x * 0.83 + p.y * 0.33, p.y * 0.71 - p.x * 0.29) + (vec2(vnoise(p * 0.45), vnoise(p * 0.45 + 31.7)) - 0.5) * 2.6;
-        vec2 cell = floor(g); float side = step(1.0, fract(g.x) + fract(g.y));
-        vec2 c0 = cell * 1.25 + side * 0.55;
-        float hx = wave(c0 + vec2(0.6, 0.0)) - wave(c0 - vec2(0.6, 0.0));
-        float hz = wave(c0 + vec2(0.0, 0.6)) - wave(c0 - vec2(0.0, 0.6));
+        // Soft swell: the slope of the wave height, with a little bending so that it never looks like a grid.
+        vec2 c0 = p + (vec2(vnoise(p * 0.45), vnoise(p * 0.45 + 31.7)) - 0.5) * 1.6;
+        float hx = wave(c0 + vec2(0.45, 0.0)) - wave(c0 - vec2(0.45, 0.0));
+        float hz = wave(c0 + vec2(0.0, 0.45)) - wave(c0 - vec2(0.0, 0.45));
         vec3 nrm = normalize(vec3(-hx * 1.4, 1.0, -hz * 1.4));
         vec3 view = normalize(cameraPosition - vP);
         col *= 0.82 + 0.45 * clamp(dot(nrm, sun), 0.0, 1.0);

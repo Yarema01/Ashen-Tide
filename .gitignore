@@ -17,3 +17,6 @@ shots
 *.pfx
 *.p12
 .npmrc
+
+# Downloaded asset archives
+downloads/

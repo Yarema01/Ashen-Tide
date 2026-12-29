@@ -19,6 +19,8 @@ export interface ActorState {
   lift: number;
   /** 1 right after being hit, fading to 0. */
   hurt: number;
+  /** Where the last blow came from, relative to facing: 0 is the front, positive the left. */
+  from: number;
   /** Which hit of a multi-hit attack. */
   sub: number;
   /** Boss phase, for models that change shape. */
@@ -27,7 +29,7 @@ export interface ActorState {
 }
 
 export const restState = (): ActorState => ({
-  clip: 'idle', anim: '', phase: 'windup', t: 0, time: 0, speed: 0, dir: 0, lift: 0, hurt: 0, sub: 0, stage: 0, shield: false,
+  clip: 'idle', anim: '', phase: 'windup', t: 0, time: 0, speed: 0, dir: 0, lift: 0, hurt: 0, from: 0, sub: 0, stage: 0, shield: false,
 });
 
 /** What the player wears, so the model can match. */

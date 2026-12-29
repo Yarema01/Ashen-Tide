@@ -4,6 +4,9 @@ import type { LightSource } from './scenery';
 import type { Theme } from './themes';
 
 const POOL = 6;
+/** Sun against sky light: more sun and less sky gives stronger shapes and shadows. */
+const SUN_BOOST = 1.14;
+const SKY_SHARE = 0.82;
 
 /** Sun with soft shadows plus a few point lights that travel to the nearest torches. */
 export class Lights {
@@ -46,11 +49,11 @@ export class Lights {
     this.lamps = t.lamps;
     this.hemi.color.set(t.hemi[0]);
     this.hemi.groundColor.set(t.hemi[1]);
-    this.base = { hemi: t.hemi[2], sun: t.sun.intensity, carry: t.carry.intensity };
+    this.base = { hemi: t.hemi[2] * SKY_SHARE, sun: t.sun.intensity * SUN_BOOST, carry: t.carry.intensity };
     this.dim = this.dimNow = 0;
-    this.hemi.intensity = t.hemi[2];
+    this.hemi.intensity = this.base.hemi;
     this.sun.color.set(t.sun.color);
-    this.sun.intensity = t.sun.intensity;
+    this.sun.intensity = this.base.sun;
     this.dir.set(...t.sun.dir).normalize();
     this.carry.color.set(t.carry.color);
     this.carry.intensity = t.carry.intensity;

@@ -76,10 +76,10 @@ function worldSurface(o: LitOptions, name: Surface): string {
 }
 
 /** Lambert shading with vertex colours plus the few extras the game needs. */
-export function makeLit(o: LitOptions = {}): THREE.MeshLambertMaterial {
+export function makeLit(o: LitOptions = {}, share?: CharacterUniforms): THREE.MeshLambertMaterial {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: o.side ?? THREE.FrontSide });
   const own: CharacterUniforms | null = o.character
-    ? {
+    ? share ?? {
         uFlash: { value: 0 },
         uFlashColor: { value: new THREE.Color(1, 1, 1) },
         uDissolve: { value: 0 },
